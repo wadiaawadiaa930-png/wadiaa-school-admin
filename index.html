@@ -10,6 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
   <style>
     :root {
       --navy: #0b2d4d; --navy-2: #12416b; --teal: #0b8a74; --green: #16a34a;
@@ -89,6 +93,7 @@
       color: var(--navy); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none;
     }
+    .btn:disabled { opacity: 0.6; cursor: wait; }
     .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
     .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
     .btn.amber { background: var(--amber); color: #fff; border-color: var(--amber); }
@@ -239,6 +244,23 @@
     }
 
     .hidden { display: none !important; }
+    .pdf-staging {
+      position: fixed; left: -99999px; top: 0; width: 794px; background: #fff; z-index: -1;
+    }
+    .pdf-sheet {
+      width: 794px; min-height: 1123px; padding: 34px 36px; background: #fff; color: #0f2235;
+      font-family: 'Tajawal', sans-serif;
+    }
+    .pdf-sheet-header {
+      border: 2px solid #0b2d4d; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
+      background: #f8fafc;
+    }
+    .pdf-sheet-title { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #0b2d4d; }
+    .pdf-sheet-meta { font-size: 13.5px; font-weight: 700; line-height: 1.8; color: #1e293b; }
+    .pdf-sheet table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .pdf-sheet th, .pdf-sheet td { border: 1px solid #64748b; padding: 7px 8px; text-align: right; white-space: normal; }
+    .pdf-sheet th { background: #0b2d4d; color: #fff; font-weight: 800; }
+
     .print-page { page-break-after: always; break-after: page; padding-bottom: 16px; }
     .print-page:last-child { page-break-after: auto; break-after: auto; }
     @media print {
@@ -344,6 +366,7 @@
             <button id="btn-export-school-pdf" class="btn primary" type="button">تحميل التقرير الشامل PDF</button>
           </div>
         </div>
+        <div id="export-status" class="msg"></div>
       </section>
 
       <section id="view-guards" class="card hidden">
@@ -484,6 +507,7 @@
     </div>
   </div>
 
+  <div id="pdf-staging" class="pdf-staging"></div>
   <div id="print-area" class="hidden"></div>
 
   <script type="module">
@@ -521,6 +545,8 @@
       const d = cleanDigits(v);
       return d ? String(parseInt(d, 10)) : "";
     };
+    const safeFileName = (v, fallback = "ملف") =>
+      String(v || fallback).replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").trim() || fallback;
 
     function localTodayISO() {
       const now = new Date();
@@ -536,6 +562,12 @@
     let guardsList = [];
     let attendanceLogs = [];
     let resendCooldownUntil = 0;
+
+    function setExportStatus(text, isErr = false) {
+      const el = document.getElementById("export-status");
+      el.textContent = text;
+      el.className = `msg ${isErr ? "err" : "ok"}`;
+    }
 
     function calculateAgeText(dobStr) {
       const m = String(dobStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -829,7 +861,6 @@
       const hintEl = document.getElementById("students-pin-hint");
       const wrapEl = document.getElementById("students-table-wrap");
 
-      // لا تظهر اللائحة حتى يكتب رقم PIN للمعلم
       if (!pinFilter) {
         hintEl.classList.remove("hidden");
         wrapEl.classList.add("hidden");
@@ -914,48 +945,7 @@
       });
     }
 
-    function buildTeacherPrintSection(teacherName, pinLabel, dateVal, rows, logsForDate) {
-      const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
-      const levelText = levels.length ? levels.join("، ") : "—";
-      return `
-        <div class="print-page">
-          <h2 style="margin:0 0 6px;">تقرير حضور التلاميذ — الأستاذ: ${teacherName} (${pinLabel})</h2>
-          <p style="margin:0 0 12px;">المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | المستوى الدراسي: ${levelText} | التاريخ: ${dateVal}</p>
-          <table style="width:100%;border-collapse:collapse;font-size:12px;">
-            <thead>
-              <tr>
-                <th style="border:1px solid #999;padding:6px;">رقم التلميذ</th>
-                <th style="border:1px solid #999;padding:6px;">التلميذ</th>
-                <th style="border:1px solid #999;padding:6px;">دخول الصباح</th>
-                <th style="border:1px solid #999;padding:6px;">خروج الصباح</th>
-                <th style="border:1px solid #999;padding:6px;">دخول المساء</th>
-                <th style="border:1px solid #999;padding:6px;">خروج المساء</th>
-                <th style="border:1px solid #999;padding:6px;">الحالة</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map((raw) => {
-                const s = extractStudentData(raw);
-                const att = computeStudentAttendance(s, logsForDate);
-                return `<tr>
-                  <td style="border:1px solid #999;padding:6px;" dir="ltr">${s.studentNum || "—"}</td>
-                  <td style="border:1px solid #999;padding:6px;">${s.fullName}</td>
-                  <td style="border:1px solid #999;padding:6px;">${att.morningIn}</td>
-                  <td style="border:1px solid #999;padding:6px;">${att.morningOut}</td>
-                  <td style="border:1px solid #999;padding:6px;">${att.eveningIn}</td>
-                  <td style="border:1px solid #999;padding:6px;">${att.eveningOut}</td>
-                  <td style="border:1px solid #999;padding:6px;">${att.status}</td>
-                </tr>`;
-              }).join("") || `<tr><td colspan="7" style="border:1px solid #999;padding:8px;text-align:center;">لا يوجد تلاميذ مسجلون لهذا المعلم.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    function exportFullSchoolPDFByTeacher(dateVal, logsForDate) {
-      const area = document.getElementById("print-area");
-      area.classList.remove("hidden");
+    function buildTeacherReportSections(dateVal, logsForDate) {
       const sections = [];
       const seenPins = new Set();
 
@@ -967,7 +957,15 @@
         const fullName = `${t.firstName || ""} ${t.lastName || ""}`.trim() || t.email || "معلم";
         const pinLabel = [t.pin, t.pin2 || t.pin_2].filter(Boolean).join(" / ") || "—";
         const rows = getStudentsForTeacherPins(pins);
-        sections.push(buildTeacherPrintSection(fullName, pinLabel, dateVal, rows, logsForDate));
+        const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
+        sections.push({
+          teacherName: fullName,
+          pinLabel,
+          levelText: levels.length ? levels.join("، ") : "—",
+          dateVal,
+          rows,
+          logsForDate
+        });
       }
 
       const orphanPins = new Set();
@@ -978,12 +976,134 @@
       for (const p of orphanPins) {
         const rows = getStudentsForTeacherPins(new Set([p]));
         const tName = extractStudentData(rows[0] || {}).teacherName || "معلم";
-        sections.push(buildTeacherPrintSection(tName, p, dateVal, rows, logsForDate));
+        const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
+        sections.push({
+          teacherName: tName,
+          pinLabel: p,
+          levelText: levels.length ? levels.join("، ") : "—",
+          dateVal,
+          rows,
+          logsForDate
+        });
       }
+      return sections;
+    }
 
-      area.innerHTML = sections.join("") || `<p style="text-align:center;">لا توجد بيانات معلمين أو تلاميذ لطباعتها.</p>`;
+    function renderSheetHtml(sec) {
+      return `
+        <div class="pdf-sheet">
+          <div class="pdf-sheet-header">
+            <h2 class="pdf-sheet-title">تقرير حضور التلاميذ — المعلم: ${sec.teacherName} | PIN: ${sec.pinLabel}</h2>
+            <div class="pdf-sheet-meta">
+              المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | المستوى الدراسي: ${sec.levelText} | التاريخ: ${sec.dateVal}
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>رقم التلميذ</th>
+                <th>التلميذ</th>
+                <th>دخول الصباح</th>
+                <th>خروج الصباح</th>
+                <th>دخول المساء</th>
+                <th>خروج المساء</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sec.rows.map((raw) => {
+                const s = extractStudentData(raw);
+                const att = computeStudentAttendance(s, sec.logsForDate);
+                return `<tr>
+                  <td dir="ltr">${s.studentNum || "—"}</td>
+                  <td>${s.fullName}</td>
+                  <td>${att.morningIn}</td>
+                  <td>${att.morningOut}</td>
+                  <td>${att.eveningIn}</td>
+                  <td>${att.eveningOut}</td>
+                  <td>${att.status}</td>
+                </tr>`;
+              }).join("") || `<tr><td colspan="7" style="text-align:center;">لا يوجد تلاميذ مسجلون لهذا المعلم.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function fallbackPrint(sections) {
+      const area = document.getElementById("print-area");
+      area.classList.remove("hidden");
+      area.innerHTML = sections.map((sec) => `<div class="print-page">${renderSheetHtml(sec)}</div>`).join("");
       window.print();
       setTimeout(() => area.classList.add("hidden"), 400);
+    }
+
+    async function exportSchoolZipWithTeacherPdfs(dateVal, logsForDate) {
+      const btn = document.getElementById("btn-export-school-pdf");
+      const sections = buildTeacherReportSections(dateVal, logsForDate);
+      if (!sections.length) {
+        setExportStatus("لا توجد بيانات معلمين أو تلاميذ لتصديرها.", true);
+        return;
+      }
+
+      if (!window.JSZip || !window.html2canvas || !window.jspdf?.jsPDF) {
+        fallbackPrint(sections);
+        return;
+      }
+
+      btn.disabled = true;
+      const staging = document.getElementById("pdf-staging");
+      const zip = new window.JSZip();
+      const schoolFolderName = safeFileName(director.schoolName || `مدرسة_${director.schoolNum || "وديعة"}`);
+      const folder = zip.folder(schoolFolderName);
+
+      try {
+        for (let i = 0; i < sections.length; i++) {
+          const sec = sections[i];
+          setExportStatus(`جاري إنشاء ملف PDF للمعلم (${i + 1} / ${sections.length}): ${sec.teacherName}...`);
+
+          staging.innerHTML = renderSheetHtml(sec);
+          const sheetEl = staging.firstElementChild;
+          const canvas = await window.html2canvas(sheetEl, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff"
+          });
+
+          const imgData = canvas.toDataURL("image/jpeg", 0.95);
+          const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+          const pageW = pdf.internal.pageSize.getWidth();
+          const pageH = pdf.internal.pageSize.getHeight();
+          const ratio = Math.min(pageW / canvas.width, pageH / canvas.height);
+          const imgW = canvas.width * ratio;
+          const imgH = canvas.height * ratio;
+          pdf.addImage(imgData, "JPEG", (pageW - imgW) / 2, 4, imgW, imgH);
+
+          const pdfBuffer = pdf.output("arraybuffer");
+          const fileName = `${safeFileName(sec.teacherName, "معلم")}_PIN_${safeFileName(sec.pinLabel, "0")}.pdf`;
+          folder.file(fileName, pdfBuffer);
+        }
+
+        setExportStatus("جاري ضغط الملفات في أرشيف ZIP...");
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${schoolFolderName}_${dateVal}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        setExportStatus(`تم تحميل ملف ${a.download} وبداخله ${sections.length} ملف PDF.`);
+      } catch (err) {
+        console.error(err);
+        setExportStatus("تعذر توليد ملفات PDF تلقائياً، سيتم فتح نافذة الطباعة.", true);
+        fallbackPrint(sections);
+      } finally {
+        staging.innerHTML = "";
+        btn.disabled = false;
+      }
     }
 
     function renderGuards() {
@@ -1108,7 +1228,7 @@
     document.getElementById("btn-export-school-pdf").addEventListener("click", () => {
       const dateVal = document.getElementById("report-date").value || localTodayISO();
       const logsForDate = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal);
-      exportFullSchoolPDFByTeacher(dateVal, logsForDate);
+      exportSchoolZipWithTeacherPdfs(dateVal, logsForDate);
     });
 
     async function refreshVerification() {
