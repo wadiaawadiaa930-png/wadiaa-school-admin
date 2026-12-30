@@ -115,23 +115,50 @@
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 70;
     }
     .modal-card {
-      background: #fff; border-radius: 18px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto;
+      background: #fff; border-radius: 18px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto;
       padding: 18px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.2);
     }
     .ro-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
       background: #eef3f8; padding: 5px; border-radius: 12px; margin-bottom: 12px;
     }
+    @media (max-width: 600px) {
+      .ro-tabs { grid-template-columns: repeat(3, 1fr); }
+    }
     .ro-tab {
-      padding: 8px; border: none; border-radius: 9px; background: transparent;
-      color: var(--navy); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      padding: 8px 6px; border: none; border-radius: 9px; background: transparent;
+      color: var(--navy); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
     }
     .ro-tab.active { background: var(--navy); color: #fff; }
     .ro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .ro-banner {
-      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+      background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc;
       padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 800; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
+    .authorized-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+    .auth-person-btn {
+      border: 1px solid var(--border); background: #f8fafc; border-radius: 14px; padding: 12px;
+      text-align: right; cursor: pointer; font-family: inherit; transition: 0.15s ease;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .auth-person-btn:hover, .auth-person-btn.selected {
+      border-color: var(--navy); background: #eef6ff; box-shadow: 0 4px 14px rgba(11,45,77,0.08);
+    }
+    .auth-detail-box {
+      margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: #f4f7fa;
+      font-size: 13px; line-height: 1.7;
+    }
+    .sig-box {
+      border: 1.5px dashed var(--border); border-radius: 14px; padding: 14px; background: #fafcff;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .sig-preview-btn {
+      border: 1px solid var(--border); background: #fff; border-radius: 12px; padding: 10px 16px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-height: 110px; width: 100%;
+    }
+    .sig-preview-btn img { max-height: 140px; max-width: 100%; object-fit: contain; }
+    .icon-actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .hidden { display: none !important; }
     .print-page { page-break-after: always; break-after: page; padding-bottom: 16px; }
     .print-page:last-child { page-break-after: auto; break-after: auto; }
@@ -239,50 +266,14 @@
         </div>
       </section>
 
-      <!-- 2. تبويب المعلمون والحضور والانصراف -->
+      <!-- 2. تبويب المعلمون وتقرير الحضور -->
       <section id="view-teachers" class="card hidden">
-        <div class="row-actions" style="justify-content:space-between;align-items:center;">
-          <h2 style="margin:0;color:var(--navy);font-size:17px;">المعلمون وتقارير الحضور (08:00 — 18:00)</h2>
+        <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:0;">
+          <h2 style="margin:0;color:var(--navy);font-size:17px;">المعلمون وتقرير الحضور</h2>
           <div class="row-actions" style="margin:0;">
             <input id="report-date" type="date" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);" />
             <button id="btn-export-school-pdf" class="btn primary" type="button">تحميل التقرير الشامل PDF</button>
           </div>
-        </div>
-
-        <div class="table-wrap" style="margin-bottom:14px;">
-          <table>
-            <thead>
-              <tr>
-                <th>الاسم واللقب</th>
-                <th>PIN</th>
-                <th>عدد التلاميذ</th>
-                <th>دخول الأستاذ (صباحاً)</th>
-                <th>خروج الأستاذ (صباحاً)</th>
-                <th>دخول الأستاذ (مساءً)</th>
-                <th>خروج الأستاذ (مساءً)</th>
-                <th>تقرير المعلم</th>
-              </tr>
-            </thead>
-            <tbody id="teachers-tbody"></tbody>
-          </table>
-        </div>
-
-        <h3 style="margin:0 0 8px;color:var(--navy);font-size:15px;">تفاصيل سجل الحضور والانصراف للتلاميذ</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>التلميذ</th>
-                <th>المستوى الدراسي</th>
-                <th>دخول صباحاً (08:00+)</th>
-                <th>خروج الفطور</th>
-                <th>دخول المساء (13:00+)</th>
-                <th>خروج المساء</th>
-                <th>الحالة النهائية</th>
-              </tr>
-            </thead>
-            <tbody id="attendance-tbody"></tbody>
-          </table>
         </div>
       </section>
 
@@ -308,19 +299,31 @@
     </section>
   </main>
 
-  <!-- نافذة واجهة التلميذ الكاملة (وضع القراءة مع تجميد الخانات) -->
+  <!-- نافذة واجهة التلميذ الكاملة (عرض البيانات مع تجميد الخانات وتفاعل الأيقونات والمخوّلين والإمضاء) -->
   <div id="readonly-student-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
         <h3 style="margin:0;color:var(--navy);">واجهة حساب التلميذ</h3>
         <button id="close-ro-modal" class="btn primary" type="button">إغلاق</button>
       </div>
-      <div class="ro-banner">وضع القراءة فقط — جميع الخانات مجمّدة ولا يمكن تعديلها، والأيقونات للتنقل فقط.</div>
+      <div class="ro-banner">
+        <span>عرض البيانات — الخانات مجمّدة ولا يمكن تعديلها.</span>
+        <span id="ro-student-source-badge" class="pill ok">المصدر: student</span>
+      </div>
+
+      <div class="icon-actions-bar">
+        <button id="ro-action-print" class="btn" type="button">🖨️ طباعة البطاقة</button>
+        <button id="ro-action-copy-id" class="btn" type="button">📋 نسخ رقم التلميذ</button>
+        <button id="ro-action-jump-auth" class="btn teal" type="button">👥 الأشخاص المخوّلون</button>
+        <button id="ro-action-jump-sig" class="btn" type="button">✍️ الإمضاء</button>
+      </div>
 
       <div class="ro-tabs">
         <button class="ro-tab active" data-ro-tab="profile" type="button">👤 البيانات</button>
         <button class="ro-tab" data-ro-tab="school" type="button">🏫 المدرسة</button>
         <button class="ro-tab" data-ro-tab="attendance" type="button">📅 الحضور</button>
+        <button class="ro-tab" data-ro-tab="authorized" type="button">👥 المخوّلون</button>
+        <button class="ro-tab" data-ro-tab="signature" type="button">✍️ الإمضاء</button>
       </div>
 
       <div id="ro-panel-profile">
@@ -329,6 +332,8 @@
           <div class="f"><label>اللقب</label><input id="ro-last-name" type="text" readonly disabled /></div>
           <div class="f"><label>رقم التلميذ</label><input id="ro-student-num" type="text" dir="ltr" readonly disabled /></div>
           <div class="f"><label>المستوى الدراسي</label><input id="ro-level" type="text" readonly disabled /></div>
+          <div class="f"><label>تاريخ الميلاد</label><input id="ro-birth-date" type="text" dir="ltr" readonly disabled /></div>
+          <div class="f"><label>ولي الأمر / الهاتف</label><input id="ro-guardian-phone" type="text" dir="ltr" readonly disabled /></div>
         </div>
         <div class="f"><label>البريد الإلكتروني</label><input id="ro-email" type="text" dir="ltr" readonly disabled /></div>
       </div>
@@ -350,6 +355,38 @@
           <div class="f"><label>خروج المساء</label><input id="ro-evening-out" type="text" dir="ltr" readonly disabled /></div>
         </div>
         <div class="f"><label>الحالة النهائية اليوم</label><input id="ro-att-status" type="text" readonly disabled /></div>
+      </div>
+
+      <div id="ro-panel-authorized" class="hidden">
+        <div id="ro-authorized-list" class="authorized-list"></div>
+        <div id="ro-authorized-detail" class="auth-detail-box">اختر شخصاً مخوّلاً لعرض بياناته.</div>
+      </div>
+
+      <div id="ro-panel-signature" class="hidden">
+        <div class="sig-box">
+          <button id="ro-sig-zoom-btn" class="sig-preview-btn" type="button" title="اضغط لتكبير الإمضاء">
+            <span id="ro-sig-placeholder" style="color:var(--muted);font-weight:700;">لا يوجد إمضاء مسجل</span>
+            <img id="ro-sig-img" class="hidden" alt="إمضاء التلميذ أو ولي الأمر" />
+          </button>
+          <div style="font-size:12.5px;color:var(--muted);">
+            <strong>الاسم الموقّع:</strong> <span id="ro-sig-signer">—</span> | <strong>التاريخ:</strong> <span id="ro-sig-date" dir="ltr">—</span>
+          </div>
+          <button id="ro-sig-expand-btn" class="btn primary" type="button">🔍 تكبير الإمضاء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تكبير الإمضاء -->
+  <div id="sig-zoom-modal" class="modal-backdrop hidden" style="z-index:85;">
+    <div class="modal-card" style="max-width:520px;text-align:center;">
+      <div class="row-actions" style="justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;color:var(--navy);">معاينة الإمضاء</h3>
+        <button id="close-sig-zoom" class="btn primary" type="button">إغلاق</button>
+      </div>
+      <div style="padding:16px;border:1px solid var(--border);border-radius:14px;background:#fff;">
+        <img id="sig-zoom-img" style="max-width:100%;max-height:320px;object-fit:contain;" alt="إمضاء مكبّر" />
+        <p id="sig-zoom-caption" style="margin:10px 0 0;color:var(--muted);font-size:13px;font-weight:700;"></p>
       </div>
     </div>
   </div>
@@ -401,10 +438,71 @@
     let teachersList = [];
     let guardsList = [];
     let attendanceLogs = [];
-    let selectedTeacherPin = "";
     let resendCooldownUntil = 0;
+    let activeStudentRecord = null;
+    let activeTeacherName = "—";
 
-    // قائمة الترس
+    function extractStudentData(raw) {
+      const nested = raw?.student && typeof raw.student === "object" ? raw.student : {};
+      const s = { ...nested, ...raw };
+      const level = s.level || s.grade || s.studyLevel || s.academicLevel || nested.level || nested.grade || "—";
+      const studentNum = s.studentNum || s.studentNumber || s.code || nested.studentNum || nested.studentNumber || "—";
+      const pin = s.pin || s.teacherPin || nested.pin || nested.teacherPin || "—";
+      const firstName = s.firstName || nested.firstName || "";
+      const lastName = s.lastName || nested.lastName || "";
+      const fullName = `${firstName} ${lastName}`.trim() || s.fullName || nested.fullName || "—";
+      const birthDate = s.birthDate || s.dob || nested.birthDate || "—";
+      const guardianPhone = s.guardianPhone || s.parentPhone || s.phone || nested.guardianPhone || "—";
+      const email = s.email || nested.email || "—";
+      const classNum = s.classNum || s.classNumber || s.section || nested.classNum || "—";
+      const teacherName = s.teacherName || nested.teacherName || "";
+
+      const rawAuthorized = Array.isArray(s.authorizedPersons)
+        ? s.authorizedPersons
+        : Array.isArray(s.authorizedPeople)
+          ? s.authorizedPeople
+          : Array.isArray(nested.authorizedPersons)
+            ? nested.authorizedPersons
+            : [];
+
+      const authorizedPersons = rawAuthorized.map((p, idx) => {
+        if (typeof p === "string") {
+          return { id: `auth_${idx}`, name: p, relation: "مخوّل", phone: "—", nationalId: "—" };
+        }
+        return {
+          id: p?.id || `auth_${idx}`,
+          name: p?.name || p?.fullName || `مخوّل ${idx + 1}`,
+          relation: p?.relation || p?.relationship || "مخوّل",
+          phone: p?.phone || p?.mobile || "—",
+          nationalId: p?.nationalId || p?.idNumber || "—"
+        };
+      });
+
+      const sigObj = s.signature && typeof s.signature === "object" ? s.signature : {};
+      const signatureUrl = s.signatureUrl || s.signatureDataUrl || s.signatureBase64 || sigObj.url || sigObj.dataUrl || (typeof s.signature === "string" ? s.signature : "");
+      const signatureSigner = s.signatureName || s.signedBy || sigObj.signer || sigObj.name || fullName;
+      const signatureDate = s.signatureDate || sigObj.date || "—";
+
+      return {
+        ...s,
+        level,
+        studentNum,
+        pin,
+        firstName: firstName || fullName,
+        lastName,
+        fullName,
+        birthDate,
+        guardianPhone,
+        email,
+        classNum,
+        teacherName,
+        authorizedPersons,
+        signatureUrl,
+        signatureSigner,
+        signatureDate
+      };
+    }
+
     const gearBtn = document.getElementById("btn-gear");
     const gearMenu = document.getElementById("gear-menu");
     gearBtn.addEventListener("click", (e) => {
@@ -489,91 +587,155 @@
       return 0;
     }
 
-    function computeTeacherShifts(teacherPin, logsForDate) {
-      const p = normalizePin(teacherPin);
-      const tLogs = logsForDate
-        .filter((l) => normalizePin(l.teacherPin || l.pin) === p)
-        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
-
-      const morningLogs = tLogs.filter((l) => { const mins = getMins(l); return mins >= 8 * 60 && mins < 13 * 60; });
-      const eveningLogs = tLogs.filter((l) => { const mins = getMins(l); return mins >= 13 * 60 && mins <= 18 * 60; });
-
-      const morningEntry = morningLogs.find((l) => l.action === "entry") || morningLogs[0] || null;
-      const morningExit = morningLogs.length > 1 ? ([...morningLogs].reverse().find((l) => l.action === "exit") || morningLogs[morningLogs.length - 1]) : null;
-      const eveningEntry = eveningLogs.find((l) => l.action === "entry") || eveningLogs[0] || null;
-      const eveningExit = eveningLogs.length > 1 ? ([...eveningLogs].reverse().find((l) => l.action === "exit") || eveningLogs[eveningLogs.length - 1]) : null;
-
-      return {
-        morningIn: morningEntry ? formatHM(morningEntry) : "—",
-        morningOut: morningExit ? formatHM(morningExit) : "—",
-        eveningIn: eveningEntry ? formatHM(eveningEntry) : "—",
-        eveningOut: eveningExit ? formatHM(eveningExit) : "—"
-      };
-    }
-
     function computeStudentAttendance(student, logsForDate) {
       const sNo = cleanDigits(student.studentNum || student.studentNumber || "");
       const sLogs = logsForDate
         .filter((l) => l.studentUid === student.id || (sNo && cleanDigits(l.studentNum || l.studentNumber || "") === sNo))
         .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
-      let morningIn = "—", breakOut = "—", eveningIn = "—", eveningOut = "—";
+      let morningIn = "—", morningOut = "—", eveningIn = "—", eveningOut = "—";
       for (const l of sLogs) {
         const hm = formatHM(l);
         const mins = getMins(l);
-        if (l.action === "entry" && mins >= 8 * 60 && mins < 12 * 60) morningIn = hm;
-        else if (l.action === "exit" && mins < 13 * 60) breakOut = hm;
+        if (l.action === "entry" && mins < 13 * 60) morningIn = hm;
+        else if (l.action === "exit" && mins < 13 * 60) morningOut = hm;
         else if (l.action === "entry" && mins >= 13 * 60) eveningIn = hm;
         else if (l.action === "exit" && mins >= 13 * 60) eveningOut = hm;
       }
 
-      let status = "غائب", pillClass = "err";
-      if (morningIn !== "—" && eveningIn !== "—" && eveningOut !== "—") { status = "حاضر (صباح ومساء)"; pillClass = "ok"; }
-      else if (morningIn !== "—" && eveningIn === "—") { status = "حاضر صباحاً وغائب مساءً"; pillClass = "warn"; }
-      else if (sLogs.length > 0) { status = "غير مكتمل"; pillClass = "warn"; }
-      return { morningIn, breakOut, eveningIn, eveningOut, status, pillClass };
+      const hasMorning = morningIn !== "—" || morningOut !== "—";
+      const hasEvening = eveningIn !== "—" || eveningOut !== "—";
+
+      let status = "غائب";
+      if (hasMorning && hasEvening) status = "حاضر";
+      else if (hasMorning && !hasEvening) status = "غائب في المساء";
+      else if (!hasMorning && hasEvening) status = "غائب في الصباح";
+
+      return { morningIn, morningOut, eveningIn, eveningOut, status };
     }
 
-    // نافذة واجهة التلميذ في وضع القراءة
-    function openReadOnlyStudent(student, teacherName) {
+    function switchRoTab(tab) {
+      document.querySelectorAll(".ro-tab").forEach((b) => b.classList.toggle("active", b.dataset.roTab === tab));
+      document.getElementById("ro-panel-profile").classList.toggle("hidden", tab !== "profile");
+      document.getElementById("ro-panel-school").classList.toggle("hidden", tab !== "school");
+      document.getElementById("ro-panel-attendance").classList.toggle("hidden", tab !== "attendance");
+      document.getElementById("ro-panel-authorized").classList.toggle("hidden", tab !== "authorized");
+      document.getElementById("ro-panel-signature").classList.toggle("hidden", tab !== "signature");
+    }
+
+    function openReadOnlyStudent(rawStudent, teacherName) {
+      const s = extractStudentData(rawStudent);
+      activeStudentRecord = s;
+      activeTeacherName = teacherName || s.teacherName || "—";
+
       const dateVal = document.getElementById("report-date").value || localTodayISO();
-      const att = computeStudentAttendance(student, attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal));
-      const active = isAccountActive(student);
+      const att = computeStudentAttendance(s, attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal));
+      const active = isAccountActive(s);
 
-      document.getElementById("ro-first-name").value = student.firstName || student.fullName || "—";
-      document.getElementById("ro-last-name").value = student.lastName || "—";
-      document.getElementById("ro-student-num").value = student.studentNum || student.studentNumber || "—";
-      document.getElementById("ro-level").value = student.level || student.grade || "—";
-      document.getElementById("ro-email").value = student.email || "—";
+      document.getElementById("ro-first-name").value = s.firstName || "—";
+      document.getElementById("ro-last-name").value = s.lastName || "—";
+      document.getElementById("ro-student-num").value = s.studentNum;
+      document.getElementById("ro-level").value = s.level;
+      document.getElementById("ro-birth-date").value = s.birthDate;
+      document.getElementById("ro-guardian-phone").value = s.guardianPhone;
+      document.getElementById("ro-email").value = s.email;
 
-      document.getElementById("ro-teacher-name").value = teacherName || "—";
-      document.getElementById("ro-pin").value = student.pin || student.teacherPin || "—";
-      document.getElementById("ro-class-num").value = student.classNum || "—";
+      document.getElementById("ro-teacher-name").value = activeTeacherName;
+      document.getElementById("ro-pin").value = s.pin;
+      document.getElementById("ro-class-num").value = s.classNum;
       document.getElementById("ro-status").value = active ? "مفعّل" : "موقوف";
 
       document.getElementById("ro-morning-in").value = att.morningIn;
-      document.getElementById("ro-break-out").value = att.breakOut;
+      document.getElementById("ro-break-out").value = att.morningOut;
       document.getElementById("ro-evening-in").value = att.eveningIn;
       document.getElementById("ro-evening-out").value = att.eveningOut;
       document.getElementById("ro-att-status").value = att.status;
 
-      document.querySelectorAll(".ro-tab").forEach((b) => b.classList.toggle("active", b.dataset.roTab === "profile"));
-      document.getElementById("ro-panel-profile").classList.remove("hidden");
-      document.getElementById("ro-panel-school").classList.add("hidden");
-      document.getElementById("ro-panel-attendance").classList.add("hidden");
+      const authListEl = document.getElementById("ro-authorized-list");
+      const authDetailEl = document.getElementById("ro-authorized-detail");
+      if (s.authorizedPersons.length) {
+        authListEl.innerHTML = s.authorizedPersons.map((p, idx) => `
+          <button class="auth-person-btn ${idx === 0 ? "selected" : ""}" type="button" data-auth-idx="${idx}">
+            <strong>${p.name}</strong>
+            <span style="font-size:12px;color:var(--muted);">الصفة: ${p.relation}</span>
+          </button>
+        `).join("");
+        const showPerson = (idx) => {
+          const p = s.authorizedPersons[idx];
+          if (!p) return;
+          authListEl.querySelectorAll(".auth-person-btn").forEach((b) => b.classList.toggle("selected", Number(b.dataset.authIdx) === idx));
+          authDetailEl.innerHTML = `
+            <div><strong>الاسم الكامل:</strong> ${p.name}</div>
+            <div><strong>صلة القرابة / الصفة:</strong> ${p.relation}</div>
+            <div><strong>رقم الهاتف:</strong> <span dir="ltr">${p.phone}</span></div>
+            <div><strong>رقم التعريف:</strong> <span dir="ltr">${p.nationalId}</span></div>
+          `;
+        };
+        authListEl.querySelectorAll(".auth-person-btn").forEach((b) => {
+          b.addEventListener("click", () => showPerson(Number(b.dataset.authIdx)));
+        });
+        showPerson(0);
+      } else {
+        authListEl.innerHTML = `<div style="color:var(--muted);font-size:13px;">لا يوجد أشخاص مخوّلون مسجلون في ملف التلميذ.</div>`;
+        authDetailEl.textContent = "لا توجد تفاصيل إضافية.";
+      }
 
+      const sigImg = document.getElementById("ro-sig-img");
+      const sigPlaceholder = document.getElementById("ro-sig-placeholder");
+      document.getElementById("ro-sig-signer").textContent = s.signatureSigner || "—";
+      document.getElementById("ro-sig-date").textContent = s.signatureDate || "—";
+      if (s.signatureUrl) {
+        sigImg.src = s.signatureUrl;
+        sigImg.classList.remove("hidden");
+        sigPlaceholder.classList.add("hidden");
+      } else {
+        sigImg.removeAttribute("src");
+        sigImg.classList.add("hidden");
+        sigPlaceholder.classList.remove("hidden");
+      }
+
+      switchRoTab("profile");
       document.getElementById("readonly-student-modal").classList.remove("hidden");
     }
 
     document.querySelectorAll(".ro-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".ro-tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const tab = btn.dataset.roTab;
-        document.getElementById("ro-panel-profile").classList.toggle("hidden", tab !== "profile");
-        document.getElementById("ro-panel-school").classList.toggle("hidden", tab !== "school");
-        document.getElementById("ro-panel-attendance").classList.toggle("hidden", tab !== "attendance");
-      });
+      btn.addEventListener("click", () => switchRoTab(btn.dataset.roTab));
+    });
+
+    document.getElementById("ro-action-jump-auth").addEventListener("click", () => switchRoTab("authorized"));
+    document.getElementById("ro-action-jump-sig").addEventListener("click", () => switchRoTab("signature"));
+    document.getElementById("ro-action-copy-id").addEventListener("click", async () => {
+      const val = activeStudentRecord?.studentNum || "";
+      if (!val || val === "—") return;
+      try { await navigator.clipboard.writeText(val); } catch (_) {}
+    });
+    document.getElementById("ro-action-print").addEventListener("click", () => {
+      if (!activeStudentRecord) return;
+      const s = activeStudentRecord;
+      const area = document.getElementById("print-area");
+      area.classList.remove("hidden");
+      area.innerHTML = `
+        <div class="print-page">
+          <h2>بطاقة التلميذ — ${s.fullName}</h2>
+          <p>المستوى الدراسي: ${s.level} | رقم التلميذ: ${s.studentNum} | PIN: ${s.pin} | المعلم: ${activeTeacherName}</p>
+          <p>الأشخاص المخوّلون: ${s.authorizedPersons.map((p) => `${p.name} (${p.relation})`).join("، ") || "—"}</p>
+          ${s.signatureUrl ? `<p>الإمضاء:</p><img src="${s.signatureUrl}" style="max-height:140px;" />` : ""}
+        </div>
+      `;
+      window.print();
+      setTimeout(() => area.classList.add("hidden"), 400);
+    });
+
+    function openSignatureZoom() {
+      if (!activeStudentRecord?.signatureUrl) return;
+      document.getElementById("sig-zoom-img").src = activeStudentRecord.signatureUrl;
+      document.getElementById("sig-zoom-caption").textContent = `الموقّع: ${activeStudentRecord.signatureSigner} — التاريخ: ${activeStudentRecord.signatureDate}`;
+      document.getElementById("sig-zoom-modal").classList.remove("hidden");
+    }
+    document.getElementById("ro-sig-zoom-btn").addEventListener("click", openSignatureZoom);
+    document.getElementById("ro-sig-expand-btn").addEventListener("click", openSignatureZoom);
+    document.getElementById("close-sig-zoom").addEventListener("click", () => {
+      document.getElementById("sig-zoom-modal").classList.add("hidden");
     });
 
     document.getElementById("close-ro-modal").addEventListener("click", () => {
@@ -589,31 +751,32 @@
       const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum) === schoolFilter));
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
-      const inPin = pinFilter ? inSchool.filter((s) => normalizePin(s.teacherPin || s.pin) === pinFilter) : inSchool;
-      const filtered = inPin.filter((s) => {
-        const sNo = cleanDigits(s.studentNum || s.studentNumber || "");
-        const fullName = `${s.firstName || ""} ${s.lastName || ""} ${s.fullName || ""}`.toLowerCase();
+      const inPin = pinFilter ? inSchool.filter((s) => normalizePin(s.teacherPin || s.pin || s.student?.pin || s.student?.teacherPin) === pinFilter) : inSchool;
+      const filtered = inPin.filter((raw) => {
+        const s = extractStudentData(raw);
+        const sNo = cleanDigits(s.studentNum);
+        const fullName = `${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase();
         if (studentNoFilter && sNo !== studentNoFilter) return false;
         if (nameFilter && !fullName.includes(nameFilter)) return false;
         return true;
       });
 
       const tbody = document.getElementById("students-tbody");
-      tbody.innerHTML = filtered.map((s) => {
-        const p = normalizePin(s.teacherPin || s.pin);
+      tbody.innerHTML = filtered.map((raw) => {
+        const s = extractStudentData(raw);
+        const p = normalizePin(s.pin);
         const t = teachersList.find((x) => normalizePin(x.pin) === p);
         const tName = t ? `${t.firstName || ""} ${t.lastName || ""}`.trim() : (s.teacherName || "—");
-        const fullName = `${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—";
         return `
           <tr>
-            <td>${fullName}</td>
-            <td>${s.level || s.grade || "—"}</td>
-            <td dir="ltr">${s.pin || s.teacherPin || "—"}</td>
+            <td>${s.fullName}</td>
+            <td>${s.level}</td>
+            <td dir="ltr">${s.pin}</td>
             <td>${tName}</td>
-            <td>${s.studentNum || s.studentNumber || "—"}</td>
+            <td>${s.studentNum}</td>
             <td>
-              <button class="btn teal" type="button" data-readonly="${s.id}" data-tname="${tName}">عرض الواجهة</button>
-              <button class="btn danger" type="button" data-del-student="${s.id}">حذف الحساب</button>
+              <button class="btn teal" type="button" data-readonly="${raw.id}" data-tname="${tName}">عرض البيانات</button>
+              <button class="btn danger" type="button" data-del-student="${raw.id}">حذف الحساب</button>
             </td>
           </tr>
         `;
@@ -635,87 +798,32 @@
       });
     }
 
-    function renderTeachersAndAttendance() {
-      const dateVal = document.getElementById("report-date").value || localTodayISO();
-      const logsForDate = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal);
-
-      const tBody = document.getElementById("teachers-tbody");
-      tBody.innerHTML = teachersList.map((t) => {
-        const p = normalizePin(t.pin);
-        const count = studentsList.filter((s) => !s.deletedByDirector && normalizePin(s.teacherPin || s.pin) === p).length;
-        const fullName = `${t.firstName || ""} ${t.lastName || ""}`.trim() || "معلم";
-        const shifts = computeTeacherShifts(p, logsForDate);
-        return `
-          <tr>
-            <td>${fullName}</td>
-            <td dir="ltr">${t.pin || "—"}</td>
-            <td>${count}</td>
-            <td dir="ltr">${shifts.morningIn}</td>
-            <td dir="ltr">${shifts.morningOut}</td>
-            <td dir="ltr">${shifts.eveningIn}</td>
-            <td dir="ltr">${shifts.eveningOut}</td>
-            <td><button class="btn teal" type="button" data-pin="${p}" data-tname="${fullName}">عرض / PDF</button></td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="8" style="text-align:center;">لا يوجد معلمون مسجلون بهذه المدرسة.</td></tr>`;
-
-      tBody.querySelectorAll("button[data-pin]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          selectedTeacherPin = btn.dataset.pin;
-          renderAttendanceRows(logsForDate, selectedTeacherPin);
-          exportTeacherPDF(selectedTeacherPin, btn.dataset.tname, dateVal, logsForDate);
-        });
-      });
-
-      renderAttendanceRows(logsForDate, selectedTeacherPin);
-    }
-
-    function renderAttendanceRows(logsForDate, pinFilter) {
-      const rows = studentsList.filter((s) => !s.deletedByDirector && (!pinFilter || normalizePin(s.teacherPin || s.pin) === pinFilter));
-      const aBody = document.getElementById("attendance-tbody");
-      aBody.innerHTML = rows.map((s) => {
-        const att = computeStudentAttendance(s, logsForDate);
-        return `
-          <tr>
-            <td>${`${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—"}</td>
-            <td>${s.level || s.grade || "—"}</td>
-            <td dir="ltr">${att.morningIn}</td>
-            <td dir="ltr">${att.breakOut}</td>
-            <td dir="ltr">${att.eveningIn}</td>
-            <td dir="ltr">${att.eveningOut}</td>
-            <td><span class="pill ${att.pillClass}">${att.status}</span></td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="7" style="text-align:center;">لا توجد سجلات لهذا اليوم.</td></tr>`;
-    }
-
     function buildTeacherPrintSection(teacherName, pinVal, dateVal, rows, logsForDate) {
-      const shifts = pinVal ? computeTeacherShifts(pinVal, logsForDate) : null;
       return `
         <div class="print-page">
           <h2 style="margin:0 0 6px;">تقرير حضور التلاميذ — الأستاذ: ${teacherName} (PIN: ${pinVal || "—"})</h2>
-          <p style="margin:0 0 8px;">المدرسة: ${director.schoolName || ""} (${director.schoolNum}) | التاريخ: ${dateVal}</p>
-          ${shifts ? `<p style="margin:0 0 12px;">دوام الأستاذ: دخول صباحاً ${shifts.morningIn} — خروج صباحاً ${shifts.morningOut} | دخول مساءً ${shifts.eveningIn} — خروج مساءً ${shifts.eveningOut}</p>` : ""}
+          <p style="margin:0 0 12px;">المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | التاريخ: ${dateVal}</p>
           <table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr>
+                <th style="border:1px solid #999;padding:6px;">الرقم</th>
                 <th style="border:1px solid #999;padding:6px;">التلميذ</th>
-                <th style="border:1px solid #999;padding:6px;">المستوى</th>
-                <th style="border:1px solid #999;padding:6px;">دخول صباحاً</th>
-                <th style="border:1px solid #999;padding:6px;">خروج الفطور</th>
+                <th style="border:1px solid #999;padding:6px;">دخول الصباح</th>
+                <th style="border:1px solid #999;padding:6px;">خروج الصباح</th>
                 <th style="border:1px solid #999;padding:6px;">دخول المساء</th>
                 <th style="border:1px solid #999;padding:6px;">خروج المساء</th>
                 <th style="border:1px solid #999;padding:6px;">الحالة</th>
               </tr>
             </thead>
             <tbody>
-              ${rows.map((s) => {
+              ${rows.map((raw, idx) => {
+                const s = extractStudentData(raw);
                 const att = computeStudentAttendance(s, logsForDate);
                 return `<tr>
-                  <td style="border:1px solid #999;padding:6px;">${`${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—"}</td>
-                  <td style="border:1px solid #999;padding:6px;">${s.level || s.grade || "—"}</td>
+                  <td style="border:1px solid #999;padding:6px;">${idx + 1}</td>
+                  <td style="border:1px solid #999;padding:6px;">${s.fullName}</td>
                   <td style="border:1px solid #999;padding:6px;">${att.morningIn}</td>
-                  <td style="border:1px solid #999;padding:6px;">${att.breakOut}</td>
+                  <td style="border:1px solid #999;padding:6px;">${att.morningOut}</td>
                   <td style="border:1px solid #999;padding:6px;">${att.eveningIn}</td>
                   <td style="border:1px solid #999;padding:6px;">${att.eveningOut}</td>
                   <td style="border:1px solid #999;padding:6px;">${att.status}</td>
@@ -727,16 +835,6 @@
       `;
     }
 
-    function exportTeacherPDF(pinFilter, teacherName, dateVal, logsForDate) {
-      const rows = studentsList.filter((s) => !s.deletedByDirector && normalizePin(s.teacherPin || s.pin) === pinFilter);
-      const area = document.getElementById("print-area");
-      area.classList.remove("hidden");
-      area.innerHTML = buildTeacherPrintSection(teacherName, pinFilter, dateVal, rows, logsForDate);
-      window.print();
-      setTimeout(() => area.classList.add("hidden"), 400);
-    }
-
-    // التقرير الشامل: كل معلم في ورقة مستقلة
     function exportFullSchoolPDFByTeacher(dateVal, logsForDate) {
       const area = document.getElementById("print-area");
       area.classList.remove("hidden");
@@ -748,20 +846,19 @@
         const p = normalizePin(t.pin);
         if (p) seenPins.add(p);
         const fullName = `${t.firstName || ""} ${t.lastName || ""}`.trim() || t.email || "معلم";
-        const rows = studentsList.filter((s) => !s.deletedByDirector && normalizePin(s.teacherPin || s.pin) === p);
+        const rows = studentsList.filter((raw) => !raw.deletedByDirector && normalizePin(extractStudentData(raw).pin) === p);
         sections.push(buildTeacherPrintSection(fullName, t.pin || p, dateVal, rows, logsForDate));
       }
 
-      // في حال وجود تلاميذ بأرقام PIN غير موجودة في قائمة teachersList
       const orphanPins = new Set(
         studentsList
-          .filter((s) => !s.deletedByDirector)
-          .map((s) => normalizePin(s.teacherPin || s.pin))
+          .filter((raw) => !raw.deletedByDirector)
+          .map((raw) => normalizePin(extractStudentData(raw).pin))
           .filter((p) => p && !seenPins.has(p))
       );
       for (const p of orphanPins) {
-        const rows = studentsList.filter((s) => !s.deletedByDirector && normalizePin(s.teacherPin || s.pin) === p);
-        const tName = rows[0]?.teacherName || "معلم";
+        const rows = studentsList.filter((raw) => !raw.deletedByDirector && normalizePin(extractStudentData(raw).pin) === p);
+        const tName = extractStudentData(rows[0] || {}).teacherName || "معلم";
         sections.push(buildTeacherPrintSection(tName, p, dateVal, rows, logsForDate));
       }
 
@@ -836,7 +933,6 @@
       attendanceLogs = aSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
       renderStudents();
-      renderTeachersAndAttendance();
       renderGuards();
     }
 
@@ -954,10 +1050,6 @@
     });
 
     ["f-pin", "f-student-no", "f-name"].forEach((id) => document.getElementById(id).addEventListener("input", renderStudents));
-    document.getElementById("report-date").addEventListener("change", () => {
-      renderStudents();
-      renderTeachersAndAttendance();
-    });
     document.getElementById("btn-export-school-pdf").addEventListener("click", () => {
       const dateVal = document.getElementById("report-date").value || localTodayISO();
       const logsForDate = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal);
