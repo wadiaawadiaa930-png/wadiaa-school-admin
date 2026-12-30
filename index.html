@@ -141,9 +141,10 @@
     }
     .student-card-role-header.female { color: #be185d; }
 
-    /* صف الهوية والصورة: الصورة في اليمين والبيانات بجانبها في RTL */
+    /* صف الهوية والصورة: الصورة في أقصى اليمين بجانب الهوية */
     .identity-photo-row {
       display: flex;
+      flex-direction: row;
       align-items: stretch;
       gap: 12px;
       margin-bottom: 12px;
@@ -295,7 +296,7 @@
       border: 2px solid #0b2d4d; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
       background: #f8fafc;
     }
-    .pdf-sheet-title { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #0b2d4d; }
+    .pdf-sheet-title { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #0b2d4d; line-height: 1.6; }
     .pdf-sheet-meta { font-size: 13.5px; font-weight: 700; line-height: 1.8; color: #1e293b; }
     .pdf-sheet table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     .pdf-sheet th, .pdf-sheet td { border: 1px solid #64748b; padding: 7px 8px; text-align: right; white-space: normal; }
@@ -648,7 +649,7 @@
       const studentNum = s.studentNumberFormatted || s.studentNumber || s.studentNum || s.code || "—";
       const pin = s.teacherPin || s.pin || "—";
       const pin2 = String(s.teacherPin2 || s.pin2 || "").trim();
-      const level = s.classNum || s.level || s.grade || s.section || "—";
+      const level = s.classNum || s.level || s.grade || "—";
       const dob = s.dob || s.birthDate || "—";
       const birthPlace = s.birthPlace || "—";
       const gender = s.gender || "male";
@@ -720,11 +721,21 @@
       return Boolean(normalizePin(s.pin2));
     }
 
+    function getTeacherNameParts(t) {
+      if (!t) return { firstName: "", lastName: "" };
+      const nested = t.teacher && typeof t.teacher === "object" ? t.teacher : {};
+      const src = { ...nested, ...t };
+      const firstName = String(src.firstName || src.prenom || src.first_name || "").trim();
+      const lastName = String(src.lastName || src.surname || src.nom || src.last_name || "").trim();
+      return { firstName, lastName };
+    }
+
     function getTeacherFullName(t, fallback = "—") {
       if (!t) return fallback;
       const nested = t.teacher && typeof t.teacher === "object" ? t.teacher : {};
       const src = { ...nested, ...t };
-      const combined = `${src.firstName || src.prenom || ""} ${src.lastName || src.surname || src.nom || ""}`.trim();
+      const { firstName, lastName } = getTeacherNameParts(src);
+      const combined = `${firstName} ${lastName}`.trim();
       return (
         combined ||
         src.fullName ||
@@ -758,10 +769,12 @@
       return t ? getTeacherFullName(t, fallback) : fallback;
     }
 
-    function formatTeacherNameAndPin(name, pin) {
-      const cleanName = String(name || "—").trim() || "—";
-      const cleanPin = String(pin || "—").trim() || "—";
-      return `${cleanName} (PIN: ${cleanPin})`;
+    function formatTeacherNamePartsLabel(teacherRecord, fallbackFullName = "—") {
+      const { firstName, lastName } = getTeacherNameParts(teacherRecord);
+      if (firstName || lastName) {
+        return `الاسم: ${firstName || "—"} | اللقب: ${lastName || "—"}`;
+      }
+      return `الاسم واللقب: ${String(fallbackFullName || "—").trim() || "—"}`;
     }
 
     const gearBtn = document.getElementById("btn-gear");
@@ -1023,8 +1036,8 @@
             <td>${s.fullName}</td>
             <td>${s.level}</td>
             <td dir="ltr">${t1Pin}</td>
-            <td>${formatTeacherNameAndPin(t1Name, t1Pin)}</td>
-            ${showPin2Cols ? `<td dir="ltr">${pin2Active ? t2Pin : ""}</td><td>${pin2Active ? formatTeacherNameAndPin(t2Name, t2Pin) : ""}</td>` : ""}
+            <td>${t1Name}</td>
+            ${showPin2Cols ? `<td dir="ltr">${pin2Active ? t2Pin : ""}</td><td>${pin2Active ? t2Name : ""}</td>` : ""}
             <td dir="ltr">${s.studentNum}</td>
             <td>
               <button class="btn teal" type="button" data-readonly="${raw.id}">عرض البيانات</button>
@@ -1074,15 +1087,13 @@
         const fullName = getTeacherFullName(t, "—");
         const pinLabel = [rawPin1, rawPin2].filter(Boolean).join(" / ") || "—";
         const rows = getStudentsForTeacherPins(pins);
-        const levels = [...new Set([
-          ...rows.map((r) => extractStudentData(r).level),
-          t.section
-        ].filter((l) => l && l !== "—"))];
+        const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
         sections.push({
           key: `t_${t.id || t.uid || pinLabel}_${fullName}`,
+          teacherRecord: t,
           teacherName: fullName,
           pinLabel,
-          teacherDisplay: formatTeacherNameAndPin(fullName, pinLabel),
+          teacherPartsLabel: formatTeacherNamePartsLabel(t, fullName),
           levelText: levels.length ? levels.join("، ") : "—",
           dateVal,
           rows,
@@ -1097,13 +1108,15 @@
       });
       for (const p of orphanPins) {
         const rows = getStudentsForTeacherPins(new Set([p]));
-        const tName = extractStudentData(rows[0] || {}).teacherName || findTeacherNameByPin(p, "—");
+        const tRecord = findTeacherRecordByPin(p);
+        const tName = tRecord ? getTeacherFullName(tRecord, "—") : (extractStudentData(rows[0] || {}).teacherName || "—");
         const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
         sections.push({
           key: `pin_${p}`,
+          teacherRecord: tRecord,
           teacherName: tName,
           pinLabel: p,
-          teacherDisplay: formatTeacherNameAndPin(tName, p),
+          teacherPartsLabel: formatTeacherNamePartsLabel(tRecord, tName),
           levelText: levels.length ? levels.join("، ") : "—",
           dateVal,
           rows,
@@ -1129,15 +1142,15 @@
         return `
           <div class="teacher-accordion-item">
             <button class="teacher-accordion-trigger" type="button" data-acc-key="${sec.key}" aria-expanded="${isOpen}">
-              <span>${sec.teacherDisplay}</span>
+              <span>${sec.teacherName}</span>
               <span class="teacher-accordion-meta">
-                <span class="pin-chip" dir="ltr">PIN: ${sec.pinLabel}</span>
+                <span class="pin-chip" dir="ltr">${sec.pinLabel}</span>
                 <span>${isOpen ? "▲" : "▼"}</span>
               </span>
             </button>
             <div class="teacher-accordion-body ${isOpen ? "" : "hidden"}">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:12.5px;color:var(--muted);font-weight:700;">
-                <span>المعلم: ${sec.teacherDisplay}</span>
+                <span>${sec.teacherPartsLabel}</span>
                 <span>المستوى الدراسي: ${sec.levelText}</span>
                 <span>التاريخ: ${sec.dateVal}</span>
               </div>
@@ -1190,9 +1203,9 @@
       return `
         <div class="pdf-sheet">
           <div class="pdf-sheet-header">
-            <h2 class="pdf-sheet-title">تقرير حضور التلاميذ — ${sec.teacherDisplay}</h2>
+            <h2 class="pdf-sheet-title">تقرير الحضور — ${sec.teacherPartsLabel}</h2>
             <div class="pdf-sheet-meta">
-              المعلم: ${sec.teacherDisplay} | المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | المستوى الدراسي: ${sec.levelText} | التاريخ: ${sec.dateVal}
+              المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | المستوى الدراسي: ${sec.levelText} | التاريخ: ${sec.dateVal}
             </div>
           </div>
           <table>
