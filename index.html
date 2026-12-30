@@ -104,6 +104,21 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
     th { background: #f4f7fa; color: var(--navy); font-weight: 800; }
+
+    /* خطوط فاصلة بين كل خانة وأخرى في جدول الحضور */
+    .attendance-table { border-collapse: collapse; }
+    .attendance-table th,
+    .attendance-table td {
+      border: 1px solid #cbd5e1;
+      text-align: center;
+    }
+    .attendance-table th:first-child,
+    .attendance-table td:first-child,
+    .attendance-table th:nth-child(2),
+    .attendance-table td:nth-child(2) {
+      text-align: right;
+    }
+
     .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; }
     .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
@@ -132,6 +147,10 @@
       background: #fff; border: 1px solid var(--border); color: var(--navy);
       padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
     }
+    .level-chip {
+      background: #e8f5f2; border: 1px solid #6ee7b7; color: #065f46;
+      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    }
     .teacher-accordion-body { padding: 14px; background: #fff; border-top: 1px solid var(--border); }
 
     .student-card-role-header {
@@ -141,7 +160,6 @@
     }
     .student-card-role-header.female { color: #be185d; }
 
-    /* صف الهوية والصورة: الصورة في أقصى اليمين بجانب الهوية */
     .identity-photo-row {
       display: flex;
       flex-direction: row;
@@ -299,7 +317,9 @@
     .pdf-sheet-title { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #0b2d4d; line-height: 1.6; }
     .pdf-sheet-meta { font-size: 13.5px; font-weight: 700; line-height: 1.8; color: #1e293b; }
     .pdf-sheet table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .pdf-sheet th, .pdf-sheet td { border: 1px solid #64748b; padding: 7px 8px; text-align: right; white-space: normal; }
+    .pdf-sheet th, .pdf-sheet td { border: 1px solid #64748b; padding: 7px 8px; text-align: center; white-space: normal; }
+    .pdf-sheet th:first-child, .pdf-sheet td:first-child,
+    .pdf-sheet th:nth-child(2), .pdf-sheet td:nth-child(2) { text-align: right; }
     .pdf-sheet th { background: #0b2d4d; color: #fff; font-weight: 800; }
 
     .print-page { page-break-after: always; break-after: page; padding-bottom: 16px; }
@@ -389,10 +409,6 @@
 
         <div id="students-data-msg" class="msg"></div>
 
-        <div id="students-pin-hint" style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:700;">
-          اكتب اسم أو لقب التلميذ ليظهر تلقائياً في اللائحة (أو أدخل رقم PIN أو رقم التلميذ).
-        </div>
-
         <div id="students-table-wrap" class="table-wrap hidden">
           <table>
             <thead id="students-thead"></thead>
@@ -434,7 +450,6 @@
     </section>
   </main>
 
-  <!-- نافذة عرض البيانات: بطاقة التلميذ ثم الصورة على اليمين بجانب الهوية ثم باقي البيانات -->
   <div id="readonly-student-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -764,11 +779,6 @@
       }) || null;
     }
 
-    function findTeacherNameByPin(pinVal, fallback = "—") {
-      const t = findTeacherRecordByPin(pinVal);
-      return t ? getTeacherFullName(t, fallback) : fallback;
-    }
-
     function formatTeacherNamePartsLabel(teacherRecord, fallbackFullName = "—") {
       const { firstName, lastName } = getTeacherNameParts(teacherRecord);
       if (firstName || lastName) {
@@ -819,12 +829,18 @@
       return true;
     }
 
-    function formatHM(log) {
+    function formatHMS(log) {
       if (log?.timestamp) {
         const dt = new Date(log.timestamp);
-        if (!Number.isNaN(dt.getTime())) return dt.toTimeString().slice(0, 5);
+        if (!Number.isNaN(dt.getTime())) return dt.toTimeString().slice(0, 8);
       }
-      return log?.time || "—";
+      if (typeof log?.time === "string" && log.time.trim()) {
+        const parts = log.time.trim().split(":");
+        if (parts.length === 2) return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}:00`;
+        if (parts.length >= 3) return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}:${parts[2].slice(0, 2).padStart(2, "0")}`;
+        return log.time.trim();
+      }
+      return "—";
     }
     function getMins(log) {
       if (log?.timestamp) {
@@ -844,11 +860,11 @@
         .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
       let morningIn = "—", morningOut = "—", eveningIn = "—", eveningOut = "—";
       for (const l of sLogs) {
-        const hm = formatHM(l), mins = getMins(l);
-        if (l.action === "entry" && mins < 13 * 60) morningIn = hm;
-        else if (l.action === "exit" && mins < 13 * 60) morningOut = hm;
-        else if (l.action === "entry" && mins >= 13 * 60) eveningIn = hm;
-        else if (l.action === "exit" && mins >= 13 * 60) eveningOut = hm;
+        const hms = formatHMS(l), mins = getMins(l);
+        if (l.action === "entry" && mins < 13 * 60) morningIn = hms;
+        else if (l.action === "exit" && mins < 13 * 60) morningOut = hms;
+        else if (l.action === "entry" && mins >= 13 * 60) eveningIn = hms;
+        else if (l.action === "exit" && mins >= 13 * 60) eveningOut = hms;
       }
       const hasMorning = morningIn !== "—" || morningOut !== "—";
       const hasEvening = eveningIn !== "—" || eveningOut !== "—";
@@ -976,16 +992,13 @@
       const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum || s.schoolId) === schoolFilter));
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
-      const hintEl = document.getElementById("students-pin-hint");
       const wrapEl = document.getElementById("students-table-wrap");
 
       if (!nameFilter && !pinFilter && !studentNoFilter) {
-        hintEl.classList.remove("hidden");
         wrapEl.classList.add("hidden");
         return;
       }
 
-      hintEl.classList.add("hidden");
       wrapEl.classList.remove("hidden");
 
       const filtered = inSchool.filter((raw) => {
@@ -1144,18 +1157,14 @@
             <button class="teacher-accordion-trigger" type="button" data-acc-key="${sec.key}" aria-expanded="${isOpen}">
               <span>${sec.teacherName}</span>
               <span class="teacher-accordion-meta">
+                <span class="level-chip">${sec.levelText}</span>
                 <span class="pin-chip" dir="ltr">${sec.pinLabel}</span>
                 <span>${isOpen ? "▲" : "▼"}</span>
               </span>
             </button>
             <div class="teacher-accordion-body ${isOpen ? "" : "hidden"}">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:12.5px;color:var(--muted);font-weight:700;">
-                <span>${sec.teacherPartsLabel}</span>
-                <span>المستوى الدراسي: ${sec.levelText}</span>
-                <span>التاريخ: ${sec.dateVal}</span>
-              </div>
               <div class="table-wrap">
-                <table>
+                <table class="attendance-table">
                   <thead>
                     <tr>
                       <th>رقم التلميذ</th>
@@ -1174,10 +1183,10 @@
                       return `<tr>
                         <td dir="ltr">${s.studentNum || "—"}</td>
                         <td>${s.fullName}</td>
-                        <td>${att.morningIn}</td>
-                        <td>${att.morningOut}</td>
-                        <td>${att.eveningIn}</td>
-                        <td>${att.eveningOut}</td>
+                        <td dir="ltr">${att.morningIn}</td>
+                        <td dir="ltr">${att.morningOut}</td>
+                        <td dir="ltr">${att.eveningIn}</td>
+                        <td dir="ltr">${att.eveningOut}</td>
                         <td>${att.status}</td>
                       </tr>`;
                     }).join("") || `<tr><td colspan="7" style="text-align:center;">لا توجد بيانات حضور لهذا اليوم.</td></tr>`}
@@ -1227,10 +1236,10 @@
                 return `<tr>
                   <td dir="ltr">${s.studentNum || "—"}</td>
                   <td>${s.fullName}</td>
-                  <td>${att.morningIn}</td>
-                  <td>${att.morningOut}</td>
-                  <td>${att.eveningIn}</td>
-                  <td>${att.eveningOut}</td>
+                  <td dir="ltr">${att.morningIn}</td>
+                  <td dir="ltr">${att.morningOut}</td>
+                  <td dir="ltr">${att.eveningIn}</td>
+                  <td dir="ltr">${att.eveningOut}</td>
                   <td>${att.status}</td>
                 </tr>`;
               }).join("") || `<tr><td colspan="7" style="text-align:center;">لا يوجد تلاميذ مسجلون لهذا المعلم.</td></tr>`}
@@ -1264,7 +1273,7 @@
 
       btn.disabled = true;
       const staging = document.getElementById("pdf-staging");
-      const folderName = safeFileName(`مدرسة_${director.schoolName || "وديعة"}_${director.schoolNum || "0"}_${dateVal}`);
+      const folderName = safeFileName(`${director.schoolName || "وديعة"}_${dateVal}`);
 
       try {
         const zip = new window.JSZip();
@@ -1290,7 +1299,7 @@
           pdf.addImage(imgData, "JPEG", (pageW - imgW) / 2, 4, imgW, imgH);
 
           const pdfBlob = pdf.output("blob");
-          const fileName = `${safeFileName(sec.teacherName, "تقرير")}_PIN_${safeFileName(sec.pinLabel, "0")}_${dateVal}.pdf`;
+          const fileName = `${safeFileName(sec.teacherName, "تقرير")}.pdf`;
           folder.file(fileName, pdfBlob);
         }
 
@@ -1302,7 +1311,7 @@
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(link.href), 3000);
-        setExportStatus("تم تحميل مجلد تقارير الحضور (PDF لكل معلم) بنجاح.");
+        setExportStatus("تم تحميل مجلد تقرير الحضور بنجاح.");
       } catch (err) {
         console.error(err);
         fallbackPrint(sections);
