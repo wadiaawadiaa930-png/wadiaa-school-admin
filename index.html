@@ -134,32 +134,28 @@
     }
     .teacher-accordion-body { padding: 14px; background: #fff; border-top: 1px solid var(--border); }
 
-    .wadiaa-top-banner {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: #f5f7fa; border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px 14px; margin-bottom: 10px;
-    }
-    .wadiaa-banner-left { display: flex; align-items: center; gap: 12px; }
-    .wadiaa-photo {
-      width: 74px; height: 74px; border-radius: 18px; object-fit: cover;
-      border: 2px solid var(--navy); background: #fff; flex-shrink: 0;
-    }
-    .wadiaa-photo-placeholder {
-      width: 74px; height: 74px; border-radius: 18px;
-      border: 2px dashed var(--border); background: #fff; color: var(--muted);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 800; text-align: center; padding: 6px; flex-shrink: 0;
-    }
-    .wadiaa-banner-text { display: flex; flex-direction: column; gap: 2px; }
-    .wadiaa-en { font-family: system-ui, sans-serif; font-size: 16px; font-weight: 800; color: var(--navy); line-height: 1.1; }
-    .wadiaa-ar { font-size: 16px; font-weight: 800; color: var(--navy); line-height: 1.2; }
-
     .student-card-role-header {
       font-size: 17px; font-weight: 800; color: #0369a1;
       background: #eef3f8; border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px 14px; margin: 0 0 12px 0; text-align: start;
+      padding: 9px 14px; margin: 0 0 10px 0; text-align: start;
     }
     .student-card-role-header.female { color: #be185d; }
+
+    .wadiaa-photo-box {
+      display: flex; align-items: center; justify-content: center;
+      background: #f5f7fa; border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .wadiaa-photo {
+      width: 112px; height: 112px; border-radius: 18px; object-fit: cover;
+      border: 2px solid var(--navy); background: #fff; flex-shrink: 0;
+    }
+    .wadiaa-photo-placeholder {
+      width: 112px; height: 112px; border-radius: 18px;
+      border: 2px dashed var(--border); background: #fff; color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; text-align: center; padding: 8px; flex-shrink: 0;
+    }
 
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
     .age-pill {
@@ -370,15 +366,15 @@
       <section id="view-students" class="card">
         <h2 style="margin:0 0 12px;color:var(--navy);font-size:17px;">البحث عن التلاميذ</h2>
         <div class="grid-filters">
-          <div class="f"><label>الاسم أو اللقب</label><input id="f-name" type="text" placeholder="بحث بالاسم أو اللقب" /></div>
-          <div class="f"><label>رقم PIN للمعلم</label><input id="f-pin" type="text" inputmode="numeric" dir="ltr" placeholder="أدخل رقم PIN للمعلم لعرض اللائحة" /></div>
-          <div class="f"><label>رقم التلميذ</label><input id="f-student-no" type="text" inputmode="numeric" dir="ltr" placeholder="رقم التلميذ" /></div>
+          <div class="f"><label>الاسم أو اللقب</label><input id="f-name" type="text" placeholder="اكتب اسم أو لقب التلميذ للبحث التلقائي" /></div>
+          <div class="f"><label>رقم PIN للمعلم (اختياري)</label><input id="f-pin" type="text" inputmode="numeric" dir="ltr" placeholder="تصفية إضافية برقم PIN للمعلم" /></div>
+          <div class="f"><label>رقم التلميذ (اختياري)</label><input id="f-student-no" type="text" inputmode="numeric" dir="ltr" placeholder="تصفية إضافية برقم التلميذ" /></div>
         </div>
 
         <div id="students-data-msg" class="msg"></div>
 
         <div id="students-pin-hint" style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:700;">
-          أدخل رقم PIN للمعلم لعرض لائحة التلاميذ.
+          اكتب اسم أو لقب التلميذ ليظهر تلقائياً في اللائحة (أو أدخل رقم PIN أو رقم التلميذ).
         </div>
 
         <div id="students-table-wrap" class="table-wrap hidden">
@@ -422,7 +418,7 @@
     </section>
   </main>
 
-  <!-- نافذة عرض البيانات: صورة التلميذ وشعار وديعة فقط في الأعلى -->
+  <!-- نافذة عرض البيانات: بطاقة التلميذ أولاً ثم الصورة ثم باقي البيانات -->
   <div id="readonly-student-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -430,18 +426,12 @@
         <button id="close-ro-modal" class="btn primary" type="button">إغلاق</button>
       </div>
 
-      <header class="wadiaa-top-banner">
-        <div class="wadiaa-banner-left">
-          <img id="ro-photo" class="wadiaa-photo hidden" alt="صورة التلميذ" />
-          <div id="ro-photo-placeholder" class="wadiaa-photo-placeholder">لا توجد صورة</div>
-          <div class="wadiaa-banner-text">
-            <span class="wadiaa-en">WADIAA</span>
-            <span class="wadiaa-ar">وديعة</span>
-          </div>
-        </div>
-      </header>
-
       <div id="ro-role-header" class="student-card-role-header">بطاقة تلميذ</div>
+
+      <div class="wadiaa-photo-box">
+        <img id="ro-photo" class="wadiaa-photo hidden" alt="صورة التلميذ" />
+        <div id="ro-photo-placeholder" class="wadiaa-photo-placeholder">لا توجد صورة</div>
+      </div>
 
       <section class="identity-strip">
         <span class="card-section-title">هوية التلميذ</span>
@@ -600,6 +590,7 @@
 
     function setExportStatus(text, isErr = false) {
       const el = document.getElementById("export-status");
+      if (!text) { el.className = "msg"; el.textContent = ""; return; }
       el.textContent = text;
       el.className = `msg ${isErr ? "err" : "ok"}`;
     }
@@ -650,19 +641,9 @@
       const homeMaps = (s.homeMaps || "").trim();
       const manualAddress = (s.manualAddress || "").trim();
       const studentPhoto =
-        s.studentPhoto ||
-        s.studentPhotoUrl ||
-        s.photoUrl ||
-        s.photoURL ||
-        s.photo ||
-        s.profilePhoto ||
-        s.imageUrl ||
-        s.image ||
-        s.avatar ||
-        nested.studentPhoto ||
-        nested.photoUrl ||
-        nested.photo ||
-        "";
+        s.studentPhoto || s.studentPhotoUrl || s.photoUrl || s.photoURL || s.photo ||
+        s.profilePhoto || s.imageUrl || s.image || s.avatar ||
+        nested.studentPhoto || nested.photoUrl || nested.photo || "";
 
       const rawAuth = Array.isArray(s.authorizedPersons) ? s.authorizedPersons : [];
       const authorizedPersons = rawAuth.map((p, i) => ({
@@ -962,13 +943,13 @@
       const studentNoFilter = cleanDigits(document.getElementById("f-student-no").value);
       const nameFilter = document.getElementById("f-name").value.trim().toLowerCase();
 
-      const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum) === schoolFilter));
+      const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum || s.schoolId) === schoolFilter));
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
       const hintEl = document.getElementById("students-pin-hint");
       const wrapEl = document.getElementById("students-table-wrap");
 
-      if (!pinFilter) {
+      if (!nameFilter && !pinFilter && !studentNoFilter) {
         hintEl.classList.remove("hidden");
         wrapEl.classList.add("hidden");
         return;
@@ -979,13 +960,19 @@
 
       const filtered = inSchool.filter((raw) => {
         const s = extractStudentData(raw);
-        const p1 = normalizePin(s.pin);
-        const p2 = normalizePin(s.pin2);
-        if (p1 !== pinFilter && p2 !== pinFilter) return false;
-        const sNo = cleanDigits(s.studentNum);
-        if (studentNoFilter && sNo !== studentNoFilter) return false;
-        const fullName = `${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase();
-        if (nameFilter && !fullName.includes(nameFilter)) return false;
+        if (pinFilter) {
+          const p1 = normalizePin(s.pin);
+          const p2 = normalizePin(s.pin2);
+          if (p1 !== pinFilter && p2 !== pinFilter) return false;
+        }
+        if (studentNoFilter) {
+          const sNo = cleanDigits(s.studentNum);
+          if (sNo !== studentNoFilter) return false;
+        }
+        if (nameFilter) {
+          const fullName = `${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase();
+          if (!fullName.includes(nameFilter)) return false;
+        }
         return true;
       });
 
@@ -1336,49 +1323,61 @@
     async function loadSchoolData(schoolNum) {
       if (!schoolNum || !currentUser?.emailVerified) return;
       setStudentsDataMsg("");
-      const errors = [];
+      setExportStatus("");
 
-      const safeQuery = async (colName) => {
-        try {
-          const snap = await getDocs(query(collection(db, colName), where("schoolNum", "==", schoolNum)));
-          if (!snap.empty) return snap.docs;
-          const numVal = Number(schoolNum);
-          if (!Number.isNaN(numVal) && String(numVal) === schoolNum) {
-            const numSnap = await getDocs(query(collection(db, colName), where("schoolNum", "==", numVal)));
-            return numSnap.docs;
-          }
-          return [];
-        } catch (err) {
-          console.error(`[loadSchoolData] ${colName}:`, err);
-          errors.push(`${colName}: ${err?.code || err?.message || "خطأ"}`);
-          return [];
+      const mergeDocs = (...snaps) => {
+        const map = new Map();
+        for (const snap of snaps) {
+          if (!snap) continue;
+          snap.docs.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
         }
+        return Array.from(map.values());
       };
 
-      const [stDocs, stTeachersDocs, gDocs, aDocs] = await Promise.all([
-        safeQuery("students"),
-        safeQuery("school_teachers"),
-        safeQuery("school_guards"),
-        safeQuery("attendance_logs")
+      const safeQueryBySchool = async (colName, fields = ["schoolNum"]) => {
+        const snaps = [];
+        for (const field of fields) {
+          try {
+            const s1 = await getDocs(query(collection(db, colName), where(field, "==", schoolNum)));
+            snaps.push(s1);
+          } catch (_) {}
+          const numVal = Number(schoolNum);
+          if (!Number.isNaN(numVal) && String(numVal) === schoolNum) {
+            try {
+              const s2 = await getDocs(query(collection(db, colName), where(field, "==", numVal)));
+              snaps.push(s2);
+            } catch (_) {}
+          }
+        }
+        return mergeDocs(...snaps);
+      };
+
+      const [stRows, teacherRows] = await Promise.all([
+        safeQueryBySchool("students", ["schoolNum", "schoolId"]),
+        safeQueryBySchool("school_teachers", ["schoolNum", "schoolId"])
       ]);
 
-      if (errors.length) {
-        setStudentsDataMsg(`تعذر جلب بعض البيانات (${errors.join(" | ")})`, true);
-        setExportStatus(`تعذر جلب بعض البيانات (${errors.join(" | ")})`, true);
-      }
-
-      studentsList = stDocs.map((d) => ({ id: d.id, ...d.data() }));
+      studentsList = stRows;
 
       const teachersMap = new Map();
-      stTeachersDocs.forEach((d) => {
-        const data = d.data();
-        const key = data.uid || d.id;
-        teachersMap.set(key, { id: d.id, ...data });
+      teacherRows.forEach((t) => {
+        const key = t.uid || t.id;
+        teachersMap.set(key, t);
       });
       teachersList = Array.from(teachersMap.values());
 
-      guardsList = gDocs.map((d) => ({ id: d.id, ...d.data() }));
-      attendanceLogs = aDocs.map((d) => ({ id: d.id, ...d.data() }));
+      const [guardRows, attRows] = await Promise.all([
+        safeQueryBySchool("school_guards", ["schoolNum", "schoolId"]),
+        safeQueryBySchool("attendance_logs", ["schoolNum", "schoolId"])
+      ]);
+
+      guardsList = guardRows;
+      attendanceLogs = attRows;
+
+      if (!studentsList.length && !teachersList.length) {
+        setStudentsDataMsg("لم يتم العثور على تلاميذ أو معلمين لهذا الرقم المدرسي بعد، أو أن الصلاحيات تمنع القراءة.", true);
+      }
+
       renderStudents();
       renderTeachersAccordion();
       renderGuards();
@@ -1507,7 +1506,7 @@
 
       unsubDirector = onSnapshot(doc(db, "school_directors", user.uid), async (snap) => {
         const d = snap.exists() ? snap.data() : {};
-        director = { schoolNum: cleanDigits(d.schoolNum), schoolName: d.schoolName || "", email: user.email || d.email || "" };
+        director = { schoolNum: cleanDigits(d.schoolNum || d.schoolId), schoolName: d.schoolName || "", email: user.email || d.email || "" };
         document.getElementById("gear-school-name").textContent = director.schoolName || "—";
         document.getElementById("gear-school-num").textContent = director.schoolNum || "—";
         if (user.emailVerified) await loadSchoolData(director.schoolNum);
