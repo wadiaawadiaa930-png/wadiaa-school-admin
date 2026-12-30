@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>وديعة — إدارة المدرسة | WADIAA</title>
+
+  <meta name="theme-color" content="#0b2d4d" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy: #0b2d4d; --navy-2: #12416b; --teal: #0b8a74; --green: #16a34a;
+      --amber: #e39e2b; --bg: #eef3f8; --card: #ffffff; --text: #0f2235;
+      --muted: #5a6d82; --border: #d5e0ea; --danger: #b91c1c;
+      --radius-lg: 22px; --radius-md: 14px; --radius-sm: 10px;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      font-family: 'Tajawal', 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top, #f7faff 0%, var(--bg) 65%, #e4ecf4 100%);
+      color: var(--text);
+    }
+    .topbar {
+      background: linear-gradient(90deg, var(--navy), var(--navy-2));
+      color: #fff; padding: 14px 18px; border-bottom: 2.5px solid var(--amber);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    .badge {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 18px; box-shadow: 0 14px 36px rgba(11, 45, 77, 0.08); margin-bottom: 16px;
+    }
+    .auth-box { max-width: 480px; margin: 24px auto; }
+    .tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      background: var(--bg); padding: 6px; border-radius: var(--radius-md);
+      border: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      background: var(--bg); padding: 5px; border-radius: var(--radius-md);
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 10px; border: none; border-radius: var(--radius-sm); background: transparent;
+      color: var(--navy); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; }
+    .grid-filters {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px;
+    }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px;
+    }
+    .stat {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .stat small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .stat strong { font-size: 20px; color: var(--navy); font-weight: 800; }
+    .f { margin-bottom: 10px; }
+    .f label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .f input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      font-family: inherit; font-size: 13.5px; background: #fff;
+    }
+    .btn {
+      padding: 8px 12px; border-radius: 11px; border: 1px solid var(--border); background: #fff;
+      color: var(--navy); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-full { width: 100%; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th { background: #f4f7fa; color: var(--navy); font-weight: 800; }
+    .pill { padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .pill.ok { background: #dcfce7; color: #166534; }
+    .pill.warn { background: #fef3c7; color: #92400e; }
+    .pill.err { background: #fee2e2; color: #991b1b; }
+    .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; }
+    .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(11, 45, 77, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-card {
+      background: #fff; border-radius: 18px; max-width: 540px; width: 100%;
+      padding: 18px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    }
+    .hidden { display: none !important; }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; inset: 0; padding: 20px; background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>وديعة — إدارة المدرسة</h1>
+      <span id="school-badge" class="badge">غير متصل</span>
+    </div>
+    <div id="session-controls" class="row-actions hidden" style="margin:0;">
+      <span id="director-name-badge" class="badge">—</span>
+      <button id="btn-check-verified" class="btn teal hidden" type="button">تحققت من التفعيل</button>
+      <button id="btn-resend-verify" class="btn teal hidden" type="button">إعادة إرسال التفعيل</button>
+      <button id="btn-delete-director" class="btn danger" type="button">حذف الحساب وتحرير الرقم</button>
+      <button id="btn-logout" class="btn" type="button">تسجيل خروج</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- شاشة تسجيل الدخول وإنشاء حساب إدارة المدرسة -->
+    <section id="auth-section" class="card auth-box">
+      <h2 style="margin:0 0 12px;color:var(--navy);font-size:18px;text-align:center;">بوابة إدارة المدرسة</h2>
+      <div class="auth-tabs">
+        <button id="tab-login" class="tab-btn active" type="button">تسجيل الدخول</button>
+        <button id="tab-signup" class="tab-btn" type="button">إنشاء حساب</button>
+      </div>
+
+      <form id="form-login">
+        <div class="f"><label>البريد الإلكتروني (Gmail)</label><input id="l-email" type="email" dir="ltr" required /></div>
+        <div class="f"><label>كلمة المرور</label><input id="l-pass" type="password" required /></div>
+        <button class="btn primary btn-full" type="submit">دخول إلى إدارة المدرسة</button>
+      </form>
+
+      <form id="form-signup" class="hidden">
+        <div class="f"><label>اسم المدرسة</label><input id="r-school-name" type="text" required /></div>
+        <div class="f"><label>رقم المدرسة</label><input id="r-school-num" type="text" inputmode="numeric" dir="ltr" required /></div>
+        <div class="f"><label>البريد الإلكتروني (Gmail)</label><input id="r-email" type="email" dir="ltr" required /></div>
+        <div class="f"><label>كلمة المرور</label><input id="r-pass" type="password" minlength="6" required /></div>
+        <div class="f"><label>تأكيد كلمة المرور</label><input id="r-pass-confirm" type="password" minlength="6" required /></div>
+        <button class="btn teal btn-full" type="submit">إنشاء حساب وإرسال رابط التفعيل</button>
+      </form>
+
+      <div id="auth-msg" class="msg"></div>
+    </section>
+
+    <!-- تنبيه الحساب غير المفعّل (يمنع عرض البيانات) -->
+    <section id="verify-gate" class="card auth-box hidden" style="text-align:center;">
+      <h2 style="margin:0 0 8px;color:var(--danger);font-size:18px;">الحساب غير مفعّل بعد</h2>
+      <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
+        لن يتم تحميل أو عرض بيانات المدرسة والتلاميذ حتى تؤكد بريدك الإلكتروني عبر Gmail.
+      </p>
+      <div class="row-actions" style="justify-content:center;">
+        <button id="gate-btn-refresh" class="btn primary" type="button">لقد فعّلت الحساب — تحديث</button>
+        <button id="gate-btn-resend" class="btn teal" type="button">إعادة إرسال رابط التفعيل</button>
+      </div>
+    </section>
+
+    <!-- لوحة إدارة المدرسة -->
+    <section id="dashboard-section" class="hidden">
+      <nav class="tabs">
+        <button class="tab-btn active" data-view="students" type="button">التلاميذ</button>
+        <button class="tab-btn" data-view="teachers" type="button">المعلمون</button>
+        <button class="tab-btn" data-view="guards" type="button">الحراس</button>
+      </nav>
+
+      <!-- 1. تبويب التلاميذ -->
+      <section id="view-students" class="card">
+        <h2 style="margin:0 0 12px;color:var(--navy);font-size:17px;">البحث الهرمي في التلاميذ</h2>
+        <div class="grid-filters">
+          <div class="f"><label>رقم المدرسة</label><input id="f-school" type="text" inputmode="numeric" dir="ltr" readonly /></div>
+          <div class="f"><label>رقم PIN للمعلم</label><input id="f-pin" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 01" /></div>
+          <div class="f"><label>رقم التلميذ</label><input id="f-student-no" type="text" inputmode="numeric" dir="ltr" /></div>
+          <div class="f"><label>الاسم أو اللقب</label><input id="f-name" type="text" placeholder="بحث بالاسم أو اللقب" /></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><small>إجمالي المدرسة (مفعّل)</small><strong id="st-school-count">0</strong></div>
+          <div class="stat"><small>المعلم (PIN)</small><strong id="st-pin-teacher">—</strong></div>
+          <div class="stat"><small>إجمالي هذا الـ PIN</small><strong id="st-pin-count">0</strong></div>
+          <div class="stat"><small>النتائج المطابقة</small><strong id="st-filtered-count">0</strong></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>رقم التلميذ</th>
+                <th>الاسم واللقب</th>
+                <th>المستوى الدراسي</th>
+                <th>PIN المعلم</th>
+                <th>اسم المعلم</th>
+                <th>رقم المدرسة</th>
+                <th>إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. تبويب المعلمون والحضور والانصراف (08:00 - 18:00) -->
+      <section id="view-teachers" class="card hidden">
+        <div class="row-actions" style="justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;color:var(--navy);font-size:17px;">المعلمون وتقارير الحضور (08:00 — 18:00)</h2>
+          <div class="row-actions" style="margin:0;">
+            <input id="report-date" type="date" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);" />
+            <button id="btn-export-school-pdf" class="btn primary" type="button">تحميل التقرير الشامل PDF</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم واللقب</th>
+                <th>PIN</th>
+                <th>عدد التلاميذ</th>
+                <th>دخول الأستاذ (صباحاً)</th>
+                <th>خروج الأستاذ (صباحاً)</th>
+                <th>دخول الأستاذ (مساءً)</th>
+                <th>خروج الأستاذ (مساءً)</th>
+                <th>تقرير المعلم</th>
+              </tr>
+            </thead>
+            <tbody id="teachers-tbody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:0 0 8px;color:var(--navy);font-size:15px;">تفاصيل سجل الحضور والانصراف للتلاميذ</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>التلميذ</th>
+                <th>المستوى الدراسي</th>
+                <th>دخول صباحاً (08:00+)</th>
+                <th>خروج الفطور</th>
+                <th>دخول المساء (13:00+)</th>
+                <th>خروج المساء</th>
+                <th>الحالة النهائية</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. تبويب الحراس (حد أقصى 4 لكل مدرسة) -->
+      <section id="view-guards" class="card hidden">
+        <div class="row-actions" style="justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;color:var(--navy);font-size:17px;">حراس المدرسة</h2>
+          <span id="guards-limit-badge" class="badge" style="color:var(--navy);background:#eef3f8;border-color:var(--border);">0 / 4</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم واللقب</th>
+                <th>البريد الإلكتروني</th>
+                <th>رقم المدرسة</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="guards-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <!-- نافذة معاينة واجهة التلميذ كما يراها المعلم -->
+  <div id="preview-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 10px;color:var(--navy);">معاينة واجهة التلميذ (رؤية المعلم)</h3>
+      <div id="preview-body" style="font-size:13.5px;line-height:1.8;"></div>
+      <div class="row-actions" style="justify-content:flex-end;margin-top:14px;margin-bottom:0;">
+        <button id="close-preview-modal" class="btn primary" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-area" class="hidden"></div>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+      sendEmailVerification, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence,
+      deleteUser
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, deleteDoc, onSnapshot,
+      collection, query, where, getDocs, runTransaction
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC7no9G8E9uhrmeRTc7_iI5MlV6dq16gBI",
+      authDomain: "wadiaa-e1cfb.firebaseapp.com",
+      projectId: "wadiaa-e1cfb",
+      storageBucket: "wadiaa-e1cfb.firebasestorage.app",
+      messagingSenderId: "720622985678",
+      appId: "1:720622985678:web:d0e43c77a951068d9a4b9f",
+      measurementId: "G-8KH30YTMGS"
+    };
+
+    const app = getApps().find((a) => a.name === "wadiaa-school-admin-app")
+      || initializeApp(firebaseConfig, "wadiaa-school-admin-app");
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const MAX_GUARDS_PER_SCHOOL = 4;
+    const cleanDigits = (v) => String(v || "").replace(/[^0-9]/g, "");
+
+    function localTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    }
+    document.getElementById("report-date").value = localTodayISO();
+
+    let currentUser = null;
+    let unsubDirector = null;
+    let director = { schoolNum: "", schoolName: "", email: "" };
+    let studentsList = [];
+    let teachersList = [];
+    let guardsList = [];
+    let attendanceLogs = [];
+    let selectedTeacherPin = "";
+
+    function showAuthMsg(text, isErr = false) {
+      const el = document.getElementById("auth-msg");
+      el.textContent = text;
+      el.className = `msg ${isErr ? "err" : "ok"}`;
+    }
+
+    function normalizePin(v) {
+      const d = cleanDigits(v);
+      return d ? String(parseInt(d, 10)) : "";
+    }
+
+    function formatHM(log) {
+      if (log?.timestamp) {
+        const dt = new Date(log.timestamp);
+        if (!Number.isNaN(dt.getTime())) return dt.toTimeString().slice(0, 5);
+      }
+      return log?.time || "—";
+    }
+
+    function getMins(log) {
+      if (log?.timestamp) {
+        const dt = new Date(log.timestamp);
+        if (!Number.isNaN(dt.getTime())) return dt.getHours() * 60 + dt.getMinutes();
+      }
+      if (typeof log?.time === "string" && log.time.includes(":")) {
+        const [h, m] = log.time.split(":").map(Number);
+        if (!Number.isNaN(h) && !Number.isNaN(m)) return h * 60 + m;
+      }
+      return 0;
+    }
+
+    function computeTeacherShifts(teacherPin, logsForDate) {
+      const p = normalizePin(teacherPin);
+      const tLogs = logsForDate
+        .filter((l) => normalizePin(l.teacherPin || l.pin) === p)
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      const morningLogs = tLogs.filter((l) => { const mins = getMins(l); return mins >= 8 * 60 && mins < 13 * 60; });
+      const eveningLogs = tLogs.filter((l) => { const mins = getMins(l); return mins >= 13 * 60 && mins <= 18 * 60; });
+
+      const morningEntry = morningLogs.find((l) => l.action === "entry") || morningLogs[0] || null;
+      const morningExit = morningLogs.length > 1 ? ([...morningLogs].reverse().find((l) => l.action === "exit") || morningLogs[morningLogs.length - 1]) : null;
+      const eveningEntry = eveningLogs.find((l) => l.action === "entry") || eveningLogs[0] || null;
+      const eveningExit = eveningLogs.length > 1 ? ([...eveningLogs].reverse().find((l) => l.action === "exit") || eveningLogs[eveningLogs.length - 1]) : null;
+
+      return {
+        morningIn: morningEntry ? formatHM(morningEntry) : "—",
+        morningOut: morningExit ? formatHM(morningExit) : "—",
+        eveningIn: eveningEntry ? formatHM(eveningEntry) : "—",
+        eveningOut: eveningExit ? formatHM(eveningExit) : "—"
+      };
+    }
+
+    function computeStudentAttendance(student, logsForDate) {
+      const sNo = cleanDigits(student.studentNum || student.studentNumber || "");
+      const sLogs = logsForDate
+        .filter((l) => cleanDigits(l.studentNum || l.studentNumber || "") === sNo)
+        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+      let morningIn = "—", breakOut = "—", eveningIn = "—", eveningOut = "—";
+      for (const l of sLogs) {
+        const hm = formatHM(l);
+        const mins = getMins(l);
+        if (l.action === "entry" && mins >= 8 * 60 && mins < 12 * 60) morningIn = hm;
+        else if (l.action === "exit" && mins < 13 * 60) breakOut = hm;
+        else if (l.action === "entry" && mins >= 13 * 60) eveningIn = hm;
+        else if (l.action === "exit" && mins >= 13 * 60) eveningOut = hm;
+      }
+
+      let status = "غائب", pillClass = "err";
+      if (morningIn !== "—" && eveningIn !== "—" && eveningOut !== "—") { status = "حاضر (صباح ومساء)"; pillClass = "ok"; }
+      else if (morningIn !== "—" && eveningIn === "—") { status = "حاضر صباحاً وغائب مساءً"; pillClass = "warn"; }
+      else if (sLogs.length > 0) { status = "غير مكتمل"; pillClass = "warn"; }
+      return { morningIn, breakOut, eveningIn, eveningOut, status, pillClass };
+    }
+
+    function openStudentPreview(student, teacherName) {
+      const att = computeStudentAttendance(student, attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === localTodayISO()));
+      document.getElementById("preview-body").innerHTML = `
+        <div><strong>الاسم واللقب:</strong> ${`${student.firstName || ""} ${student.lastName || ""}`.trim() || student.fullName || "—"}</div>
+        <div><strong>رقم التلميذ:</strong> ${student.studentNum || student.studentNumber || "—"}</div>
+        <div><strong>المستوى الدراسي:</strong> ${student.level || student.grade || "—"}</div>
+        <div><strong>المعلم (PIN):</strong> ${teacherName} (${student.pin || student.teacherPin || "—"})</div>
+        <div><strong>رقم المدرسة:</strong> ${student.schoolNum || "—"}</div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
+        <div><strong>حضور اليوم:</strong> <span class="pill ${att.pillClass}">${att.status}</span></div>
+        <div><strong>دخول صباحاً:</strong> ${att.morningIn} | <strong>خروج الفطور:</strong> ${att.breakOut}</div>
+        <div><strong>دخول مساءً:</strong> ${att.eveningIn} | <strong>خروج المساء:</strong> ${att.eveningOut}</div>
+      `;
+      document.getElementById("preview-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("close-preview-modal").addEventListener("click", () => {
+      document.getElementById("preview-modal").classList.add("hidden");
+    });
+
+    function renderStudents() {
+      const schoolFilter = director.schoolNum;
+      const pinFilter = normalizePin(document.getElementById("f-pin").value);
+      const studentNoFilter = cleanDigits(document.getElementById("f-student-no").value);
+      const nameFilter = document.getElementById("f-name").value.trim().toLowerCase();
+
+      const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum) === schoolFilter));
+      const inPin = pinFilter ? inSchool.filter((s) => normalizePin(s.teacherPin || s.pin) === pinFilter) : inSchool;
+
+      const matchedTeacher = teachersList.find((t) => normalizePin(t.pin) === pinFilter);
+      const teacherName = matchedTeacher
+        ? `${matchedTeacher.firstName || ""} ${matchedTeacher.lastName || ""}`.trim() || matchedTeacher.email || "معلم"
+        : (inPin[0]?.teacherName || "—");
+
+      const filtered = inPin.filter((s) => {
+        const sNo = cleanDigits(s.studentNum || s.studentNumber || "");
+        const fullName = `${s.firstName || ""} ${s.lastName || ""} ${s.fullName || ""}`.toLowerCase();
+        if (studentNoFilter && sNo !== studentNoFilter) return false;
+        if (nameFilter && !fullName.includes(nameFilter)) return false;
+        return true;
+      });
+
+      document.getElementById("st-school-count").textContent = String(inSchool.length);
+      document.getElementById("st-pin-teacher").textContent = pinFilter ? teacherName : "—";
+      document.getElementById("st-pin-count").textContent = pinFilter ? String(inPin.length) : "0";
+      document.getElementById("st-filtered-count").textContent = String(filtered.length);
+
+      const tbody = document.getElementById("students-tbody");
+      tbody.innerHTML = filtered.map((s) => {
+        const p = normalizePin(s.teacherPin || s.pin);
+        const t = teachersList.find((x) => normalizePin(x.pin) === p);
+        const tName = t ? `${t.firstName || ""} ${t.lastName || ""}`.trim() : (s.teacherName || "—");
+        return `
+          <tr>
+            <td>${s.studentNum || s.studentNumber || "—"}</td>
+            <td>${`${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—"}</td>
+            <td>${s.level || s.grade || "—"}</td>
+            <td dir="ltr">${s.pin || s.teacherPin || "—"}</td>
+            <td>${tName}</td>
+            <td dir="ltr">${s.schoolNum || "—"}</td>
+            <td>
+              <button class="btn teal" type="button" data-preview="${s.id}" data-tname="${tName}">معاينة</button>
+              <button class="btn danger" type="button" data-del-student="${s.id}">حذف نهائي</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
+
+      tbody.querySelectorAll("button[data-preview]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const st = studentsList.find((x) => x.id === btn.dataset.preview);
+          if (st) openStudentPreview(st, btn.dataset.tname);
+        });
+      });
+
+      tbody.querySelectorAll("button[data-del-student]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("تأكيد الحذف النهائي للتلميذ من قاعدة البيانات؟")) return;
+          await deleteDoc(doc(db, "students", btn.dataset.delStudent));
+          await loadSchoolData(director.schoolNum);
+        });
+      });
+    }
+
+    function renderTeachersAndAttendance() {
+      const dateVal = document.getElementById("report-date").value || localTodayISO();
+      const logsForDate = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal);
+
+      const tBody = document.getElementById("teachers-tbody");
+      tBody.innerHTML = teachersList.map((t) => {
+        const p = normalizePin(t.pin);
+        const count = studentsList.filter((s) => !s.deletedByDirector && normalizePin(s.teacherPin || s.pin) === p).length;
+        const fullName = `${t.firstName || ""} ${t.lastName || ""}`.trim() || "معلم";
+        const shifts = computeTeacherShifts(p, logsForDate);
+        return `
+          <tr>
+            <td>${fullName}</td>
+            <td dir="ltr">${t.pin || "—"}</td>
+            <td>${count}</td>
+            <td dir="ltr">${shifts.morningIn}</td>
+            <td dir="ltr">${shifts.morningOut}</td>
+            <td dir="ltr">${shifts.eveningIn}</td>
+            <td dir="ltr">${shifts.eveningOut}</td>
+            <td><button class="btn teal" type="button" data-pin="${p}" data-tname="${fullName}">عرض / PDF</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" style="text-align:center;">لا يوجد معلمون مسجلون بهذه المدرسة.</td></tr>`;
+
+      tBody.querySelectorAll("button[data-pin]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedTeacherPin = btn.dataset.pin;
+          renderAttendanceRows(logsForDate, selectedTeacherPin);
+          exportTeacherPDF(selectedTeacherPin, btn.dataset.tname, dateVal, logsForDate);
+        });
+      });
+
+      renderAttendanceRows(logsForDate, selectedTeacherPin);
+    }
+
+    function renderAttendanceRows(logsForDate, pinFilter) {
+      const rows = studentsList.filter((s) => !s.deletedByDirector && (!pinFilter || normalizePin(s.teacherPin || s.pin) === pinFilter));
+      const aBody = document.getElementById("attendance-tbody");
+      aBody.innerHTML = rows.map((s) => {
+        const att = computeStudentAttendance(s, logsForDate);
+        return `
+          <tr>
+            <td>${`${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—"}</td>
+            <td>${s.level || s.grade || "—"}</td>
+            <td dir="ltr">${att.morningIn}</td>
+            <td dir="ltr">${att.breakOut}</td>
+            <td dir="ltr">${att.eveningIn}</td>
+            <td dir="ltr">${att.eveningOut}</td>
+            <td><span class="pill ${att.pillClass}">${att.status}</span></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="7" style="text-align:center;">لا توجد سجلات لهذا اليوم.</td></tr>`;
+    }
+
+    function exportTeacherPDF(pinFilter, teacherName, dateVal, logsForDate) {
+      const rows = studentsList.filter((s) => !s.deletedByDirector && (!pinFilter || normalizePin(s.teacherPin || s.pin) === pinFilter));
+      const shifts = pinFilter ? computeTeacherShifts(pinFilter, logsForDate) : null;
+      const area = document.getElementById("print-area");
+      area.classList.remove("hidden");
+      area.innerHTML = `
+        <h2 style="margin:0 0 6px;">تقرير الحضور — ${teacherName || "التقرير الشامل"}</h2>
+        <p style="margin:0 0 8px;">المدرسة: ${director.schoolName || ""} (${director.schoolNum}) | التاريخ: ${dateVal}</p>
+        ${shifts ? `<p style="margin:0 0 14px;">دوام الأستاذ: دخول صباحاً ${shifts.morningIn} — خروج صباحاً ${shifts.morningOut} | دخول مساءً ${shifts.eveningIn} — خروج مساءً ${shifts.eveningOut}</p>` : ""}
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr>
+              <th style="border:1px solid #999;padding:6px;">التلميذ</th>
+              <th style="border:1px solid #999;padding:6px;">المستوى</th>
+              <th style="border:1px solid #999;padding:6px;">دخول صباحاً</th>
+              <th style="border:1px solid #999;padding:6px;">خروج الفطور</th>
+              <th style="border:1px solid #999;padding:6px;">دخول المساء</th>
+              <th style="border:1px solid #999;padding:6px;">خروج المساء</th>
+              <th style="border:1px solid #999;padding:6px;">الحالة</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((s) => {
+              const att = computeStudentAttendance(s, logsForDate);
+              return `<tr>
+                <td style="border:1px solid #999;padding:6px;">${`${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—"}</td>
+                <td style="border:1px solid #999;padding:6px;">${s.level || s.grade || "—"}</td>
+                <td style="border:1px solid #999;padding:6px;">${att.morningIn}</td>
+                <td style="border:1px solid #999;padding:6px;">${att.breakOut}</td>
+                <td style="border:1px solid #999;padding:6px;">${att.eveningIn}</td>
+                <td style="border:1px solid #999;padding:6px;">${att.eveningOut}</td>
+                <td style="border:1px solid #999;padding:6px;">${att.status}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      window.print();
+      setTimeout(() => area.classList.add("hidden"), 400);
+    }
+
+    function renderGuards() {
+      document.getElementById("guards-limit-badge").textContent = `${guardsList.length} / ${MAX_GUARDS_PER_SCHOOL}`;
+      const gBody = document.getElementById("guards-tbody");
+      gBody.innerHTML = guardsList.map((g) => `
+        <tr>
+          <td>${`${g.firstName || ""} ${g.lastName || ""}`.trim() || "حارس"}</td>
+          <td dir="ltr">${g.email || "—"}</td>
+          <td dir="ltr">${g.schoolNum || "—"}</td>
+          <td><button class="btn danger" type="button" data-gid="${g.uid || g.id}">حذف / تحرير المقعد</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" style="text-align:center;">لا يوجد حراس مسجلون لهذه المدرسة.</td></tr>`;
+
+      gBody.querySelectorAll("button[data-gid]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("هل تريد إزالة هذا الحارس من قائمة المدرسة وتحرير المقعد؟")) return;
+          await deleteDoc(doc(db, "school_guards", btn.dataset.gid)).catch(() => {});
+          await loadSchoolData(director.schoolNum);
+        });
+      });
+    }
+
+    async function loadSchoolData(schoolNum) {
+      if (!schoolNum || !currentUser?.emailVerified) return;
+      const [stSnap, tSnap, gSnap, aSnap] = await Promise.all([
+        getDocs(query(collection(db, "students"), where("schoolNum", "==", schoolNum))).catch(() => ({ docs: [] })),
+        getDocs(query(collection(db, "users"), where("schoolNum", "==", schoolNum))).catch(() => ({ docs: [] })),
+        getDocs(query(collection(db, "school_guards"), where("schoolNum", "==", schoolNum))).catch(() => ({ docs: [] })),
+        getDocs(query(collection(db, "attendance_logs"), where("schoolNum", "==", schoolNum))).catch(() => ({ docs: [] }))
+      ]);
+      studentsList = stSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      teachersList = tSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((u) => u.role === "teacher" || u.appRole === "teacher");
+      guardsList = gSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      attendanceLogs = aSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+      renderStudents();
+      renderTeachersAndAttendance();
+      renderGuards();
+    }
+
+    document.querySelectorAll("nav.tabs .tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav.tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const v = btn.dataset.view;
+        document.getElementById("view-students").classList.toggle("hidden", v !== "students");
+        document.getElementById("view-teachers").classList.toggle("hidden", v !== "teachers");
+        document.getElementById("view-guards").classList.toggle("hidden", v !== "guards");
+      });
+    });
+
+    document.getElementById("tab-login").addEventListener("click", () => {
+      document.getElementById("tab-login").classList.add("active");
+      document.getElementById("tab-signup").classList.remove("active");
+      document.getElementById("form-login").classList.remove("hidden");
+      document.getElementById("form-signup").classList.add("hidden");
+    });
+    document.getElementById("tab-signup").addEventListener("click", () => {
+      document.getElementById("tab-signup").classList.add("active");
+      document.getElementById("tab-login").classList.remove("active");
+      document.getElementById("form-signup").classList.remove("hidden");
+      document.getElementById("form-login").classList.add("hidden");
+    });
+
+    document.getElementById("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("l-email").value.trim().toLowerCase(), document.getElementById("l-pass").value);
+      } catch (_) {
+        showAuthMsg("خطأ في البريد الإلكتروني أو كلمة المرور.", true);
+      }
+    });
+
+    document.getElementById("form-signup").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const schoolName = document.getElementById("r-school-name").value.trim();
+      const schoolNum = cleanDigits(document.getElementById("r-school-num").value);
+      const email = document.getElementById("r-email").value.trim().toLowerCase();
+      const pass = document.getElementById("r-pass").value;
+      const confirmPass = document.getElementById("r-pass-confirm").value;
+
+      if (!schoolName || !schoolNum) return showAuthMsg("أكمل جميع الحقول المطلوبة.", true);
+      if (pass !== confirmPass) return showAuthMsg("كلمتا المرور غير متطابقتين.", true);
+
+      let createdUser = null;
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        createdUser = cred.user;
+
+        const schoolRef = doc(db, "schools", schoolNum);
+        const directorRef = doc(db, "school_directors", cred.user.uid);
+        const userRef = doc(db, "users", cred.user.uid);
+
+        await runTransaction(db, async (tx) => {
+          const existingSchool = await tx.get(schoolRef);
+          if (existingSchool.exists()) throw new Error("SCHOOL_NUM_TAKEN");
+          tx.set(schoolRef, {
+            schoolNum,
+            schoolName,
+            adminEmail: email,
+            adminUid: cred.user.uid,
+            role: "school_admin",
+            accountType: "school_management",
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+          tx.set(directorRef, {
+            uid: cred.user.uid,
+            schoolName,
+            schoolNum,
+            email,
+            role: "school_admin",
+            accountType: "school_management",
+            createdAt: Date.now()
+          }, { merge: true });
+          tx.set(userRef, {
+            uid: cred.user.uid,
+            schoolName,
+            schoolNum,
+            email,
+            role: "school_admin",
+            accountType: "school_management",
+            createdAt: Date.now()
+          }, { merge: true });
+        });
+
+        await sendEmailVerification(cred.user).catch(() => {});
+        showAuthMsg("تم إنشاء حساب إدارة المدرسة وحجز رقم المدرسة! افتح Gmail لتفعيل الحساب.");
+      } catch (err) {
+        if (createdUser) await deleteUser(createdUser).catch(() => {});
+        if (err?.message === "SCHOOL_NUM_TAKEN") return showAuthMsg("رقم المدرسة مسجل مسبقاً ولا يمكن تكراره حتى يتم حذف الحساب المرتبط به.", true);
+        showAuthMsg(err?.code === "auth/email-already-in-use" ? "البريد الإلكتروني مستخدم مسبقاً." : "تعذر إنشاء الحساب.", true);
+      }
+    });
+
+    ["f-pin", "f-student-no", "f-name"].forEach((id) => document.getElementById(id).addEventListener("input", renderStudents));
+    document.getElementById("report-date").addEventListener("change", renderTeachersAndAttendance);
+    document.getElementById("btn-export-school-pdf").addEventListener("click", () => {
+      const dateVal = document.getElementById("report-date").value || localTodayISO();
+      const logsForDate = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal);
+      exportTeacherPDF("", "التقرير الشامل للمدرسة", dateVal, logsForDate);
+    });
+
+    async function refreshVerification() {
+      if (!currentUser) return;
+      await currentUser.reload();
+      const verified = Boolean(currentUser.emailVerified);
+      document.getElementById("verify-gate").classList.toggle("hidden", verified);
+      document.getElementById("dashboard-section").classList.toggle("hidden", !verified);
+      document.getElementById("btn-resend-verify").classList.toggle("hidden", verified);
+      document.getElementById("btn-check-verified").classList.toggle("hidden", verified);
+      if (verified && director.schoolNum) await loadSchoolData(director.schoolNum);
+    }
+
+    document.getElementById("btn-resend-verify").addEventListener("click", async () => {
+      if (!currentUser) return;
+      await sendEmailVerification(currentUser).catch(() => {});
+      alert("تم إعادة إرسال رابط التفعيل إلى Gmail.");
+    });
+    document.getElementById("gate-btn-resend").addEventListener("click", () => document.getElementById("btn-resend-verify").click());
+    document.getElementById("btn-check-verified").addEventListener("click", refreshVerification);
+    document.getElementById("gate-btn-refresh").addEventListener("click", refreshVerification);
+
+    document.getElementById("btn-delete-director").addEventListener("click", async () => {
+      if (!currentUser) return;
+      if (!confirm("سيتم حذف حساب الإدارة وتحرير رقم المدرسة ليتمكن حساب آخر من تسجيله. متابعة؟")) return;
+      const uid = currentUser.uid;
+      const sNum = director.schoolNum;
+      if (sNum) await deleteDoc(doc(db, "schools", sNum)).catch(() => {});
+      await deleteDoc(doc(db, "school_directors", uid)).catch(() => {});
+      await deleteDoc(doc(db, "users", uid)).catch(() => {});
+      await deleteUser(currentUser).catch(() => signOut(auth));
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      if (unsubDirector) { unsubDirector(); unsubDirector = null; }
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubDirector) { unsubDirector(); unsubDirector = null; }
+      currentUser = user || null;
+      const isLoggedIn = Boolean(user);
+      document.getElementById("auth-section").classList.toggle("hidden", isLoggedIn);
+      document.getElementById("session-controls").classList.toggle("hidden", !isLoggedIn);
+
+      if (!user) {
+        document.getElementById("verify-gate").classList.add("hidden");
+        document.getElementById("dashboard-section").classList.add("hidden");
+        return;
+      }
+
+      const verified = Boolean(user.emailVerified);
+      document.getElementById("verify-gate").classList.toggle("hidden", verified);
+      document.getElementById("dashboard-section").classList.toggle("hidden", !verified);
+      document.getElementById("btn-resend-verify").classList.toggle("hidden", verified);
+      document.getElementById("btn-check-verified").classList.toggle("hidden", verified);
+
+      unsubDirector = onSnapshot(doc(db, "school_directors", user.uid), async (snap) => {
+        const d = snap.exists() ? snap.data() : {};
+        director = {
+          schoolNum: cleanDigits(d.schoolNum),
+          schoolName: d.schoolName || "",
+          email: user.email || d.email || ""
+        };
+        document.getElementById("school-badge").textContent =
+          director.schoolNum ? `${director.schoolName || "مدرسة"} (${director.schoolNum})` : "إدارة المدرسة";
+        document.getElementById("director-name-badge").textContent =
+          director.schoolName || director.email;
+        document.getElementById("f-school").value = director.schoolNum;
+        if (user.emailVerified) await loadSchoolData(director.schoolNum);
+      });
+    });
+  </script>
+</body>
+</html>
