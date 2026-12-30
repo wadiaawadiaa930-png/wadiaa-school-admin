@@ -392,10 +392,7 @@
         return { ok: false, code: "cooldown" };
       }
       try {
-        await sendEmailVerification(user, {
-          url: `${window.location.origin}${window.location.pathname}`,
-          handleCodeInApp: false
-        });
+        await sendEmailVerification(user);
         resendCooldownUntil = Date.now() + 60000;
         const msg = "تم إرسال رابط التفعيل إلى Gmail. راجع الوارد وSpam وAll Mail.";
         if (target === "verify") showVerifyMsg(msg, false);
