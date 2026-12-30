@@ -28,13 +28,33 @@
       background: linear-gradient(90deg, var(--navy), var(--navy-2));
       color: #fff; padding: 14px 18px; border-bottom: 2.5px solid var(--amber);
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      position: relative;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand h1 { margin: 0; font-size: 17px; font-weight: 800; }
     .badge {
       background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);
-      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 6px;
     }
+    .gear-wrap { position: relative; }
+    .gear-btn {
+      width: 40px; height: 40px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.14);
+      color: #fff; font-size: 20px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .gear-menu {
+      position: absolute; left: 0; top: 48px; width: 270px; z-index: 60;
+      background: #fff; color: var(--text); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; box-shadow: 0 18px 42px rgba(11,45,77,0.22);
+    }
+    .gear-info {
+      background: #f4f7fa; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 10px; font-size: 13px; line-height: 1.7;
+    }
+    .gear-menu .btn { width: 100%; margin-bottom: 8px; justify-content: center; padding: 9px 12px; }
+    .gear-menu .btn:last-child { margin-bottom: 0; }
     .wrap { max-width: 1220px; margin: 0 auto; padding: 18px; }
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
@@ -57,21 +77,16 @@
     }
     .tab-btn.active { background: var(--navy); color: #fff; }
     .grid-filters {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 14px;
+      display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px;
     }
-    .stats {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px;
-    }
-    .stat {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 12px;
-    }
-    .stat small { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
-    .stat strong { font-size: 20px; color: var(--navy); font-weight: 800; }
-    .f { margin-bottom: 10px; }
+    .f { margin-bottom: 6px; }
     .f label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
     .f input, .f select {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      font-family: inherit; font-size: 13.5px; background: #fff;
+      font-family: inherit; font-size: 13.5px; background: #fff; color: var(--text);
+    }
+    .f input[readonly], .f input:disabled, .f select:disabled {
+      background: #f1f5f9; color: #334155; cursor: not-allowed;
     }
     .btn {
       padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
@@ -97,13 +112,29 @@
     .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(11, 45, 77, 0.55);
-      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 70;
     }
     .modal-card {
-      background: #fff; border-radius: 18px; max-width: 540px; width: 100%;
+      background: #fff; border-radius: 18px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto;
       padding: 18px; border: 1px solid var(--border); box-shadow: 0 20px 50px rgba(0,0,0,0.2);
     }
+    .ro-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: #eef3f8; padding: 5px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .ro-tab {
+      padding: 8px; border: none; border-radius: 9px; background: transparent;
+      color: var(--navy); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .ro-tab.active { background: var(--navy); color: #fff; }
+    .ro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ro-banner {
+      background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+      padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 800; margin-bottom: 12px;
+    }
     .hidden { display: none !important; }
+    .print-page { page-break-after: always; break-after: page; padding-bottom: 16px; }
+    .print-page:last-child { page-break-after: auto; break-after: auto; }
     @media print {
       body * { visibility: hidden; }
       #print-area, #print-area * { visibility: visible; }
@@ -115,14 +146,22 @@
   <header class="topbar">
     <div class="brand">
       <h1>وديعة — إدارة المدرسة</h1>
-      <span id="school-badge" class="badge">غير متصل</span>
+      <span id="top-students-count-badge" class="badge hidden">عدد التلاميذ: <strong id="top-students-count">0</strong></span>
     </div>
-    <div id="session-controls" class="row-actions hidden" style="margin:0;">
-      <span id="director-name-badge" class="badge">—</span>
+    <div id="session-controls" class="row-actions hidden" style="margin:0;align-items:center;">
       <button id="btn-check-verified" class="btn teal hidden" type="button">تحققت من التفعيل</button>
       <button id="btn-resend-verify" class="btn teal hidden" type="button">إعادة إرسال التفعيل</button>
-      <button id="btn-delete-director" class="btn danger" type="button">حذف الحساب وتحرير الرقم</button>
-      <button id="btn-logout" class="btn" type="button">تسجيل خروج</button>
+      <div class="gear-wrap">
+        <button id="btn-gear" class="gear-btn" type="button" title="إعدادات الحساب">⚙️</button>
+        <div id="gear-menu" class="gear-menu hidden">
+          <div class="gear-info">
+            <div><strong>اسم المدرسة:</strong> <span id="gear-school-name">—</span></div>
+            <div><strong>رقم المدرسة:</strong> <span id="gear-school-num" dir="ltr">—</span></div>
+          </div>
+          <button id="btn-delete-director" class="btn danger" type="button">حذف الحساب وتحرير الرقم</button>
+          <button id="btn-logout" class="btn primary" type="button">تسجيل خروج</button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -178,30 +217,20 @@
       <section id="view-students" class="card">
         <h2 style="margin:0 0 12px;color:var(--navy);font-size:17px;">البحث الهرمي في التلاميذ</h2>
         <div class="grid-filters">
-          <div class="f"><label>رقم المدرسة</label><input id="f-school" type="text" inputmode="numeric" dir="ltr" readonly /></div>
-          <div class="f"><label>رقم PIN للمعلم</label><input id="f-pin" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 01" /></div>
-          <div class="f"><label>رقم التلميذ</label><input id="f-student-no" type="text" inputmode="numeric" dir="ltr" /></div>
           <div class="f"><label>الاسم أو اللقب</label><input id="f-name" type="text" placeholder="بحث بالاسم أو اللقب" /></div>
-        </div>
-
-        <div class="stats">
-          <div class="stat"><small>إجمالي المدرسة (مفعّل)</small><strong id="st-school-count">0</strong></div>
-          <div class="stat"><small>المعلم (PIN)</small><strong id="st-pin-teacher">—</strong></div>
-          <div class="stat"><small>إجمالي هذا الـ PIN</small><strong id="st-pin-count">0</strong></div>
-          <div class="stat"><small>النتائج المطابقة</small><strong id="st-filtered-count">0</strong></div>
+          <div class="f"><label>رقم PIN للمعلم</label><input id="f-pin" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 01" /></div>
+          <div class="f"><label>رقم التلميذ</label><input id="f-student-no" type="text" inputmode="numeric" dir="ltr" placeholder="رقم التلميذ" /></div>
         </div>
 
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>رقم التلميذ</th>
                 <th>الاسم واللقب</th>
                 <th>المستوى الدراسي</th>
-                <th>PIN المعلم</th>
+                <th>رقم PIN</th>
                 <th>اسم المعلم</th>
-                <th>حالة الحساب</th>
-                <th>حضور اليوم</th>
+                <th>رقم التلميذ</th>
                 <th>إجراءات</th>
               </tr>
             </thead>
@@ -269,7 +298,6 @@
               <tr>
                 <th>الاسم واللقب</th>
                 <th>البريد الإلكتروني</th>
-                <th>رقم المدرسة</th>
                 <th>إجراء</th>
               </tr>
             </thead>
@@ -280,40 +308,48 @@
     </section>
   </main>
 
-  <!-- نافذة معاينة واجهة التلميذ -->
-  <div id="preview-modal" class="modal-backdrop hidden">
+  <!-- نافذة واجهة التلميذ الكاملة (وضع القراءة مع تجميد الخانات) -->
+  <div id="readonly-student-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <h3 style="margin:0 0 10px;color:var(--navy);">معاينة واجهة التلميذ (رؤية المعلم)</h3>
-      <div id="preview-body" style="font-size:13.5px;line-height:1.8;"></div>
-      <div class="row-actions" style="justify-content:flex-end;margin-top:14px;margin-bottom:0;">
-        <button id="close-preview-modal" class="btn primary" type="button">إغلاق</button>
+      <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;color:var(--navy);">واجهة حساب التلميذ</h3>
+        <button id="close-ro-modal" class="btn primary" type="button">إغلاق</button>
       </div>
-    </div>
-  </div>
+      <div class="ro-banner">وضع القراءة فقط — جميع الخانات مجمّدة ولا يمكن تعديلها، والأيقونات للتنقل فقط.</div>
 
-  <!-- نافذة تعديل حالة الحضور للتلميذ -->
-  <div id="attendance-modal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <h3 style="margin:0 0 10px;color:var(--navy);">تعديل خانة الحضور للتلميذ</h3>
-      <div id="att-student-label" style="font-size:13.5px;font-weight:700;margin-bottom:10px;"></div>
-      <div class="f">
-        <label>الفترة / الإجراء</label>
-        <select id="att-action">
-          <option value="entry">دخول (صباحي / مسائي)</option>
-          <option value="exit">خروج (فطور / مساء)</option>
-        </select>
+      <div class="ro-tabs">
+        <button class="ro-tab active" data-ro-tab="profile" type="button">👤 البيانات</button>
+        <button class="ro-tab" data-ro-tab="school" type="button">🏫 المدرسة</button>
+        <button class="ro-tab" data-ro-tab="attendance" type="button">📅 الحضور</button>
       </div>
-      <div class="f">
-        <label>التاريخ</label>
-        <input id="att-date" type="date" />
+
+      <div id="ro-panel-profile">
+        <div class="ro-grid">
+          <div class="f"><label>الاسم</label><input id="ro-first-name" type="text" readonly disabled /></div>
+          <div class="f"><label>اللقب</label><input id="ro-last-name" type="text" readonly disabled /></div>
+          <div class="f"><label>رقم التلميذ</label><input id="ro-student-num" type="text" dir="ltr" readonly disabled /></div>
+          <div class="f"><label>المستوى الدراسي</label><input id="ro-level" type="text" readonly disabled /></div>
+        </div>
+        <div class="f"><label>البريد الإلكتروني</label><input id="ro-email" type="text" dir="ltr" readonly disabled /></div>
       </div>
-      <div class="f">
-        <label>الوقت (HH:MM)</label>
-        <input id="att-time" type="time" />
+
+      <div id="ro-panel-school" class="hidden">
+        <div class="ro-grid">
+          <div class="f"><label>اسم المعلم</label><input id="ro-teacher-name" type="text" readonly disabled /></div>
+          <div class="f"><label>رقم PIN للمعلم</label><input id="ro-pin" type="text" dir="ltr" readonly disabled /></div>
+          <div class="f"><label>رقم القسم</label><input id="ro-class-num" type="text" dir="ltr" readonly disabled /></div>
+          <div class="f"><label>حالة الحساب</label><input id="ro-status" type="text" readonly disabled /></div>
+        </div>
       </div>
-      <div class="row-actions" style="justify-content:flex-end;margin-top:14px;margin-bottom:0;">
-        <button id="cancel-att-modal" class="btn" type="button">إلغاء</button>
-        <button id="save-att-modal" class="btn teal" type="button">حفظ سجل الحضور</button>
+
+      <div id="ro-panel-attendance" class="hidden">
+        <div class="ro-grid">
+          <div class="f"><label>دخول صباحاً</label><input id="ro-morning-in" type="text" dir="ltr" readonly disabled /></div>
+          <div class="f"><label>خروج الفطور</label><input id="ro-break-out" type="text" dir="ltr" readonly disabled /></div>
+          <div class="f"><label>دخول المساء</label><input id="ro-evening-in" type="text" dir="ltr" readonly disabled /></div>
+          <div class="f"><label>خروج المساء</label><input id="ro-evening-out" type="text" dir="ltr" readonly disabled /></div>
+        </div>
+        <div class="f"><label>الحالة النهائية اليوم</label><input id="ro-att-status" type="text" readonly disabled /></div>
       </div>
     </div>
   </div>
@@ -328,7 +364,7 @@
       deleteUser
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot,
+      getFirestore, doc, updateDoc, deleteDoc, onSnapshot,
       collection, query, where, getDocs, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -366,8 +402,20 @@
     let guardsList = [];
     let attendanceLogs = [];
     let selectedTeacherPin = "";
-    let editingStudent = null;
     let resendCooldownUntil = 0;
+
+    // قائمة الترس
+    const gearBtn = document.getElementById("btn-gear");
+    const gearMenu = document.getElementById("gear-menu");
+    gearBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      gearMenu.classList.toggle("hidden");
+    });
+    document.addEventListener("click", (e) => {
+      if (!gearMenu.contains(e.target) && e.target !== gearBtn) {
+        gearMenu.classList.add("hidden");
+      }
+    });
 
     function showAuthMsg(text, isErr = false) {
       const el = document.getElementById("auth-msg");
@@ -414,10 +462,10 @@
       return d ? String(parseInt(d, 10)) : "";
     }
 
-    function isStudentActive(student) {
-      if (student.enabled === false) return false;
-      if (student.subscriptionSuspended === true) return false;
-      if (student.accountStatus === "suspended" || student.accountStatus === "disabled") return false;
+    function isAccountActive(item) {
+      if (item.enabled === false) return false;
+      if (item.subscriptionSuspended === true) return false;
+      if (item.accountStatus === "suspended" || item.accountStatus === "disabled") return false;
       return true;
     }
 
@@ -486,70 +534,50 @@
       return { morningIn, breakOut, eveningIn, eveningOut, status, pillClass };
     }
 
-    function openStudentPreview(student, teacherName) {
-      const today = localTodayISO();
-      const att = computeStudentAttendance(student, attendanceLogs.filter((l) => (l.dateKey || today) === today));
-      const active = isStudentActive(student);
-      document.getElementById("preview-body").innerHTML = `
-        <div><strong>الاسم واللقب:</strong> ${`${student.firstName || ""} ${student.lastName || ""}`.trim() || student.fullName || "—"}</div>
-        <div><strong>رقم التلميذ:</strong> ${student.studentNum || student.studentNumber || "—"}</div>
-        <div><strong>المستوى الدراسي:</strong> ${student.level || student.grade || "—"}</div>
-        <div><strong>حالة الحساب:</strong> <span class="pill ${active ? "ok" : "err"}">${active ? "مفعّل" : "معطّل"}</span></div>
-        <div><strong>المعلم (PIN):</strong> ${teacherName} (${student.pin || student.teacherPin || "—"})</div>
-        <div><strong>رقم المدرسة:</strong> ${student.schoolNum || "—"}</div>
-        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
-        <div><strong>حضور اليوم:</strong> <span class="pill ${att.pillClass}">${att.status}</span></div>
-        <div><strong>دخول صباحاً:</strong> ${att.morningIn} | <strong>خروج الفطور:</strong> ${att.breakOut}</div>
-        <div><strong>دخول مساءً:</strong> ${att.eveningIn} | <strong>خروج المساء:</strong> ${att.eveningOut}</div>
-      `;
-      document.getElementById("preview-modal").classList.remove("hidden");
+    // نافذة واجهة التلميذ في وضع القراءة
+    function openReadOnlyStudent(student, teacherName) {
+      const dateVal = document.getElementById("report-date").value || localTodayISO();
+      const att = computeStudentAttendance(student, attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal));
+      const active = isAccountActive(student);
+
+      document.getElementById("ro-first-name").value = student.firstName || student.fullName || "—";
+      document.getElementById("ro-last-name").value = student.lastName || "—";
+      document.getElementById("ro-student-num").value = student.studentNum || student.studentNumber || "—";
+      document.getElementById("ro-level").value = student.level || student.grade || "—";
+      document.getElementById("ro-email").value = student.email || "—";
+
+      document.getElementById("ro-teacher-name").value = teacherName || "—";
+      document.getElementById("ro-pin").value = student.pin || student.teacherPin || "—";
+      document.getElementById("ro-class-num").value = student.classNum || "—";
+      document.getElementById("ro-status").value = active ? "مفعّل" : "موقوف";
+
+      document.getElementById("ro-morning-in").value = att.morningIn;
+      document.getElementById("ro-break-out").value = att.breakOut;
+      document.getElementById("ro-evening-in").value = att.eveningIn;
+      document.getElementById("ro-evening-out").value = att.eveningOut;
+      document.getElementById("ro-att-status").value = att.status;
+
+      document.querySelectorAll(".ro-tab").forEach((b) => b.classList.toggle("active", b.dataset.roTab === "profile"));
+      document.getElementById("ro-panel-profile").classList.remove("hidden");
+      document.getElementById("ro-panel-school").classList.add("hidden");
+      document.getElementById("ro-panel-attendance").classList.add("hidden");
+
+      document.getElementById("readonly-student-modal").classList.remove("hidden");
     }
 
-    document.getElementById("close-preview-modal").addEventListener("click", () => {
-      document.getElementById("preview-modal").classList.add("hidden");
+    document.querySelectorAll(".ro-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ro-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.roTab;
+        document.getElementById("ro-panel-profile").classList.toggle("hidden", tab !== "profile");
+        document.getElementById("ro-panel-school").classList.toggle("hidden", tab !== "school");
+        document.getElementById("ro-panel-attendance").classList.toggle("hidden", tab !== "attendance");
+      });
     });
 
-    function openAttendanceModal(student) {
-      editingStudent = student;
-      const name = `${student.firstName || ""} ${student.lastName || ""}`.trim() || student.fullName || "تلميذ";
-      document.getElementById("att-student-label").textContent = `التلميذ: ${name} (${student.studentNum || student.studentNumber || "—"})`;
-      document.getElementById("att-date").value = document.getElementById("report-date").value || localTodayISO();
-      const now = new Date();
-      document.getElementById("att-time").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      document.getElementById("attendance-modal").classList.remove("hidden");
-    }
-
-    document.getElementById("cancel-att-modal").addEventListener("click", () => {
-      editingStudent = null;
-      document.getElementById("attendance-modal").classList.add("hidden");
-    });
-
-    document.getElementById("save-att-modal").addEventListener("click", async () => {
-      if (!editingStudent || !director.schoolNum) return;
-      const action = document.getElementById("att-action").value;
-      const dateKey = document.getElementById("att-date").value || localTodayISO();
-      const timeStr = document.getElementById("att-time").value || "08:00";
-      const timestamp = new Date(`${dateKey}T${timeStr}:00`).getTime();
-      const studentNum = cleanDigits(editingStudent.studentNum || editingStudent.studentNumber || "");
-      const logId = `${director.schoolNum}_${editingStudent.id}_${dateKey}_${action}_${timeStr.replace(":", "")}`;
-
-      await setDoc(doc(db, "attendance_logs", logId), {
-        schoolNum: director.schoolNum,
-        studentUid: editingStudent.id,
-        studentNum,
-        studentName: `${editingStudent.firstName || ""} ${editingStudent.lastName || ""}`.trim() || editingStudent.fullName || "",
-        teacherPin: normalizePin(editingStudent.teacherPin || editingStudent.pin),
-        action,
-        time: timeStr,
-        dateKey,
-        timestamp,
-        updatedBy: currentUser?.uid || "",
-        updatedAt: Date.now()
-      }, { merge: true });
-
-      editingStudent = null;
-      document.getElementById("attendance-modal").classList.add("hidden");
-      await loadSchoolData(director.schoolNum);
+    document.getElementById("close-ro-modal").addEventListener("click", () => {
+      document.getElementById("readonly-student-modal").classList.add("hidden");
     });
 
     function renderStudents() {
@@ -559,13 +587,9 @@
       const nameFilter = document.getElementById("f-name").value.trim().toLowerCase();
 
       const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum) === schoolFilter));
+      document.getElementById("top-students-count").textContent = String(inSchool.length);
+
       const inPin = pinFilter ? inSchool.filter((s) => normalizePin(s.teacherPin || s.pin) === pinFilter) : inSchool;
-
-      const matchedTeacher = teachersList.find((t) => normalizePin(t.pin) === pinFilter);
-      const teacherName = matchedTeacher
-        ? `${matchedTeacher.firstName || ""} ${matchedTeacher.lastName || ""}`.trim() || matchedTeacher.email || "معلم"
-        : (inPin[0]?.teacherName || "—");
-
       const filtered = inPin.filter((s) => {
         const sNo = cleanDigits(s.studentNum || s.studentNumber || "");
         const fullName = `${s.firstName || ""} ${s.lastName || ""} ${s.fullName || ""}`.toLowerCase();
@@ -574,72 +598,37 @@
         return true;
       });
 
-      const activeCount = inSchool.filter(isStudentActive).length;
-      document.getElementById("st-school-count").textContent = String(activeCount);
-      document.getElementById("st-pin-teacher").textContent = pinFilter ? teacherName : "—";
-      document.getElementById("st-pin-count").textContent = pinFilter ? String(inPin.length) : "0";
-      document.getElementById("st-filtered-count").textContent = String(filtered.length);
-
-      const today = document.getElementById("report-date").value || localTodayISO();
-      const logsToday = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === today);
-
       const tbody = document.getElementById("students-tbody");
       tbody.innerHTML = filtered.map((s) => {
         const p = normalizePin(s.teacherPin || s.pin);
         const t = teachersList.find((x) => normalizePin(x.pin) === p);
         const tName = t ? `${t.firstName || ""} ${t.lastName || ""}`.trim() : (s.teacherName || "—");
-        const active = isStudentActive(s);
-        const att = computeStudentAttendance(s, logsToday);
+        const fullName = `${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—";
         return `
           <tr>
-            <td>${s.studentNum || s.studentNumber || "—"}</td>
-            <td>${`${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—"}</td>
+            <td>${fullName}</td>
             <td>${s.level || s.grade || "—"}</td>
             <td dir="ltr">${s.pin || s.teacherPin || "—"}</td>
             <td>${tName}</td>
-            <td><span class="pill ${active ? "ok" : "err"}">${active ? "مفعّل" : "معطّل"}</span></td>
-            <td><span class="pill ${att.pillClass}">${att.status}</span></td>
+            <td>${s.studentNum || s.studentNumber || "—"}</td>
             <td>
-              <button class="btn teal" type="button" data-preview="${s.id}" data-tname="${tName}">معاينة</button>
-              <button class="btn ${active ? "amber" : "primary"}" type="button" data-toggle="${s.id}" data-active="${active ? "1" : "0"}">${active ? "تعطيل" : "تفعيل"}</button>
-              <button class="btn" type="button" data-att="${s.id}">الحضور</button>
-              <button class="btn danger" type="button" data-del-student="${s.id}">حذف</button>
+              <button class="btn teal" type="button" data-readonly="${s.id}" data-tname="${tName}">عرض الواجهة</button>
+              <button class="btn danger" type="button" data-del-student="${s.id}">حذف الحساب</button>
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="8" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
+      }).join("") || `<tr><td colspan="6" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
 
-      tbody.querySelectorAll("button[data-preview]").forEach((btn) => {
+      tbody.querySelectorAll("button[data-readonly]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const st = studentsList.find((x) => x.id === btn.dataset.preview);
-          if (st) openStudentPreview(st, btn.dataset.tname);
-        });
-      });
-
-      tbody.querySelectorAll("button[data-toggle]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const currentlyActive = btn.dataset.active === "1";
-          const nextActive = !currentlyActive;
-          await updateDoc(doc(db, "students", btn.dataset.toggle), {
-            enabled: nextActive,
-            subscriptionSuspended: !nextActive,
-            accountStatus: nextActive ? "active" : "suspended",
-            updatedAt: Date.now()
-          });
-          await loadSchoolData(director.schoolNum);
-        });
-      });
-
-      tbody.querySelectorAll("button[data-att]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const st = studentsList.find((x) => x.id === btn.dataset.att);
-          if (st) openAttendanceModal(st);
+          const st = studentsList.find((x) => x.id === btn.dataset.readonly);
+          if (st) openReadOnlyStudent(st, btn.dataset.tname);
         });
       });
 
       tbody.querySelectorAll("button[data-del-student]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          if (!confirm("تأكيد الحذف النهائي للتلميذ من قاعدة البيانات؟")) return;
+          if (!confirm("تأكيد الحذف النهائي لحساب التلميذ من قاعدة البيانات؟")) return;
           await deleteDoc(doc(db, "students", btn.dataset.delStudent));
           await loadSchoolData(director.schoolNum);
         });
@@ -700,43 +689,83 @@
       }).join("") || `<tr><td colspan="7" style="text-align:center;">لا توجد سجلات لهذا اليوم.</td></tr>`;
     }
 
+    function buildTeacherPrintSection(teacherName, pinVal, dateVal, rows, logsForDate) {
+      const shifts = pinVal ? computeTeacherShifts(pinVal, logsForDate) : null;
+      return `
+        <div class="print-page">
+          <h2 style="margin:0 0 6px;">تقرير حضور التلاميذ — الأستاذ: ${teacherName} (PIN: ${pinVal || "—"})</h2>
+          <p style="margin:0 0 8px;">المدرسة: ${director.schoolName || ""} (${director.schoolNum}) | التاريخ: ${dateVal}</p>
+          ${shifts ? `<p style="margin:0 0 12px;">دوام الأستاذ: دخول صباحاً ${shifts.morningIn} — خروج صباحاً ${shifts.morningOut} | دخول مساءً ${shifts.eveningIn} — خروج مساءً ${shifts.eveningOut}</p>` : ""}
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
+            <thead>
+              <tr>
+                <th style="border:1px solid #999;padding:6px;">التلميذ</th>
+                <th style="border:1px solid #999;padding:6px;">المستوى</th>
+                <th style="border:1px solid #999;padding:6px;">دخول صباحاً</th>
+                <th style="border:1px solid #999;padding:6px;">خروج الفطور</th>
+                <th style="border:1px solid #999;padding:6px;">دخول المساء</th>
+                <th style="border:1px solid #999;padding:6px;">خروج المساء</th>
+                <th style="border:1px solid #999;padding:6px;">الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map((s) => {
+                const att = computeStudentAttendance(s, logsForDate);
+                return `<tr>
+                  <td style="border:1px solid #999;padding:6px;">${`${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—"}</td>
+                  <td style="border:1px solid #999;padding:6px;">${s.level || s.grade || "—"}</td>
+                  <td style="border:1px solid #999;padding:6px;">${att.morningIn}</td>
+                  <td style="border:1px solid #999;padding:6px;">${att.breakOut}</td>
+                  <td style="border:1px solid #999;padding:6px;">${att.eveningIn}</td>
+                  <td style="border:1px solid #999;padding:6px;">${att.eveningOut}</td>
+                  <td style="border:1px solid #999;padding:6px;">${att.status}</td>
+                </tr>`;
+              }).join("") || `<tr><td colspan="7" style="border:1px solid #999;padding:8px;text-align:center;">لا يوجد تلاميذ مسجلون لهذا المعلم.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function exportTeacherPDF(pinFilter, teacherName, dateVal, logsForDate) {
-      const rows = studentsList.filter((s) => !s.deletedByDirector && (!pinFilter || normalizePin(s.teacherPin || s.pin) === pinFilter));
-      const shifts = pinFilter ? computeTeacherShifts(pinFilter, logsForDate) : null;
+      const rows = studentsList.filter((s) => !s.deletedByDirector && normalizePin(s.teacherPin || s.pin) === pinFilter);
       const area = document.getElementById("print-area");
       area.classList.remove("hidden");
-      area.innerHTML = `
-        <h2 style="margin:0 0 6px;">تقرير الحضور — ${teacherName || "التقرير الشامل"}</h2>
-        <p style="margin:0 0 8px;">المدرسة: ${director.schoolName || ""} (${director.schoolNum}) | التاريخ: ${dateVal}</p>
-        ${shifts ? `<p style="margin:0 0 14px;">دوام الأستاذ: دخول صباحاً ${shifts.morningIn} — خروج صباحاً ${shifts.morningOut} | دخول مساءً ${shifts.eveningIn} — خروج مساءً ${shifts.eveningOut}</p>` : ""}
-        <table style="width:100%;border-collapse:collapse;font-size:12px;">
-          <thead>
-            <tr>
-              <th style="border:1px solid #999;padding:6px;">التلميذ</th>
-              <th style="border:1px solid #999;padding:6px;">المستوى</th>
-              <th style="border:1px solid #999;padding:6px;">دخول صباحاً</th>
-              <th style="border:1px solid #999;padding:6px;">خروج الفطور</th>
-              <th style="border:1px solid #999;padding:6px;">دخول المساء</th>
-              <th style="border:1px solid #999;padding:6px;">خروج المساء</th>
-              <th style="border:1px solid #999;padding:6px;">الحالة</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rows.map((s) => {
-              const att = computeStudentAttendance(s, logsForDate);
-              return `<tr>
-                <td style="border:1px solid #999;padding:6px;">${`${s.firstName || ""} ${s.lastName || ""}`.trim() || s.fullName || "—"}</td>
-                <td style="border:1px solid #999;padding:6px;">${s.level || s.grade || "—"}</td>
-                <td style="border:1px solid #999;padding:6px;">${att.morningIn}</td>
-                <td style="border:1px solid #999;padding:6px;">${att.breakOut}</td>
-                <td style="border:1px solid #999;padding:6px;">${att.eveningIn}</td>
-                <td style="border:1px solid #999;padding:6px;">${att.eveningOut}</td>
-                <td style="border:1px solid #999;padding:6px;">${att.status}</td>
-              </tr>`;
-            }).join("")}
-          </tbody>
-        </table>
-      `;
+      area.innerHTML = buildTeacherPrintSection(teacherName, pinFilter, dateVal, rows, logsForDate);
+      window.print();
+      setTimeout(() => area.classList.add("hidden"), 400);
+    }
+
+    // التقرير الشامل: كل معلم في ورقة مستقلة
+    function exportFullSchoolPDFByTeacher(dateVal, logsForDate) {
+      const area = document.getElementById("print-area");
+      area.classList.remove("hidden");
+
+      const sections = [];
+      const seenPins = new Set();
+
+      for (const t of teachersList) {
+        const p = normalizePin(t.pin);
+        if (p) seenPins.add(p);
+        const fullName = `${t.firstName || ""} ${t.lastName || ""}`.trim() || t.email || "معلم";
+        const rows = studentsList.filter((s) => !s.deletedByDirector && normalizePin(s.teacherPin || s.pin) === p);
+        sections.push(buildTeacherPrintSection(fullName, t.pin || p, dateVal, rows, logsForDate));
+      }
+
+      // في حال وجود تلاميذ بأرقام PIN غير موجودة في قائمة teachersList
+      const orphanPins = new Set(
+        studentsList
+          .filter((s) => !s.deletedByDirector)
+          .map((s) => normalizePin(s.teacherPin || s.pin))
+          .filter((p) => p && !seenPins.has(p))
+      );
+      for (const p of orphanPins) {
+        const rows = studentsList.filter((s) => !s.deletedByDirector && normalizePin(s.teacherPin || s.pin) === p);
+        const tName = rows[0]?.teacherName || "معلم";
+        sections.push(buildTeacherPrintSection(tName, p, dateVal, rows, logsForDate));
+      }
+
+      area.innerHTML = sections.join("") || `<p style="text-align:center;">لا توجد بيانات معلمين أو تلاميذ لطباعتها.</p>`;
       window.print();
       setTimeout(() => area.classList.add("hidden"), 400);
     }
@@ -744,18 +773,49 @@
     function renderGuards() {
       document.getElementById("guards-limit-badge").textContent = `${guardsList.length} / ${MAX_GUARDS_PER_SCHOOL}`;
       const gBody = document.getElementById("guards-tbody");
-      gBody.innerHTML = guardsList.map((g) => `
-        <tr>
-          <td>${`${g.firstName || ""} ${g.lastName || ""}`.trim() || "حارس"}</td>
-          <td dir="ltr">${g.email || "—"}</td>
-          <td dir="ltr">${g.schoolNum || "—"}</td>
-          <td><button class="btn danger" type="button" data-gid="${g.uid || g.id}">حذف / تحرير المقعد</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="4" style="text-align:center;">لا يوجد حراس مسجلون لهذه المدرسة.</td></tr>`;
+      gBody.innerHTML = guardsList.map((g) => {
+        const active = isAccountActive(g);
+        const docId = g.id || g.uid;
+        return `
+          <tr>
+            <td>${`${g.firstName || ""} ${g.lastName || ""}`.trim() || "حارس"}</td>
+            <td dir="ltr">${g.email || "—"}</td>
+            <td>
+              <button class="btn teal" type="button" data-g-enable="${docId}" ${active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>تفعيل الحساب</button>
+              <button class="btn amber" type="button" data-g-disable="${docId}" ${!active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>إيقاف الحساب</button>
+              <button class="btn danger" type="button" data-gid="${docId}">حذف الحساب</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="3" style="text-align:center;">لا يوجد حراس مسجلون لهذه المدرسة.</td></tr>`;
+
+      gBody.querySelectorAll("button[data-g-enable]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await updateDoc(doc(db, "school_guards", btn.dataset.gEnable), {
+            enabled: true,
+            subscriptionSuspended: false,
+            accountStatus: "active",
+            updatedAt: Date.now()
+          }).catch(() => {});
+          await loadSchoolData(director.schoolNum);
+        });
+      });
+
+      gBody.querySelectorAll("button[data-g-disable]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await updateDoc(doc(db, "school_guards", btn.dataset.gDisable), {
+            enabled: false,
+            subscriptionSuspended: true,
+            accountStatus: "suspended",
+            updatedAt: Date.now()
+          }).catch(() => {});
+          await loadSchoolData(director.schoolNum);
+        });
+      });
 
       gBody.querySelectorAll("button[data-gid]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          if (!confirm("هل تريد إزالة هذا الحارس من قائمة المدرسة وتحرير المقعد؟")) return;
+          if (!confirm("هل تريد حذف حساب هذا الحارس من قائمة المدرسة وتحرير المقعد؟")) return;
           await deleteDoc(doc(db, "school_guards", btn.dataset.gid)).catch(() => {});
           await loadSchoolData(director.schoolNum);
         });
@@ -901,7 +961,7 @@
     document.getElementById("btn-export-school-pdf").addEventListener("click", () => {
       const dateVal = document.getElementById("report-date").value || localTodayISO();
       const logsForDate = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal);
-      exportTeacherPDF("", "التقرير الشامل للمدرسة", dateVal, logsForDate);
+      exportFullSchoolPDFByTeacher(dateVal, logsForDate);
     });
 
     async function refreshVerification() {
@@ -910,6 +970,7 @@
       const verified = Boolean(currentUser.emailVerified);
       document.getElementById("verify-gate").classList.toggle("hidden", verified);
       document.getElementById("dashboard-section").classList.toggle("hidden", !verified);
+      document.getElementById("top-students-count-badge").classList.toggle("hidden", !verified);
       document.getElementById("btn-resend-verify").classList.toggle("hidden", verified);
       document.getElementById("btn-check-verified").classList.toggle("hidden", verified);
       if (!verified) {
@@ -936,6 +997,7 @@
     });
 
     document.getElementById("btn-logout").addEventListener("click", async () => {
+      gearMenu.classList.add("hidden");
       if (unsubDirector) { unsubDirector(); unsubDirector = null; }
       await signOut(auth);
     });
@@ -950,12 +1012,15 @@
       if (!user) {
         document.getElementById("verify-gate").classList.add("hidden");
         document.getElementById("dashboard-section").classList.add("hidden");
+        document.getElementById("top-students-count-badge").classList.add("hidden");
+        gearMenu.classList.add("hidden");
         return;
       }
 
       const verified = Boolean(user.emailVerified);
       document.getElementById("verify-gate").classList.toggle("hidden", verified);
       document.getElementById("dashboard-section").classList.toggle("hidden", !verified);
+      document.getElementById("top-students-count-badge").classList.toggle("hidden", !verified);
       document.getElementById("btn-resend-verify").classList.toggle("hidden", verified);
       document.getElementById("btn-check-verified").classList.toggle("hidden", verified);
 
@@ -968,11 +1033,8 @@
             schoolName: d.schoolName || "",
             email: user.email || d.email || ""
           };
-          document.getElementById("school-badge").textContent =
-            director.schoolNum ? `${director.schoolName || "مدرسة"} (${director.schoolNum})` : "إدارة المدرسة";
-          document.getElementById("director-name-badge").textContent =
-            director.schoolName || director.email;
-          document.getElementById("f-school").value = director.schoolNum;
+          document.getElementById("gear-school-name").textContent = director.schoolName || "—";
+          document.getElementById("gear-school-num").textContent = director.schoolNum || "—";
           if (user.emailVerified) await loadSchoolData(director.schoolNum);
         },
         (err) => {
