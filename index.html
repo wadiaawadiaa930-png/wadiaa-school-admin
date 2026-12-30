@@ -658,8 +658,8 @@
       e.preventDefault();
       try {
         await signInWithEmailAndPassword(auth, document.getElementById("l-email").value.trim().toLowerCase(), document.getElementById("l-pass").value);
-      } catch (_) {
-        showAuthMsg("خطأ في البريد الإلكتروني أو كلمة المرور.", true);
+      } catch (err) {
+        showAuthMsg(`خطأ في تسجيل الدخول: ${err?.code || "تحقق من البريد وكلمة المرور"}`, true);
       }
     });
 
@@ -686,6 +686,7 @@
         await runTransaction(db, async (tx) => {
           const existingSchool = await tx.get(schoolRef);
           if (existingSchool.exists()) throw new Error("SCHOOL_NUM_TAKEN");
+
           tx.set(schoolRef, {
             schoolNum,
             schoolName,
@@ -696,6 +697,7 @@
             createdAt: Date.now(),
             updatedAt: Date.now()
           });
+
           tx.set(directorRef, {
             uid: cred.user.uid,
             schoolName,
@@ -705,6 +707,7 @@
             accountType: "school_management",
             createdAt: Date.now()
           }, { merge: true });
+
           tx.set(userRef, {
             uid: cred.user.uid,
             schoolName,
@@ -719,9 +722,19 @@
         await sendEmailVerification(cred.user).catch(() => {});
         showAuthMsg("تم إنشاء حساب إدارة المدرسة وحجز رقم المدرسة! افتح Gmail لتفعيل الحساب.");
       } catch (err) {
-        if (createdUser) await deleteUser(createdUser).catch(() => {});
-        if (err?.message === "SCHOOL_NUM_TAKEN") return showAuthMsg("رقم المدرسة مسجل مسبقاً ولا يمكن تكراره حتى يتم حذف الحساب المرتبط به.", true);
-        showAuthMsg(err?.code === "auth/email-already-in-use" ? "البريد الإلكتروني مستخدم مسبقاً." : "تعذر إنشاء الحساب.", true);
+        if (createdUser) {
+          await deleteUser(createdUser).catch(() => {});
+        }
+        if (err?.message === "SCHOOL_NUM_TAKEN") {
+          return showAuthMsg("رقم المدرسة مسجل مسبقاً ولا يمكن تكراره حتى يتم حذف الحساب المرتبط به.", true);
+        }
+        if (err?.code === "auth/email-already-in-use") {
+          return showAuthMsg("البريد الإلكتروني مستخدم مسبقاً.", true);
+        }
+        if (err?.code === "permission-denied") {
+          return showAuthMsg("تم رفض الصلاحية في Firestore (permission-denied). راجع قواعد schools و school_directors و users.", true);
+        }
+        showAuthMsg(`تعذر إنشاء الحساب: ${err?.code || err?.message || "خطأ غير معروف"}`, true);
       }
     });
 
