@@ -317,51 +317,32 @@
       </nav>
 
       <section id="view-students" class="card">
-        <h2 style="margin:0 0 12px;color:var(--navy);font-size:17px;">البحث الهرمي في التلاميذ</h2>
+        <h2 style="margin:0 0 12px;color:var(--navy);font-size:17px;">البحث عن التلاميذ</h2>
         <div class="grid-filters">
           <div class="f"><label>الاسم أو اللقب</label><input id="f-name" type="text" placeholder="بحث بالاسم أو اللقب" /></div>
-          <div class="f"><label>رقم PIN للمعلم</label><input id="f-pin" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 01" /></div>
+          <div class="f"><label>رقم PIN للمعلم</label><input id="f-pin" type="text" inputmode="numeric" dir="ltr" placeholder="أدخل رقم PIN للمعلم لعرض اللائحة" /></div>
           <div class="f"><label>رقم التلميذ</label><input id="f-student-no" type="text" inputmode="numeric" dir="ltr" placeholder="رقم التلميذ" /></div>
         </div>
 
-        <div class="table-wrap">
+        <div id="students-pin-hint" style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-size:13.5px;font-weight:700;">
+          أدخل رقم PIN للمعلم لعرض لائحة التلاميذ.
+        </div>
+
+        <div id="students-table-wrap" class="table-wrap hidden">
           <table>
-            <thead>
-              <tr>
-                <th>الاسم واللقب</th>
-                <th>المستوى الدراسي</th>
-                <th>رقم PIN</th>
-                <th>PIN الثاني</th>
-                <th>اسم المعلم</th>
-                <th>رقم التلميذ</th>
-                <th>إجراءات</th>
-              </tr>
-            </thead>
+            <thead id="students-thead"></thead>
             <tbody id="students-tbody"></tbody>
           </table>
         </div>
       </section>
 
       <section id="view-teachers" class="card hidden">
-        <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:0;">
           <h2 style="margin:0;color:var(--navy);font-size:17px;">المعلمون وتقرير الحضور</h2>
           <div class="row-actions" style="margin:0;">
             <input id="report-date" type="date" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);" />
             <button id="btn-export-school-pdf" class="btn primary" type="button">تحميل التقرير الشامل PDF</button>
           </div>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>اسم المعلم</th>
-                <th>PIN الأول</th>
-                <th>PIN الثاني</th>
-                <th>عدد التلاميذ</th>
-              </tr>
-            </thead>
-            <tbody id="teachers-tbody"></tbody>
-          </table>
         </div>
       </section>
 
@@ -584,7 +565,7 @@
       const fullName = `${firstName} ${lastName}`.trim() || s.fullName || nested.fullName || "—";
       const studentNum = s.studentNumberFormatted || s.studentNumber || s.studentNum || s.code || "—";
       const pin = s.teacherPin || s.pin || "—";
-      const pin2 = s.teacherPin2 || s.pin2 || "";
+      const pin2 = String(s.teacherPin2 || s.pin2 || "").trim();
       const level = s.classNum || s.level || s.grade || "—";
       const dob = s.dob || s.birthDate || "—";
       const birthPlace = s.birthPlace || "—";
@@ -644,9 +625,21 @@
         whatsappOwner: s.whatsappOwner === "mother" ? "mother" : "father",
         emailOwner: s.emailOwner === "mother" ? "mother" : "father",
         teacherName: s.teacherName || "",
+        teacherName2: s.teacherName2 || "",
         authorizedPersons,
         signatures: sigs
       };
+    }
+
+    function hasActivePin2(s) {
+      return Boolean(normalizePin(s.pin2));
+    }
+
+    function findTeacherNameByPin(pinVal, fallback = "—") {
+      const p = normalizePin(pinVal);
+      if (!p) return fallback;
+      const t = teachersList.find((x) => normalizePin(x.pin) === p || normalizePin(x.pin2 || x.pin_2) === p);
+      return t ? (`${t.firstName || ""} ${t.lastName || ""}`.trim() || t.email || fallback) : fallback;
     }
 
     const gearBtn = document.getElementById("btn-gear");
@@ -824,15 +817,6 @@
     document.getElementById("close-sig-zoom").addEventListener("click", () => document.getElementById("sig-zoom-modal").classList.add("hidden"));
     document.getElementById("close-ro-modal").addEventListener("click", () => document.getElementById("readonly-student-modal").classList.add("hidden"));
 
-    function findTeacherForStudent(s) {
-      const p1 = normalizePin(s.pin);
-      const p2 = normalizePin(s.pin2);
-      return teachersList.find((t) => {
-        const tp = normalizePin(t.pin);
-        return (p1 && tp === p1) || (p2 && tp === p2);
-      });
-    }
-
     function renderStudents() {
       const schoolFilter = director.schoolNum;
       const pinFilter = normalizePin(document.getElementById("f-pin").value);
@@ -842,11 +826,24 @@
       const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum) === schoolFilter));
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
+      const hintEl = document.getElementById("students-pin-hint");
+      const wrapEl = document.getElementById("students-table-wrap");
+
+      // لا تظهر اللائحة حتى يكتب رقم PIN للمعلم
+      if (!pinFilter) {
+        hintEl.classList.remove("hidden");
+        wrapEl.classList.add("hidden");
+        return;
+      }
+
+      hintEl.classList.add("hidden");
+      wrapEl.classList.remove("hidden");
+
       const filtered = inSchool.filter((raw) => {
         const s = extractStudentData(raw);
         const p1 = normalizePin(s.pin);
         const p2 = normalizePin(s.pin2);
-        if (pinFilter && p1 !== pinFilter && p2 !== pinFilter) return false;
+        if (p1 !== pinFilter && p2 !== pinFilter) return false;
         const sNo = cleanDigits(s.studentNum);
         if (studentNoFilter && sNo !== studentNoFilter) return false;
         const fullName = `${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase();
@@ -854,18 +851,34 @@
         return true;
       });
 
+      const showPin2Cols = filtered.some((raw) => hasActivePin2(extractStudentData(raw)));
+
+      document.getElementById("students-thead").innerHTML = `
+        <tr>
+          <th>الاسم واللقب</th>
+          <th>المستوى الدراسي</th>
+          <th>رقم PIN</th>
+          <th>اسم المعلم</th>
+          ${showPin2Cols ? "<th>PIN الثاني</th><th>اسم المعلم (PIN الثاني)</th>" : ""}
+          <th>رقم التلميذ</th>
+          <th>إجراءات</th>
+        </tr>
+      `;
+
+      const colSpan = showPin2Cols ? 8 : 6;
       const tbody = document.getElementById("students-tbody");
       tbody.innerHTML = filtered.map((raw) => {
         const s = extractStudentData(raw);
-        const t = findTeacherForStudent(s);
-        const tName = t ? `${t.firstName || ""} ${t.lastName || ""}`.trim() : (s.teacherName || "—");
+        const t1Name = findTeacherNameByPin(s.pin, s.teacherName || "—");
+        const pin2Active = hasActivePin2(s);
+        const t2Name = pin2Active ? findTeacherNameByPin(s.pin2, s.teacherName2 || "—") : "";
         return `
           <tr>
             <td>${s.fullName}</td>
             <td>${s.level}</td>
             <td dir="ltr">${s.pin}</td>
-            <td dir="ltr">${s.pin2 || "—"}</td>
-            <td>${tName}</td>
+            <td>${t1Name}</td>
+            ${showPin2Cols ? `<td dir="ltr">${pin2Active ? s.pin2 : ""}</td><td>${pin2Active ? t2Name : ""}</td>` : ""}
             <td dir="ltr">${s.studentNum}</td>
             <td>
               <button class="btn teal" type="button" data-readonly="${raw.id}">عرض البيانات</button>
@@ -873,7 +886,7 @@
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="7" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
+      }).join("") || `<tr><td colspan="${colSpan}" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
 
       tbody.querySelectorAll("button[data-readonly]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -901,28 +914,13 @@
       });
     }
 
-    function renderTeachers() {
-      const tbody = document.getElementById("teachers-tbody");
-      tbody.innerHTML = teachersList.map((t) => {
-        const pins = new Set([normalizePin(t.pin), normalizePin(t.pin2 || t.pin_2)].filter(Boolean));
-        const count = getStudentsForTeacherPins(pins).length;
-        const fullName = `${t.firstName || ""} ${t.lastName || ""}`.trim() || t.email || "معلم";
-        return `
-          <tr>
-            <td>${fullName}</td>
-            <td dir="ltr">${t.pin || "—"}</td>
-            <td dir="ltr">${t.pin2 || t.pin_2 || "—"}</td>
-            <td>${count}</td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="4" style="text-align:center;">لا يوجد معلمون مسجلون لهذه المدرسة.</td></tr>`;
-    }
-
     function buildTeacherPrintSection(teacherName, pinLabel, dateVal, rows, logsForDate) {
+      const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
+      const levelText = levels.length ? levels.join("، ") : "—";
       return `
         <div class="print-page">
           <h2 style="margin:0 0 6px;">تقرير حضور التلاميذ — الأستاذ: ${teacherName} (${pinLabel})</h2>
-          <p style="margin:0 0 12px;">المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | التاريخ: ${dateVal}</p>
+          <p style="margin:0 0 12px;">المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | المستوى الدراسي: ${levelText} | التاريخ: ${dateVal}</p>
           <table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead>
               <tr>
@@ -1041,7 +1039,6 @@
       guardsList = gSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       attendanceLogs = aSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderStudents();
-      renderTeachers();
       renderGuards();
     }
 
