@@ -127,7 +127,6 @@
   </header>
 
   <main class="wrap">
-    <!-- شاشة تسجيل الدخول وإنشاء حساب إدارة المدرسة -->
     <section id="auth-section" class="card auth-box">
       <h2 style="margin:0 0 12px;color:var(--navy);font-size:18px;text-align:center;">بوابة إدارة المدرسة</h2>
       <div class="auth-tabs">
@@ -153,7 +152,6 @@
       <div id="auth-msg" class="msg"></div>
     </section>
 
-    <!-- تنبيه الحساب غير المفعّل -->
     <section id="verify-gate" class="card auth-box hidden" style="text-align:center;">
       <h2 style="margin:0 0 8px;color:var(--danger);font-size:18px;">الحساب غير مفعّل بعد</h2>
       <p style="margin:0 0 14px;color:var(--muted);font-size:14px;">
@@ -163,9 +161,9 @@
         <button id="gate-btn-refresh" class="btn primary" type="button">لقد فعّلت الحساب — تحديث</button>
         <button id="gate-btn-resend" class="btn teal" type="button">إعادة إرسال رابط التفعيل</button>
       </div>
+      <div id="verify-msg" class="msg"></div>
     </section>
 
-    <!-- لوحة إدارة المدرسة -->
     <section id="dashboard-section" class="hidden">
       <nav class="tabs">
         <button class="tab-btn active" data-view="students" type="button">التلاميذ</button>
@@ -173,7 +171,6 @@
         <button class="tab-btn" data-view="guards" type="button">الحراس</button>
       </nav>
 
-      <!-- 1. تبويب التلاميذ -->
       <section id="view-students" class="card">
         <h2 style="margin:0 0 12px;color:var(--navy);font-size:17px;">البحث الهرمي في التلاميذ</h2>
         <div class="grid-filters">
@@ -209,7 +206,6 @@
         </div>
       </section>
 
-      <!-- 2. تبويب المعلمون والحضور والانصراف -->
       <section id="view-teachers" class="card hidden">
         <div class="row-actions" style="justify-content:space-between;align-items:center;">
           <h2 style="margin:0;color:var(--navy);font-size:17px;">المعلمون وتقارير الحضور (08:00 — 18:00)</h2>
@@ -256,7 +252,6 @@
         </div>
       </section>
 
-      <!-- 3. تبويب الحراس -->
       <section id="view-guards" class="card hidden">
         <div class="row-actions" style="justify-content:space-between;align-items:center;">
           <h2 style="margin:0;color:var(--navy);font-size:17px;">حراس المدرسة</h2>
@@ -279,7 +274,6 @@
     </section>
   </main>
 
-  <!-- نافذة معاينة واجهة التلميذ -->
   <div id="preview-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 style="margin:0 0 10px;color:var(--navy);">معاينة واجهة التلميذ (رؤية المعلم)</h3>
@@ -290,7 +284,6 @@
     </div>
   </div>
 
-  <!-- نافذة تعديل حالة الحضور للتلميذ -->
   <div id="attendance-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 style="margin:0 0 10px;color:var(--navy);">تعديل خانة الحضور للتلميذ</h3>
@@ -302,14 +295,8 @@
           <option value="exit">خروج (فطور / مساء)</option>
         </select>
       </div>
-      <div class="f">
-        <label>التاريخ</label>
-        <input id="att-date" type="date" />
-      </div>
-      <div class="f">
-        <label>الوقت (HH:MM)</label>
-        <input id="att-time" type="time" />
-      </div>
+      <div class="f"><label>التاريخ</label><input id="att-date" type="date" /></div>
+      <div class="f"><label>الوقت (HH:MM)</label><input id="att-time" type="time" /></div>
       <div class="row-actions" style="justify-content:flex-end;margin-top:14px;margin-bottom:0;">
         <button id="cancel-att-modal" class="btn" type="button">إلغاء</button>
         <button id="save-att-modal" class="btn teal" type="button">حفظ سجل الحضور</button>
@@ -344,6 +331,7 @@
     const app = getApps().find((a) => a.name === "wadiaa-school-admin-app")
       || initializeApp(firebaseConfig, "wadiaa-school-admin-app");
     const auth = getAuth(app);
+    auth.languageCode = "ar";
     const db = getFirestore(app);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
@@ -368,6 +356,12 @@
 
     function showAuthMsg(text, isErr = false) {
       const el = document.getElementById("auth-msg");
+      el.textContent = text;
+      el.className = `msg ${isErr ? "err" : "ok"}`;
+    }
+
+    function showVerifyMsg(text, isErr = false) {
+      const el = document.getElementById("verify-msg");
       el.textContent = text;
       el.className = `msg ${isErr ? "err" : "ok"}`;
     }
@@ -838,14 +832,25 @@
           });
         });
 
-        await sendEmailVerification(cred.user).catch(() => {});
-        showAuthMsg("تم إنشاء حساب إدارة المدرسة وحجز رقم المدرسة! افتح Gmail لتفعيل الحساب.");
-      } catch (err) {
-        if (createdUser) {
-          await deleteUser(createdUser).catch(() => {});
+        let verifySent = true;
+        let verifyErrCode = "";
+        try {
+          await sendEmailVerification(cred.user);
+        } catch (vErr) {
+          verifySent = false;
+          verifyErrCode = vErr?.code || vErr?.message || "unknown";
         }
+
+        showAuthMsg(
+          verifySent
+            ? "تم إنشاء حساب إدارة المدرسة وحجز رقم المدرسة! افتح Gmail (وتحقق من Spam/Promotions) لتفعيل الحساب."
+            : `تم إنشاء الحساب وحجز رقم المدرسة، لكن فشل إرسال رسالة التفعيل (${verifyErrCode}). اضغط على إعادة إرسال التفعيل.`,
+          !verifySent
+        );
+      } catch (err) {
+        if (createdUser) await deleteUser(createdUser).catch(() => {});
         if (err?.message === "SCHOOL_NUM_TAKEN") {
-          return showAuthMsg("رقم المدرسة مسجل مسبقاً ولا يمكن تكراره حتى يتم حذف الحساب المرتبط به.", true);
+          return showAuthMsg("رقم المدرسة مسجل مسبقاً في حسابات إدارة المدرسة ولا يمكن تكراره.", true);
         }
         if (err?.code === "auth/email-already-in-use") {
           return showAuthMsg("البريد الإلكتروني مستخدم مسبقاً.", true);
@@ -876,15 +881,22 @@
       document.getElementById("dashboard-section").classList.toggle("hidden", !verified);
       document.getElementById("btn-resend-verify").classList.toggle("hidden", verified);
       document.getElementById("btn-check-verified").classList.toggle("hidden", verified);
+      if (!verified) showVerifyMsg("لم يتم تأكيد البريد بعد. اضغط على رابط التفعيل في Gmail ثم أعد المحاولة.", true);
       if (verified && director.schoolNum) await loadSchoolData(director.schoolNum);
     }
 
-    document.getElementById("btn-resend-verify").addEventListener("click", async () => {
+    async function resendVerification() {
       if (!currentUser) return;
-      await sendEmailVerification(currentUser).catch(() => {});
-      alert("تم إعادة إرسال رابط التفعيل إلى Gmail.");
-    });
-    document.getElementById("gate-btn-resend").addEventListener("click", () => document.getElementById("btn-resend-verify").click());
+      try {
+        await sendEmailVerification(currentUser);
+        showVerifyMsg("تم إرسال رابط التفعيل إلى Gmail.");
+      } catch (err) {
+        showVerifyMsg(`تعذر إرسال رابط التفعيل: ${err?.code || err?.message || "خطأ"}`, true);
+      }
+    }
+
+    document.getElementById("btn-resend-verify").addEventListener("click", resendVerification);
+    document.getElementById("gate-btn-resend").addEventListener("click", resendVerification);
     document.getElementById("btn-check-verified").addEventListener("click", refreshVerification);
     document.getElementById("gate-btn-refresh").addEventListener("click", refreshVerification);
 
