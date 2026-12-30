@@ -83,7 +83,7 @@
     .grid-filters { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
     .f { margin-bottom: 6px; }
     .f label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .f input, .f select {
+    .f input, .f select, .f textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
       font-family: inherit; font-size: 13.5px; background: #fff; color: var(--text);
     }
@@ -95,6 +95,7 @@
     .btn:disabled { opacity: 0.6; cursor: wait; }
     .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
     .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.green { background: var(--green); color: #fff; border-color: var(--green); }
     .btn.amber { background: var(--amber); color: #fff; border-color: var(--amber); }
     .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-full { width: 100%; }
@@ -415,6 +416,33 @@
     </section>
   </main>
 
+  <!-- نافذة إرسال النتائج (فقط بدون الاستدراك) -->
+  <div id="send-results-modal" class="modal-backdrop hidden" style="z-index:80;">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;color:var(--navy);">📤 إرسال النتائج</h3>
+        <button id="close-sr-modal" class="btn primary" type="button">إغلاق</button>
+      </div>
+      <div class="f">
+        <label>المستهدف (التلميذ)</label>
+        <select id="sr-student-select"></select>
+      </div>
+      <div class="f">
+        <label>عنوان الرسالة / الفصل</label>
+        <input id="sr-title" type="text" placeholder="مثال: نتائج الفصل الأول" value="نتائج التقييم المدرسي" />
+      </div>
+      <div class="f">
+        <label>نص النتائج والملاحظات</label>
+        <textarea id="sr-message" rows="4" placeholder="اكتب النتيجة أو المعدل أو الملاحظات هنا..."></textarea>
+      </div>
+      <div class="row-actions" style="margin-top:12px;">
+        <button id="sr-btn-wa" class="btn green" type="button" style="flex:1;">إرسال عبر واتساب</button>
+        <button id="sr-btn-mail" class="btn amber" type="button" style="flex:1;">إرسال عبر البريد</button>
+      </div>
+      <div id="sr-status" class="msg"></div>
+    </div>
+  </div>
+
   <!-- نافذة عرض البيانات: واجهة وديعة الكاملة بدون ترس (PIN الثاني غير ظاهر هنا) -->
   <div id="readonly-student-modal" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -545,7 +573,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, updateDoc, deleteDoc, onSnapshot,
-      collection, query, where, getDocs, runTransaction
+      collection, query, where, getDocs, runTransaction, addDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -595,6 +623,79 @@
       el.textContent = text;
       el.className = `msg ${isErr ? "err" : "ok"}`;
     }
+
+    function setSendResultsStatus(text, isErr = false) {
+      const el = document.getElementById("sr-status");
+      el.textContent = text;
+      el.className = `msg ${isErr ? "err" : "ok"}`;
+    }
+
+    function openSendResultsModal(studentsPool, preselectId = "") {
+      const sel = document.getElementById("sr-student-select");
+      if (!studentsPool || !studentsPool.length) {
+        alert("لا يوجد تلاميذ متاحون لإرسال النتائج لهم.");
+        return;
+      }
+      sel.innerHTML = studentsPool.map((raw) => {
+        const s = extractStudentData(raw);
+        return `<option value="${raw.id}">${s.fullName} — رقم: ${s.studentNum}</option>`;
+      }).join("");
+      if (preselectId) sel.value = preselectId;
+      document.getElementById("sr-status").className = "msg";
+      document.getElementById("send-results-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("close-sr-modal").addEventListener("click", () => {
+      document.getElementById("send-results-modal").classList.add("hidden");
+    });
+
+    document.getElementById("sr-btn-wa").addEventListener("click", async () => {
+      const stId = document.getElementById("sr-student-select").value;
+      const raw = studentsList.find((x) => x.id === stId);
+      if (!raw) return;
+      const s = extractStudentData(raw);
+      const wa = String(s.whatsapp || s.phone || "").replace(/\D/g, "");
+      if (!wa) return setSendResultsStatus("لا يوجد رقم واتساب أو هاتف مسجل لولي أمر هذا التلميذ.", true);
+      const title = document.getElementById("sr-title").value.trim() || "نتائج التقييم المدرسي";
+      const body = document.getElementById("sr-message").value.trim();
+      if (!body) return setSendResultsStatus("يرجى كتابة نص النتائج قبل الإرسال.", true);
+      const fullText = `السلام عليكم ولي أمر التلميذ(ة): ${s.fullName}\nالمؤسسة: ${director.schoolName || "المدرسة"}\nالعنوان: ${title}\n\n${body}`;
+      window.open(`https://wa.me/${wa}?text=${encodeURIComponent(fullText)}`, "_blank", "noopener,noreferrer");
+      await addDoc(collection(db, "notification_requests"), {
+        schoolNum: director.schoolNum,
+        studentUid: raw.id,
+        type: "results",
+        channel: "whatsapp",
+        title,
+        message: body,
+        createdAt: Date.now()
+      }).catch(() => {});
+      setSendResultsStatus("تم فتح واتساب لإرسال النتيجة بنجاح.");
+    });
+
+    document.getElementById("sr-btn-mail").addEventListener("click", async () => {
+      const stId = document.getElementById("sr-student-select").value;
+      const raw = studentsList.find((x) => x.id === stId);
+      if (!raw) return;
+      const s = extractStudentData(raw);
+      const email = String(s.email || "").trim();
+      if (!email) return setSendResultsStatus("لا يوجد بريد إلكتروني مسجل لولي أمر هذا التلميذ.", true);
+      const title = document.getElementById("sr-title").value.trim() || "نتائج التقييم المدرسي";
+      const body = document.getElementById("sr-message").value.trim();
+      if (!body) return setSendResultsStatus("يرجى كتابة نص النتائج قبل الإرسال.", true);
+      const fullText = `السلام عليكم ولي أمر التلميذ(ة): ${s.fullName}\nالمؤسسة: ${director.schoolName || "المدرسة"}\n\n${body}`;
+      window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(fullText)}`;
+      await addDoc(collection(db, "notification_requests"), {
+        schoolNum: director.schoolNum,
+        studentUid: raw.id,
+        type: "results",
+        channel: "email",
+        title,
+        message: body,
+        createdAt: Date.now()
+      }).catch(() => {});
+      setSendResultsStatus("تم فتح تطبيق البريد الإلكتروني لإرسال النتيجة بنجاح.");
+    });
 
     function calculateAgeText(dobStr) {
       const m = String(dobStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -940,6 +1041,7 @@
             <td dir="ltr">${s.studentNum}</td>
             <td>
               <button class="btn teal" type="button" data-readonly="${raw.id}">عرض البيانات</button>
+              <button class="btn primary" type="button" data-send-res="${raw.id}">📤 إرسال النتائج</button>
               <button class="btn danger" type="button" data-del-student="${raw.id}">حذف الحساب</button>
             </td>
           </tr>
@@ -950,6 +1052,12 @@
         btn.addEventListener("click", () => {
           const st = studentsList.find((x) => x.id === btn.dataset.readonly);
           if (st) openReadOnlyStudent(st);
+        });
+      });
+
+      tbody.querySelectorAll("button[data-send-res]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openSendResultsModal(filtered, btn.dataset.sendRes);
         });
       });
 
@@ -1041,9 +1149,12 @@
               </span>
             </button>
             <div class="teacher-accordion-body ${isOpen ? "" : "hidden"}">
-              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:12.5px;color:var(--muted);font-weight:700;">
-                <span>المستوى الدراسي: ${sec.levelText}</span>
-                <span>التاريخ: ${sec.dateVal}</span>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:12.5px;color:var(--muted);font-weight:700;">
+                <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                  <span>المستوى الدراسي: ${sec.levelText}</span>
+                  <span>التاريخ: ${sec.dateVal}</span>
+                </div>
+                <button class="btn primary" type="button" data-teacher-send-res="${sec.key}">📤 إرسال النتائج</button>
               </div>
               <div class="table-wrap">
                 <table>
@@ -1086,6 +1197,13 @@
           if (openTeacherAccordions.has(key)) openTeacherAccordions.delete(key);
           else openTeacherAccordions.add(key);
           renderTeachersAccordion();
+        });
+      });
+
+      listEl.querySelectorAll("button[data-teacher-send-res]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = sections.find((x) => x.key === btn.dataset.teacherSendRes);
+          if (sec) openSendResultsModal(sec.rows);
         });
       });
     }
@@ -1233,14 +1351,25 @@
 
     async function loadSchoolData(schoolNum) {
       if (!schoolNum || !currentUser?.emailVerified) return;
-      const [stSnap, tSnap, gSnap, aSnap] = await Promise.all([
+      const [stSnap, stTeachersSnap, uSnap, gSnap, aSnap] = await Promise.all([
         getDocs(query(collection(db, "students"), where("schoolNum", "==", schoolNum))).catch(() => ({ docs: [] })),
+        getDocs(query(collection(db, "school_teachers"), where("schoolNum", "==", schoolNum))).catch(() => ({ docs: [] })),
         getDocs(query(collection(db, "users"), where("schoolNum", "==", schoolNum))).catch(() => ({ docs: [] })),
         getDocs(query(collection(db, "school_guards"), where("schoolNum", "==", schoolNum))).catch(() => ({ docs: [] })),
         getDocs(query(collection(db, "attendance_logs"), where("schoolNum", "==", schoolNum))).catch(() => ({ docs: [] }))
       ]);
       studentsList = stSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      teachersList = tSnap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((u) => u.role === "teacher" || u.appRole === "teacher");
+
+      const teachersMap = new Map();
+      stTeachersSnap.docs.forEach((d) => teachersMap.set(d.id, { id: d.id, ...d.data() }));
+      uSnap.docs.forEach((d) => {
+        const data = d.data();
+        if (data.role === "teacher" || data.appRole === "teacher") {
+          teachersMap.set(d.id, { ...(teachersMap.get(d.id) || {}), id: d.id, ...data });
+        }
+      });
+      teachersList = Array.from(teachersMap.values());
+
       guardsList = gSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       attendanceLogs = aSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderStudents();
