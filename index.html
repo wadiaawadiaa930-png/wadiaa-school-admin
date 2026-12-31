@@ -466,7 +466,7 @@
       deleteUser, updateEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, updateDoc, deleteDoc, onSnapshot,
+      getFirestore, doc, getDoc, updateDoc, deleteDoc, onSnapshot,
       collection, query, where, getDocs, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -515,13 +515,38 @@
 
     let currentUser = null;
     let unsubDirector = null;
+    let unsubAttendanceLogs = null;
+    let unsubSchoolReports = null;
     let director = { schoolNum: "", schoolName: "", email: "" };
     let studentsList = [];
     let teachersList = [];
     let guardsList = [];
     let attendanceLogs = [];
+    let schoolReports = [];
     let resendCooldownUntil = 0;
     const openTeacherAccordions = new Set();
+
+    function stopRealtimeListeners() {
+      if (unsubAttendanceLogs) { unsubAttendanceLogs(); unsubAttendanceLogs = null; }
+      if (unsubSchoolReports) { unsubSchoolReports(); unsubSchoolReports = null; }
+    }
+
+    function normalizeSignatureSrc(val) {
+      if (!val) return "";
+      if (typeof val === "object") {
+        val = val.dataUrl || val.url || val.src || val.base64 || val.signature || val.image || val.val || val.mts || "";
+      }
+      const s = String(val || "").trim();
+      if (!s) return "";
+      if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(s) || /^https?:\/\//i.test(s) || s.startsWith("blob:")) {
+        return s;
+      }
+      const compact = s.replace(/\s+/g, "");
+      if (/^[A-Za-z0-9+/=]{20,}$/.test(compact)) {
+        return `data:image/png;base64,${compact}`;
+      }
+      return "";
+    }
 
     function setExportStatus(text, isErr = false) {
       const el = document.getElementById("export-status");
@@ -560,7 +585,41 @@
       return q ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}` : "";
     }
 
-    function extractStudentData(raw) {
+    function extractSignatures(s = {}, parentDoc = {}) {
+      const sigs = [];
+      const addSig = (owner, isMother, rawVal) => {
+        const img = normalizeSignatureSrc(rawVal);
+        if (img && !sigs.some((x) => x.isMother === isMother && x.image === img)) {
+          sigs.push({ owner, isMother, image: img });
+        }
+      };
+
+      if (Array.isArray(s.guardianSignatures)) {
+        s.guardianSignatures.forEach((x) => {
+          if (x && x.image) addSig(x.owner === "mother" ? "الأم" : "الأب", x.owner === "mother", x.image);
+        });
+      }
+      const sigObj = (s.signatures && typeof s.signatures === "object") ? s.signatures : {};
+      const pSigObj = (parentDoc.signatures && typeof parentDoc.signatures === "object") ? parentDoc.signatures : {};
+
+      [
+        s.fatherSignature, s.fatherSig, s.fatherSignatureData, s.fatherSignatureUrl, s.parentSignature,
+        sigObj.father, sigObj.fatherSignature, sigObj.fatherSig,
+        parentDoc.fatherSignature, parentDoc.fatherSig, parentDoc.fatherSignatureData, parentDoc.fatherSignatureUrl,
+        pSigObj.father, pSigObj.fatherSignature, pSigObj.fatherSig
+      ].forEach((v) => addSig("الأب", false, v));
+
+      [
+        s.mts, s.MTS, s.motherMts, s.signatureMts, s.motherSignature, s.motherSig, s.motherSignatureData, s.motherSignatureUrl,
+        sigObj.mts, sigObj.MTS, sigObj.mother, sigObj.motherSignature, sigObj.motherSig,
+        parentDoc.mts, parentDoc.MTS, parentDoc.motherMts, parentDoc.signatureMts, parentDoc.motherSignature, parentDoc.motherSig, parentDoc.motherSignatureData, parentDoc.motherSignatureUrl,
+        pSigObj.mts, pSigObj.MTS, pSigObj.mother, pSigObj.motherSignature, pSigObj.motherSig
+      ].forEach((v) => addSig("الأم", true, v));
+
+      return sigs;
+    }
+
+    function extractStudentData(raw, parentDoc = {}) {
       const nested = raw?.student && typeof raw.student === "object" ? raw.student : {};
       const s = { ...nested, ...raw };
       const firstName = s.firstName || nested.firstName || "";
@@ -585,9 +644,7 @@
         phone: p?.phone || "",
         nationalId: p?.nationalIdLast4 || p?.nationalId || "----"
       }));
-      const sigs = Array.isArray(s.guardianSignatures)
-        ? s.guardianSignatures.filter((x) => x && x.image).map((x) => ({ owner: x.owner === "mother" ? "الأم" : "الأب", isMother: x.owner === "mother", image: x.image }))
-        : [];
+      const sigs = extractSignatures(s, parentDoc);
       return {
         ...s, firstName: firstName || fullName, lastName, fullName, studentNum, pin, pin2, level, dob, birthPlace,
         gender, phone, whatsapp, email, homeMaps, manualAddress, studentPhoto,
@@ -700,7 +757,7 @@
       if (embedded.morningIn || embedded.morningEntryTime) morningIn = embedded.morningIn || embedded.morningEntryTime;
       if (embedded.morningOut || embedded.morningExitTime) morningOut = embedded.morningOut || embedded.morningExitTime;
       if (embedded.eveningIn || embedded.eveningEntryTime) eveningIn = embedded.eveningIn || embedded.eveningEntryTime;
-      if (embedded.eveningOut || embedded.eveningExitTime) eveningOut = embedded.eveningOut || embedded.eveningExitTime;
+      if (embedded.eveningOut || embedded.eveningExitTime) eveningOut = embedded.eveningExitTime || embedded.eveningOut;
       if (embedded.status) explicitStatus = String(embedded.status).trim();
 
       for (const l of sLogs) {
@@ -757,7 +814,26 @@
       badge.classList.toggle("mother", isMother);
     }
 
-    function openReadOnlyStudent(rawStudent) {
+    function renderSignaturesIntoGrid(sigs) {
+      const sigGrid = document.getElementById("ro-sig-grid");
+      sigGrid.innerHTML = sigs.map((sig) => `
+        <div class="signature-card">
+          <img src="${sig.image}" alt="إمضاء ولي الأمر (${sig.owner})" />
+          <div class="signature-card-caption"><span>إمضاء ولي الأمر</span><span class="owner-tag ${sig.isMother ? "mother" : ""}">${sig.owner}</span></div>
+        </div>
+      `).join("");
+      sigGrid.querySelectorAll("img").forEach((img, idx) => {
+        img.addEventListener("click", () => {
+          const sig = sigs[idx];
+          if (!sig) return;
+          document.getElementById("sig-zoom-img").src = sig.image;
+          document.getElementById("sig-zoom-caption").textContent = `إمضاء ولي الأمر (${sig.owner})`;
+          document.getElementById("sig-zoom-modal").classList.remove("hidden");
+        });
+      });
+    }
+
+    async function openReadOnlyStudent(rawStudent) {
       const s = extractStudentData(rawStudent);
       const isFemale = s.gender === "female" || s.gender === "أنثى" || s.gender === "تلميذة";
       const roleHeaderEl = document.getElementById("ro-role-header");
@@ -808,23 +884,18 @@
       applyBadge("ro-phone-badge", s.phoneOwner); applyBadge("ro-wa-badge", s.whatsappOwner); applyBadge("ro-mail-badge", s.emailOwner);
       document.getElementById("ro-address").textContent = s.manualAddress ? `عنوان المنزل: ${s.manualAddress}` : "";
 
-      const sigGrid = document.getElementById("ro-sig-grid");
-      sigGrid.innerHTML = s.signatures.map((sig) => `
-        <div class="signature-card">
-          <img src="${sig.image}" alt="إمضاء ولي الأمر (${sig.owner})" />
-          <div class="signature-card-caption"><span>إمضاء ولي الأمر</span><span class="owner-tag ${sig.isMother ? "mother" : ""}">${sig.owner}</span></div>
-        </div>
-      `).join("");
-      sigGrid.querySelectorAll("img").forEach((img, idx) => {
-        img.addEventListener("click", () => {
-          const sig = s.signatures[idx];
-          if (!sig) return;
-          document.getElementById("sig-zoom-img").src = sig.image;
-          document.getElementById("sig-zoom-caption").textContent = `إمضاء ولي الأمر (${sig.owner})`;
-          document.getElementById("sig-zoom-modal").classList.remove("hidden");
-        });
-      });
+      renderSignaturesIntoGrid(s.signatures);
       document.getElementById("readonly-student-modal").classList.remove("hidden");
+
+      if (rawStudent?.id) {
+        try {
+          const pSnap = await getDoc(doc(db, "parent_of_student", rawStudent.id));
+          if (pSnap.exists()) {
+            const enriched = extractStudentData(rawStudent, pSnap.data() || {});
+            renderSignaturesIntoGrid(enriched.signatures);
+          }
+        } catch (_) {}
+      }
     }
 
     document.getElementById("ro-photo").addEventListener("error", () => {
@@ -921,7 +992,12 @@
     }
 
     function getLogsForSelectedDate(dateVal) {
-      return attendanceLogs.filter((l) => (l.dayKey || l.dateKey || localTodayISO()) === dateVal);
+      const mergedMap = new Map();
+      for (const item of [...attendanceLogs, ...schoolReports]) {
+        const key = item.id || item.reportId || `${item.studentUid}_${item.stageKey}_${item.timeStr}`;
+        mergedMap.set(key, item);
+      }
+      return Array.from(mergedMap.values()).filter((l) => (l.dayKey || l.dateKey || localTodayISO()) === dateVal);
     }
 
     function renderTeachersAccordion() {
@@ -1060,6 +1136,30 @@
       }));
     }
 
+    function startRealtimeAttendanceListeners(schoolNum) {
+      stopRealtimeListeners();
+      const sNum = Number(schoolNum);
+      const qValues = (!Number.isNaN(sNum) && String(sNum) === schoolNum) ? [schoolNum, sNum] : [schoolNum];
+
+      unsubAttendanceLogs = onSnapshot(
+        query(collection(db, "attendance_logs"), where("schoolNum", "in", qValues)),
+        (snap) => {
+          attendanceLogs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderTeachersAccordion();
+        },
+        () => {}
+      );
+
+      unsubSchoolReports = onSnapshot(
+        query(collection(db, "school_reports"), where("schoolNum", "in", qValues)),
+        (snap) => {
+          schoolReports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderTeachersAccordion();
+        },
+        () => {}
+      );
+    }
+
     async function loadSchoolData(schoolNum) {
       if (!schoolNum || !currentUser?.emailVerified) return;
       setStudentsDataMsg(""); setExportStatus("");
@@ -1079,18 +1179,21 @@
         }
         return mergeDocs(...snaps);
       };
-      const [stRows, teacherRows, guardRows, attRows] = await Promise.all([
+      const [stRows, teacherRows, guardRows, attRows, repRows] = await Promise.all([
         safeQueryBySchool("students", ["schoolNum", "schoolId"]),
         safeQueryBySchool("school_teachers", ["schoolNum", "schoolId"]),
         safeQueryBySchool("school_guards", ["schoolNum", "schoolId"]),
-        safeQueryBySchool("attendance_logs", ["schoolNum", "schoolId"])
+        safeQueryBySchool("attendance_logs", ["schoolNum", "schoolId"]),
+        safeQueryBySchool("school_reports", ["schoolNum", "schoolId"])
       ]);
       studentsList = stRows;
       teachersList = Array.from(new Map(teacherRows.map((t) => [t.uid || t.id, t])).values());
       guardsList = guardRows;
       attendanceLogs = attRows;
+      schoolReports = repRows;
       if (!studentsList.length && !teachersList.length) setStudentsDataMsg("لم يتم العثور على تلاميذ أو معلمين لهذا الرقم المدرسي بعد.", true);
       renderStudents(); renderTeachersAccordion(); renderGuards();
+      startRealtimeAttendanceListeners(schoolNum);
     }
 
     document.querySelectorAll("nav.tabs .tab-btn").forEach((btn) => btn.addEventListener("click", () => {
@@ -1225,6 +1328,7 @@
 
     document.getElementById("btn-delete-director").addEventListener("click", async () => {
       if (!currentUser || !confirm("سيتم حذف حساب الإدارة وتحرير رقم المدرسة. متابعة؟")) return;
+      stopRealtimeListeners();
       const uid = currentUser.uid, sNum = director.schoolNum;
       if (sNum) await deleteDoc(doc(db, "schools", sNum)).catch(() => {});
       await deleteDoc(doc(db, "school_directors", uid)).catch(() => {});
@@ -1234,11 +1338,13 @@
 
     document.getElementById("btn-logout").addEventListener("click", async () => {
       gearMenu.classList.add("hidden");
+      stopRealtimeListeners();
       if (unsubDirector) { unsubDirector(); unsubDirector = null; }
       await signOut(auth);
     });
 
     onAuthStateChanged(auth, (user) => {
+      stopRealtimeListeners();
       if (unsubDirector) { unsubDirector(); unsubDirector = null; }
       currentUser = user || null;
       const isLoggedIn = Boolean(user);
