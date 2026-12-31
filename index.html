@@ -685,25 +685,51 @@
       }
       return 0;
     }
-    function computeStudentAttendance(student, logsForDate) {
+    function computeStudentAttendance(student, dateVal, logsForDate) {
       const sNo = cleanDigits(student.studentNum || student.studentNumber || "");
       const sLogs = logsForDate
         .filter((l) => l.studentUid === student.id || (sNo && cleanDigits(l.studentNum || l.studentNumber || "") === sNo))
         .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
       let morningIn = "—", morningOut = "—", eveningIn = "—", eveningOut = "—";
+      let explicitStatus = "";
+
+      const recA = student.attendance && typeof student.attendance === "object" ? student.attendance[dateVal] : null;
+      const recD = student.dailyReports && typeof student.dailyReports === "object" ? student.dailyReports[dateVal] : null;
+      const embedded = { ...(recA || {}), ...(recD || {}) };
+      if (embedded.morningIn || embedded.morningEntryTime) morningIn = embedded.morningIn || embedded.morningEntryTime;
+      if (embedded.morningOut || embedded.morningExitTime) morningOut = embedded.morningOut || embedded.morningExitTime;
+      if (embedded.eveningIn || embedded.eveningEntryTime) eveningIn = embedded.eveningIn || embedded.eveningEntryTime;
+      if (embedded.eveningOut || embedded.eveningExitTime) eveningOut = embedded.eveningOut || embedded.eveningExitTime;
+      if (embedded.status) explicitStatus = String(embedded.status).trim();
+
       for (const l of sLogs) {
         const hms = formatHMS(l), mins = getMins(l);
-        if (l.action === "entry" && mins < 13 * 60) morningIn = hms;
+        if (l.morningEntryTime || l.morningIn) morningIn = l.morningEntryTime || l.morningIn;
+        if (l.morningExitTime || l.morningOut) morningOut = l.morningExitTime || l.morningOut;
+        if (l.eveningEntryTime || l.eveningIn) eveningIn = l.eveningEntryTime || l.eveningIn;
+        if (l.eveningExitTime || l.eveningOut) eveningOut = l.eveningExitTime || l.eveningOut;
+
+        if (l.stageKey === "entry_morning") morningIn = hms;
+        else if (l.stageKey === "exit_morning") morningOut = hms;
+        else if (l.stageKey === "entry_evening") eveningIn = hms;
+        else if (l.stageKey === "exit_evening") eveningOut = hms;
+        else if (l.action === "entry" && mins < 13 * 60) morningIn = hms;
         else if (l.action === "exit" && mins < 13 * 60) morningOut = hms;
         else if (l.action === "entry" && mins >= 13 * 60) eveningIn = hms;
         else if (l.action === "exit" && mins >= 13 * 60) eveningOut = hms;
+
+        if (l.status) explicitStatus = String(l.status).trim();
       }
+
       const hasMorning = morningIn !== "—" || morningOut !== "—";
       const hasEvening = eveningIn !== "—" || eveningOut !== "—";
-      let status = "غائب";
-      if (hasMorning && hasEvening) status = "حاضر";
-      else if (hasMorning && !hasEvening) status = "غائب في المساء";
-      else if (!hasMorning && hasEvening) status = "غائب في الصباح";
+      let status = explicitStatus || "غائب";
+      if (!explicitStatus) {
+        if (hasMorning && hasEvening) status = "حاضر";
+        else if (hasMorning && !hasEvening) status = "غائب في المساء";
+        else if (!hasMorning && hasEvening) status = "غائب في الصباح";
+      }
       return { morningIn, morningOut, eveningIn, eveningOut, status };
     }
 
@@ -894,10 +920,14 @@
       return sections;
     }
 
+    function getLogsForSelectedDate(dateVal) {
+      return attendanceLogs.filter((l) => (l.dayKey || l.dateKey || localTodayISO()) === dateVal);
+    }
+
     function renderTeachersAccordion() {
       const listEl = document.getElementById("teachers-accordion-list");
       const dateVal = document.getElementById("report-date").value || localTodayISO();
-      const logsForDate = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal);
+      const logsForDate = getLogsForSelectedDate(dateVal);
       const sections = buildTeacherReportSections(dateVal, logsForDate);
       if (!sections.length) {
         listEl.innerHTML = `<div style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-weight:700;">لا يوجد معلمون مسجلون لهذه المدرسة.</div>`;
@@ -918,7 +948,7 @@
                   <tbody>
                     ${sec.rows.map((raw) => {
                       const s = extractStudentData(raw);
-                      const att = computeStudentAttendance(s, sec.logsForDate);
+                      const att = computeStudentAttendance(s, sec.dateVal, sec.logsForDate);
                       return `<tr><td dir="ltr">${s.studentNum || "—"}</td><td>${s.fullName}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
                     }).join("") || `<tr><td colspan="7" style="text-align:center;">لا توجد بيانات حضور لهذا اليوم.</td></tr>`}
                   </tbody>
@@ -947,7 +977,7 @@
             <tbody>
               ${sec.rows.map((raw) => {
                 const s = extractStudentData(raw);
-                const att = computeStudentAttendance(s, sec.logsForDate);
+                const att = computeStudentAttendance(s, sec.dateVal, sec.logsForDate);
                 return `<tr><td dir="ltr">${s.studentNum || "—"}</td><td>${s.fullName}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
               }).join("") || `<tr><td colspan="7" style="text-align:center;">لا يوجد تلاميذ مسجلون لهذا المعلم.</td></tr>`}
             </tbody>
@@ -1175,7 +1205,7 @@
     document.getElementById("report-date").addEventListener("change", renderTeachersAccordion);
     document.getElementById("btn-download-report").addEventListener("click", () => {
       const dateVal = document.getElementById("report-date").value || localTodayISO();
-      downloadComprehensiveZip(dateVal, attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal));
+      downloadComprehensiveZip(dateVal, getLogsForSelectedDate(dateVal));
     });
 
     async function refreshVerification() {
