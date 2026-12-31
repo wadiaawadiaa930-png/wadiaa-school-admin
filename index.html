@@ -50,14 +50,25 @@
       display: inline-flex; align-items: center; justify-content: center;
     }
     .gear-menu {
-      position: absolute; left: 0; top: 48px; width: 270px; z-index: 60;
+      position: absolute; left: 0; top: 48px; width: 320px; max-width: 92vw; z-index: 60;
       background: #fff; color: var(--text); border: 1px solid var(--border);
       border-radius: 16px; padding: 14px; box-shadow: 0 18px 42px rgba(11,45,77,0.22);
+      max-height: 82vh; overflow-y: auto;
     }
     .gear-info {
       background: #f4f7fa; border: 1px solid var(--border); border-radius: 12px;
       padding: 10px; margin-bottom: 10px; font-size: 13px; line-height: 1.7;
+      word-break: break-word;
     }
+    .gear-section {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px; margin-bottom: 10px;
+    }
+    .gear-section-title {
+      font-size: 12.5px; font-weight: 800; color: var(--navy); margin: 0 0 8px 0;
+    }
+    .gear-section .f { margin-bottom: 8px; }
+    .gear-section .f input { padding: 8px 10px; font-size: 12.5px; }
     .gear-menu .btn { width: 100%; margin-bottom: 8px; justify-content: center; padding: 9px 12px; }
     .gear-menu .btn:last-child { margin-bottom: 0; }
     .wrap { max-width: 1220px; margin: 0 auto; padding: 18px; }
@@ -67,7 +78,7 @@
     }
     .auth-box { max-width: 480px; margin: 24px auto; }
     .tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
       background: var(--bg); padding: 6px; border-radius: var(--radius-md);
       border: 1px solid var(--border); margin-bottom: 16px;
     }
@@ -82,9 +93,6 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .tab-btn.active { background: var(--navy); color: #fff; }
-    .tab-counter {
-      background: var(--amber); color: #fff; font-size: 11px; padding: 1px 7px; border-radius: 999px;
-    }
     .grid-filters { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
     .f { margin-bottom: 6px; }
     .f label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
@@ -113,20 +121,6 @@
     .attendance-table th, .attendance-table td { border: 1px solid #cbd5e1; text-align: center; }
     .attendance-table th:first-child, .attendance-table td:first-child,
     .attendance-table th:nth-child(2), .attendance-table td:nth-child(2) { text-align: right; }
-
-    .reports-list { display: flex; flex-direction: column; gap: 10px; }
-    .report-card {
-      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-      background: #f8fafc; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
-    }
-    .report-card.unread { background: #fffbeb; border-color: #fcd34d; }
-    .report-pill {
-      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
-      background: #e0f2fe; color: #0369a1; margin-inline-end: 6px;
-    }
-    .report-pill.summary { background: #dcfce7; color: #166534; }
-    .report-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 12.5px; font-weight: 800; }
-    .report-stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 5px 10px; }
 
     .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; }
     .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
@@ -204,7 +198,7 @@
     .signature-card img { width: 100%; max-height: 98px; object-fit: contain; cursor: pointer; }
     .signature-card-caption { font-size: 11.5px; font-weight: 800; color: var(--navy); display: inline-flex; align-items: center; gap: 6px; }
 
-    @media (max-width: 720px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 720px) { .tabs { grid-template-columns: 1fr; } }
     @media (max-width: 600px) {
       .identity-photo-row { flex-direction: column; }
       .wadiaa-photo-box { width: 100%; }
@@ -247,7 +241,25 @@
           <div class="gear-info">
             <div><strong>اسم المدرسة:</strong> <span id="gear-school-name">—</span></div>
             <div><strong>رقم المدرسة:</strong> <span id="gear-school-num" dir="ltr">—</span></div>
+            <div><strong>الإيميل المسجل:</strong> <span id="gear-email" dir="ltr">—</span></div>
           </div>
+
+          <div class="gear-section">
+            <div class="gear-section-title">تغيير الإيميل</div>
+            <div class="f"><input id="gear-new-email" type="email" dir="ltr" placeholder="الإيميل الجديد" /></div>
+            <div class="f"><input id="gear-email-pass" type="password" placeholder="كلمة السر الحالية للتأكيد" /></div>
+            <button id="btn-change-email" class="btn teal" type="button">حفظ الإيميل الجديد</button>
+          </div>
+
+          <div class="gear-section">
+            <div class="gear-section-title">تغيير كلمة السر</div>
+            <div class="f"><input id="gear-current-pass" type="password" placeholder="كلمة السر الحالية" /></div>
+            <div class="f"><input id="gear-new-pass" type="password" minlength="6" placeholder="كلمة السر الجديدة" /></div>
+            <button id="btn-change-pass" class="btn primary" type="button">حفظ كلمة السر الجديدة</button>
+          </div>
+
+          <div id="gear-msg" class="msg"></div>
+
           <button id="btn-delete-director" class="btn danger" type="button">حذف الحساب وتحرير الرقم</button>
           <button id="btn-logout" class="btn primary" type="button">تسجيل خروج</button>
         </div>
@@ -298,10 +310,6 @@
         <button class="tab-btn active" data-view="students" type="button">التلاميذ</button>
         <button class="tab-btn" data-view="teachers" type="button">المعلمون</button>
         <button class="tab-btn" data-view="guards" type="button">الحراس</button>
-        <button class="tab-btn" data-view="reports" type="button">
-          التقارير (المنبه)
-          <span id="unread-reports-badge" class="tab-counter hidden">0</span>
-        </button>
       </nav>
 
       <section id="view-students" class="card">
@@ -351,16 +359,6 @@
             <tbody id="guards-tbody"></tbody>
           </table>
         </div>
-      </section>
-
-      <section id="view-reports" class="card hidden">
-        <div class="row-actions" style="justify-content:space-between;align-items:center;">
-          <h2 style="margin:0;color:var(--navy);font-size:17px;">تقارير المنبه الواردة من التطبيق</h2>
-          <div class="row-actions" style="margin:0;">
-            <button id="btn-mark-all-read" class="btn teal" type="button">تحديد الكل كمقروء</button>
-          </div>
-        </div>
-        <div id="reports-list" class="reports-list"></div>
       </section>
     </section>
   </main>
@@ -460,11 +458,11 @@
     import {
       getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
       sendEmailVerification, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence,
-      deleteUser
+      deleteUser, updateEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, updateDoc, deleteDoc, onSnapshot,
-      collection, query, where, getDocs, runTransaction, writeBatch
+      collection, query, where, getDocs, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -494,9 +492,14 @@
       String(v || fallback).replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").trim() || fallback;
 
     function formatSchoolAdminLabel(schoolName, email) {
-      const sName = String(schoolName || "").trim();
+      const sName = String(schoolName || "").trim() || "—";
       const adminMail = String(email || "").trim().toLowerCase();
-      return `إدارة المدرسة: ${adminMail}: ${sName}`;
+      return adminMail ? `إدارة المدرسة: ${adminMail}: ${sName}` : `إدارة المدرسة: ${sName}`;
+    }
+
+    function formatSchoolPrefix(schoolName) {
+      const sName = String(schoolName || "").trim() || "—";
+      return `إدارة المدرسة: ${sName}`;
     }
 
     function localTodayISO() {
@@ -507,15 +510,11 @@
 
     let currentUser = null;
     let unsubDirector = null;
-    let unsubNotifications = null;
-    let unsubSummaries = null;
     let director = { schoolNum: "", schoolName: "", email: "" };
     let studentsList = [];
     let teachersList = [];
     let guardsList = [];
     let attendanceLogs = [];
-    let notificationsList = [];
-    let summariesList = [];
     let resendCooldownUntil = 0;
     const openTeacherAccordions = new Set();
 
@@ -527,6 +526,12 @@
     }
     function setStudentsDataMsg(text, isErr = false) {
       const el = document.getElementById("students-data-msg");
+      if (!text) { el.className = "msg"; el.textContent = ""; return; }
+      el.textContent = text;
+      el.className = `msg ${isErr ? "err" : "ok"}`;
+    }
+    function setGearMsg(text, isErr = false) {
+      const el = document.getElementById("gear-msg");
       if (!text) { el.className = "msg"; el.textContent = ""; return; }
       el.textContent = text;
       el.className = `msg ${isErr ? "err" : "ok"}`;
@@ -697,6 +702,16 @@
       return { morningIn, morningOut, eveningIn, eveningOut, status };
     }
 
+    function compareStudentNumber(a, b) {
+      const da = cleanDigits(a.studentNum || "");
+      const dbNum = cleanDigits(b.studentNum || "");
+      if (da && dbNum) {
+        const diff = Number(da) - Number(dbNum);
+        if (!Number.isNaN(diff) && diff !== 0) return diff;
+      }
+      return String(a.studentNum || "").localeCompare(String(b.studentNum || ""), "ar");
+    }
+
     function setContactLink(id, href, enabled) {
       const a = document.getElementById(id);
       if (!a) return;
@@ -750,9 +765,14 @@
         return `<a class="${p.phone ? "auth-person-tile" : "auth-person-tile disabled"}" href="${href}"><span class="auth-person-rel">${p.relation}</span><span class="auth-person-name">${p.name}</span><span class="auth-person-nid">ID: ${p.nationalId}</span></a>`;
       }).join("");
 
+      const schoolPrefix = formatSchoolPrefix(director.schoolName);
+      const waText = encodeURIComponent(`${schoolPrefix}\nالتلميذ: ${s.fullName}`);
+      const mailSubject = encodeURIComponent(schoolPrefix);
+      const mailBody = encodeURIComponent(`${schoolPrefix}\nالتلميذ: ${s.fullName}`);
+
       setContactLink("ro-link-phone", s.phone ? `tel:${s.phone.replace(/[^+\d]/g, "")}` : "", Boolean(s.phone));
-      setContactLink("ro-link-wa", s.whatsapp ? `https://wa.me/${s.whatsapp.replace(/\D/g, "")}` : "", Boolean(s.whatsapp));
-      setContactLink("ro-link-mail", s.email ? `mailto:${encodeURIComponent(s.email)}` : "", Boolean(s.email));
+      setContactLink("ro-link-wa", s.whatsapp ? `https://wa.me/${s.whatsapp.replace(/\D/g, "")}?text=${waText}` : "", Boolean(s.whatsapp));
+      setContactLink("ro-link-mail", s.email ? `mailto:${encodeURIComponent(s.email)}?subject=${mailSubject}&body=${mailBody}` : "", Boolean(s.email));
       const mapsUrl = buildMapsUrl(s.homeMaps, s.manualAddress);
       setContactLink("ro-link-maps", mapsUrl, Boolean(mapsUrl));
       applyBadge("ro-phone-badge", s.phoneOwner); applyBadge("ro-wa-badge", s.whatsappOwner); applyBadge("ro-mail-badge", s.emailOwner);
@@ -842,21 +862,21 @@
     }
 
     function getStudentsForTeacherPins(pinsSet) {
-      return studentsList.filter((raw) => {
-        if (raw.deletedByDirector) return false;
-        const s = extractStudentData(raw);
-        return (normalizePin(s.pin) && pinsSet.has(normalizePin(s.pin))) || (normalizePin(s.pin2) && pinsSet.has(normalizePin(s.pin2)));
-      });
+      return studentsList
+        .filter((raw) => {
+          if (raw.deletedByDirector) return false;
+          const s = extractStudentData(raw);
+          return (normalizePin(s.pin) && pinsSet.has(normalizePin(s.pin))) || (normalizePin(s.pin2) && pinsSet.has(normalizePin(s.pin2)));
+        })
+        .sort((a, b) => compareStudentNumber(extractStudentData(a), extractStudentData(b)));
     }
 
     function buildTeacherReportSections(dateVal, logsForDate) {
       const sections = [];
-      const seenPins = new Set();
       for (const t of teachersList) {
         const rawPin1 = getTeacherPin(t);
         const rawPin2 = String(t.pin2 || t.pin_2 || t.teacherPin2 || "").trim();
         const pins = new Set([normalizePin(rawPin1), normalizePin(rawPin2)].filter(Boolean));
-        pins.forEach((p) => seenPins.add(p));
         const fullName = getTeacherFullName(t, "—");
         const rows = getStudentsForTeacherPins(pins);
         const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
@@ -972,129 +992,6 @@
       } finally { staging.innerHTML = ""; btn.disabled = false; }
     }
 
-    async function downloadSummaryPdf(item) {
-      if (!window.html2canvas || !window.jspdf?.jsPDF) return;
-      const staging = document.getElementById("pdf-staging");
-      const absList = Array.isArray(item.absentees) ? item.absentees : [];
-      staging.innerHTML = `
-        <div class="pdf-sheet">
-          <div class="pdf-sheet-header">
-            <h2 class="pdf-sheet-title">تقرير المنبه اليومي (18:00) — ${item.المدرسة || director.schoolName || "—"}</h2>
-            <div class="pdf-sheet-meta">المعلم: ${item.teacherName || "—"} | التاريخ: ${item.dayKey || "—"} | التوليد: ${item.generatedAt || "—"}</div>
-          </div>
-          <div class="report-stats" style="margin-bottom:14px;">
-            <span class="report-stat">دخول: ${item.entriesCount ?? 0}</span>
-            <span class="report-stat">خروج: ${item.exitsCount ?? 0}</span>
-            <span class="report-stat">غياب: ${item.absenteesCount ?? absList.length}</span>
-          </div>
-          <table>
-            <thead><tr><th>رقم التلميذ</th><th>التلميذ الغائب</th></tr></thead>
-            <tbody>
-              ${absList.map((a) => `<tr><td dir="ltr">${a.studentNum || "—"}</td><td>${a.studentName || "—"}</td></tr>`).join("") || `<tr><td colspan="2">لا يوجد غياب مسجل.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-      `;
-      try {
-        const canvas = await window.html2canvas(staging.firstElementChild, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-        const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-        const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
-        const ratio = Math.min(pageW / canvas.width, (pageH - 8) / canvas.height);
-        pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", (pageW - canvas.width * ratio) / 2, 4, canvas.width * ratio, canvas.height * ratio);
-        pdf.save(`${safeFileName(`تقرير_18_00_${item.dayKey || "اليوم"}`)}.pdf`);
-      } finally { staging.innerHTML = ""; }
-    }
-
-    function renderReports() {
-      const merged = [
-        ...summariesList.map((s) => ({ ...s, _source: "attendance_daily_summaries", _isSummary: true, _sortTs: s.createdAt?.toMillis?.() || 0 })),
-        ...notificationsList.map((n) => ({ ...n, _source: "notification_requests", _isSummary: n.type === "daily_summary_1800", _sortTs: n.createdAt?.toMillis?.() || 0 }))
-      ].sort((a, b) => b._sortTs - a._sortTs);
-
-      const unreadCount = notificationsList.filter((n) => !n.readByAdmin).length;
-      const badge = document.getElementById("unread-reports-badge");
-      badge.textContent = String(unreadCount);
-      badge.classList.toggle("hidden", unreadCount === 0);
-
-      const listEl = document.getElementById("reports-list");
-      if (!merged.length) {
-        listEl.innerHTML = `<div style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-weight:700;">لا توجد تقارير واردة من المنبه بعد.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = merged.map((item) => {
-        const isUnread = item._source === "notification_requests" && !item.readByAdmin;
-        return `
-          <div class="report-card ${isUnread ? "unread" : ""}">
-            <div>
-              <div>
-                <span class="report-pill ${item._isSummary ? "summary" : ""}">${item._isSummary ? "تقرير الساعة 18:00" : "إشعار حضور"}</span>
-                <strong>${item.المدرسة || director.schoolName || "—"}</strong>
-                <span style="color:var(--muted);font-size:12px;"> • ${item.teacherName || "معلم"} • ${item.dayKey || ""}</span>
-              </div>
-              <div style="margin-top:6px;font-size:13px;font-weight:700;">
-                ${item.message || (item.studentName ? `${item.stageLabel || "تسجيل"}: ${item.studentName} (${item.timeStr || ""})` : "ملخص يومي")}
-              </div>
-              ${item._isSummary ? `
-                <div class="report-stats">
-                  <span class="report-stat">دخول: ${item.entriesCount ?? 0}</span>
-                  <span class="report-stat">خروج: ${item.exitsCount ?? 0}</span>
-                  <span class="report-stat">غياب: ${item.absenteesCount ?? 0}</span>
-                </div>
-              ` : ""}
-            </div>
-            <div class="row-actions" style="margin:0;align-items:center;">
-              ${item._isSummary ? `<button class="btn primary" type="button" data-pdf-id="${item.id}">تحميل PDF</button>` : ""}
-              ${isUnread ? `<button class="btn teal" type="button" data-read-id="${item.id}">مقروء</button>` : ""}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      listEl.querySelectorAll("button[data-read-id]").forEach((btn) => btn.addEventListener("click", async () => {
-        await updateDoc(doc(db, "notification_requests", btn.dataset.readId), { readByAdmin: true, readAt: Date.now() }).catch(() => {});
-      }));
-      listEl.querySelectorAll("button[data-pdf-id]").forEach((btn) => btn.addEventListener("click", () => {
-        const item = merged.find((x) => x.id === btn.dataset.pdfId);
-        if (item) downloadSummaryPdf(item);
-      }));
-    }
-
-    document.getElementById("btn-mark-all-read").addEventListener("click", async () => {
-      const unread = notificationsList.filter((n) => !n.readByAdmin);
-      if (!unread.length) return;
-      const batch = writeBatch(db);
-      unread.forEach((n) => batch.update(doc(db, "notification_requests", n.id), { readByAdmin: true, readAt: Date.now() }));
-      await batch.commit().catch(() => {});
-    });
-
-    function subscribeAlarmReports(schoolNum) {
-      if (unsubNotifications) { unsubNotifications(); unsubNotifications = null; }
-      if (unsubSummaries) { unsubSummaries(); unsubSummaries = null; }
-      if (!schoolNum || !currentUser?.emailVerified) return;
-
-      const numVal = Number(schoolNum);
-      const schoolFilters = Number.isNaN(numVal) ? [schoolNum] : [schoolNum, numVal];
-
-      unsubNotifications = onSnapshot(
-        query(collection(db, "notification_requests"), where("schoolNum", "in", schoolFilters)),
-        (snap) => {
-          notificationsList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderReports();
-        },
-        () => {}
-      );
-
-      unsubSummaries = onSnapshot(
-        query(collection(db, "attendance_daily_summaries"), where("schoolNum", "in", schoolFilters)),
-        (snap) => {
-          summariesList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderReports();
-        },
-        () => {}
-      );
-    }
-
     function renderGuards() {
       document.getElementById("guards-limit-badge").textContent = `${guardsList.length} / ${MAX_GUARDS_PER_SCHOOL}`;
       const gBody = document.getElementById("guards-tbody");
@@ -1160,7 +1057,6 @@
       attendanceLogs = attRows;
       if (!studentsList.length && !teachersList.length) setStudentsDataMsg("لم يتم العثور على تلاميذ أو معلمين لهذا الرقم المدرسي بعد.", true);
       renderStudents(); renderTeachersAccordion(); renderGuards();
-      subscribeAlarmReports(schoolNum);
     }
 
     document.querySelectorAll("nav.tabs .tab-btn").forEach((btn) => btn.addEventListener("click", () => {
@@ -1170,7 +1066,6 @@
       document.getElementById("view-students").classList.toggle("hidden", v !== "students");
       document.getElementById("view-teachers").classList.toggle("hidden", v !== "teachers");
       document.getElementById("view-guards").classList.toggle("hidden", v !== "guards");
-      document.getElementById("view-reports").classList.toggle("hidden", v !== "reports");
     }));
 
     document.getElementById("tab-login").addEventListener("click", () => {
@@ -1206,41 +1101,69 @@
           const schoolRef = doc(db, "schools", schoolNum);
           if ((await tx.get(schoolRef)).exists()) throw new Error("SCHOOL_NUM_TAKEN");
           tx.set(schoolRef, {
-            schoolNum,
-            schoolName,
-            "إدارة المدرسة": adminLabel,
-            adminEmail: email,
-            adminUid: cred.user.uid,
-            role: "school_admin",
-            accountType: "school_management",
-            createdAt: Date.now(),
-            updatedAt: Date.now()
+            schoolNum, schoolName, "إدارة المدرسة": adminLabel, adminEmail: email, adminUid: cred.user.uid,
+            role: "school_admin", accountType: "school_management", createdAt: Date.now(), updatedAt: Date.now()
           });
           tx.set(doc(db, "school_directors", cred.user.uid), {
-            uid: cred.user.uid,
-            schoolName,
-            "إدارة المدرسة": adminLabel,
-            schoolNum,
-            email,
-            role: "school_admin",
-            accountType: "school_management",
-            createdAt: Date.now()
+            uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum, email,
+            role: "school_admin", accountType: "school_management", createdAt: Date.now()
           });
           tx.set(doc(db, "users", cred.user.uid), {
-            uid: cred.user.uid,
-            schoolName,
-            "إدارة المدرسة": adminLabel,
-            schoolNum,
-            email,
-            role: "school_admin",
-            accountType: "school_management",
-            createdAt: Date.now()
+            uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum, email,
+            role: "school_admin", accountType: "school_management", createdAt: Date.now()
           });
         });
         await sendVerificationEmail(cred.user, "auth");
       } catch (err) {
         if (createdUser) await deleteUser(createdUser).catch(() => {});
         showAuthMsg(err?.message === "SCHOOL_NUM_TAKEN" ? "رقم المدرسة مسجل مسبقاً." : `تعذر إنشاء الحساب: ${err?.code || err?.message || "خطأ"}`, true);
+      }
+    });
+
+    async function reauthCurrentUser(password) {
+      if (!currentUser || !currentUser.email) throw new Error("NO_USER");
+      const cred = EmailAuthProvider.credential(currentUser.email, password);
+      await reauthenticateWithCredential(currentUser, cred);
+    }
+
+    document.getElementById("btn-change-email").addEventListener("click", async () => {
+      const newEmail = document.getElementById("gear-new-email").value.trim().toLowerCase();
+      const pass = document.getElementById("gear-email-pass").value;
+      if (!newEmail || !newEmail.endsWith("@gmail.com")) return setGearMsg("أدخل بريد Gmail صحيحاً.", true);
+      if (!pass) return setGearMsg("أدخل كلمة السر الحالية للتأكيد.", true);
+      try {
+        await reauthCurrentUser(pass);
+        await updateEmail(currentUser, newEmail);
+        await sendVerificationEmail(currentUser, "verify");
+        const adminLabel = formatSchoolAdminLabel(director.schoolName, newEmail);
+        await updateDoc(doc(db, "school_directors", currentUser.uid), { email: newEmail, "إدارة المدرسة": adminLabel }).catch(() => {});
+        await updateDoc(doc(db, "users", currentUser.uid), { email: newEmail, "إدارة المدرسة": adminLabel }).catch(() => {});
+        if (director.schoolNum) {
+          await updateDoc(doc(db, "schools", director.schoolNum), { adminEmail: newEmail, "إدارة المدرسة": adminLabel, updatedAt: Date.now() }).catch(() => {});
+        }
+        director.email = newEmail;
+        document.getElementById("gear-email").textContent = newEmail;
+        document.getElementById("gear-new-email").value = "";
+        document.getElementById("gear-email-pass").value = "";
+        setGearMsg("تم تحديث الإيميل وإرسال رابط التفعيل للإيميل الجديد.", false);
+      } catch (err) {
+        setGearMsg(`تعذر تغيير الإيميل: ${err?.code || err?.message || "خطأ"}`, true);
+      }
+    });
+
+    document.getElementById("btn-change-pass").addEventListener("click", async () => {
+      const currPass = document.getElementById("gear-current-pass").value;
+      const newPass = document.getElementById("gear-new-pass").value;
+      if (!currPass) return setGearMsg("أدخل كلمة السر الحالية.", true);
+      if (!newPass || newPass.length < 6) return setGearMsg("كلمة السر الجديدة يجب أن تكون 6 أحرف على الأقل.", true);
+      try {
+        await reauthCurrentUser(currPass);
+        await updatePassword(currentUser, newPass);
+        document.getElementById("gear-current-pass").value = "";
+        document.getElementById("gear-new-pass").value = "";
+        setGearMsg("تم تغيير كلمة السر بنجاح.", false);
+      } catch (err) {
+        setGearMsg(`تعذر تغيير كلمة السر: ${err?.code || err?.message || "خطأ"}`, true);
       }
     });
 
@@ -1278,15 +1201,11 @@
     document.getElementById("btn-logout").addEventListener("click", async () => {
       gearMenu.classList.add("hidden");
       if (unsubDirector) { unsubDirector(); unsubDirector = null; }
-      if (unsubNotifications) { unsubNotifications(); unsubNotifications = null; }
-      if (unsubSummaries) { unsubSummaries(); unsubSummaries = null; }
       await signOut(auth);
     });
 
     onAuthStateChanged(auth, (user) => {
       if (unsubDirector) { unsubDirector(); unsubDirector = null; }
-      if (unsubNotifications) { unsubNotifications(); unsubNotifications = null; }
-      if (unsubSummaries) { unsubSummaries(); unsubSummaries = null; }
       currentUser = user || null;
       const isLoggedIn = Boolean(user);
       document.getElementById("auth-section").classList.toggle("hidden", isLoggedIn);
@@ -1298,12 +1217,14 @@
       const verified = Boolean(user.emailVerified);
       ["verify-gate", "btn-resend-verify", "btn-check-verified"].forEach((id) => document.getElementById(id).classList.toggle("hidden", verified));
       ["dashboard-section", "top-students-count-badge"].forEach((id) => document.getElementById(id).classList.toggle("hidden", !verified));
+      document.getElementById("gear-email").textContent = user.email || "—";
 
       unsubDirector = onSnapshot(doc(db, "school_directors", user.uid), async (snap) => {
         const d = snap.exists() ? snap.data() : {};
         director = { schoolNum: cleanDigits(d.schoolNum || d.schoolId), schoolName: d.schoolName || "", email: user.email || d.email || "" };
         document.getElementById("gear-school-name").textContent = director.schoolName || "—";
         document.getElementById("gear-school-num").textContent = director.schoolNum || "—";
+        document.getElementById("gear-email").textContent = director.email || "—";
         if (user.emailVerified) await loadSchoolData(director.schoolNum);
       });
     });
