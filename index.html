@@ -67,7 +67,7 @@
     }
     .auth-box { max-width: 480px; margin: 24px auto; }
     .tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
       background: var(--bg); padding: 6px; border-radius: var(--radius-md);
       border: 1px solid var(--border); margin-bottom: 16px;
     }
@@ -78,9 +78,13 @@
     }
     .tab-btn {
       padding: 10px; border: none; border-radius: var(--radius-sm); background: transparent;
-      color: var(--navy); font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer;
+      color: var(--navy); font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .tab-btn.active { background: var(--navy); color: #fff; }
+    .tab-counter {
+      background: var(--amber); color: #fff; font-size: 11px; padding: 1px 7px; border-radius: 999px;
+    }
     .grid-filters { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
     .f { margin-bottom: 6px; }
     .f label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
@@ -105,19 +109,24 @@
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
     th { background: #f4f7fa; color: var(--navy); font-weight: 800; }
 
-    /* خطوط فاصلة بين كل خانة وأخرى في جدول الحضور */
     .attendance-table { border-collapse: collapse; }
-    .attendance-table th,
-    .attendance-table td {
-      border: 1px solid #cbd5e1;
-      text-align: center;
+    .attendance-table th, .attendance-table td { border: 1px solid #cbd5e1; text-align: center; }
+    .attendance-table th:first-child, .attendance-table td:first-child,
+    .attendance-table th:nth-child(2), .attendance-table td:nth-child(2) { text-align: right; }
+
+    .reports-list { display: flex; flex-direction: column; gap: 10px; }
+    .report-card {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      background: #f8fafc; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
     }
-    .attendance-table th:first-child,
-    .attendance-table td:first-child,
-    .attendance-table th:nth-child(2),
-    .attendance-table td:nth-child(2) {
-      text-align: right;
+    .report-card.unread { background: #fffbeb; border-color: #fcd34d; }
+    .report-pill {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: #e0f2fe; color: #0369a1; margin-inline-end: 6px;
     }
+    .report-pill.summary { background: #dcfce7; color: #166534; }
+    .report-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; font-size: 12.5px; font-weight: 800; }
+    .report-stat { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 5px 10px; }
 
     .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; }
     .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
@@ -132,169 +141,70 @@
     }
 
     .teacher-accordion-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-    .teacher-accordion-item {
-      border: 1px solid var(--border); border-radius: 14px; background: #f8fafc; overflow: hidden;
-    }
+    .teacher-accordion-item { border: 1px solid var(--border); border-radius: 14px; background: #f8fafc; overflow: hidden; }
     .teacher-accordion-trigger {
       width: 100%; border: 0; background: #f4f8fc; color: var(--navy);
       padding: 13px 16px; font-family: inherit; font-size: 14px; font-weight: 800;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer;
-      text-align: right;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: right;
     }
-    .teacher-accordion-trigger:hover { background: #eaf2f9; }
     .teacher-accordion-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pin-chip {
-      background: #fff; border: 1px solid var(--border); color: var(--navy);
-      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    }
-    .level-chip {
-      background: #e8f5f2; border: 1px solid #6ee7b7; color: #065f46;
-      padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
-    }
+    .pin-chip { background: #fff; border: 1px solid var(--border); color: var(--navy); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .level-chip { background: #e8f5f2; border: 1px solid #6ee7b7; color: #065f46; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
     .teacher-accordion-body { padding: 14px; background: #fff; border-top: 1px solid var(--border); }
 
-    .student-card-role-header {
-      font-size: 17px; font-weight: 800; color: #0369a1;
-      background: #eef3f8; border: 1px solid var(--border); border-radius: 12px;
-      padding: 9px 14px; margin: 0 0 12px 0; text-align: start;
-    }
+    .student-card-role-header { font-size: 17px; font-weight: 800; color: #0369a1; background: #eef3f8; border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; margin: 0 0 12px 0; }
     .student-card-role-header.female { color: #be185d; }
-
-    .identity-photo-row {
-      display: flex;
-      flex-direction: row;
-      align-items: stretch;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .wadiaa-photo-box {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f5f7fa;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      width: 148px;
-      flex-shrink: 0;
-    }
-    .wadiaa-photo {
-      width: 116px; height: 116px; border-radius: 18px; object-fit: cover;
-      border: 2px solid var(--navy); background: #fff; flex-shrink: 0;
-    }
-    .wadiaa-photo-placeholder {
-      width: 116px; height: 116px; border-radius: 18px;
-      border: 2px dashed var(--border); background: #fff; color: var(--muted);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 800; text-align: center; padding: 8px; flex-shrink: 0;
-    }
-
+    .identity-photo-row { display: flex; gap: 12px; margin-bottom: 12px; }
+    .wadiaa-photo-box { display: flex; align-items: center; justify-content: center; background: #f5f7fa; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; width: 148px; flex-shrink: 0; }
+    .wadiaa-photo { width: 116px; height: 116px; border-radius: 18px; object-fit: cover; border: 2px solid var(--navy); background: #fff; }
+    .wadiaa-photo-placeholder { width: 116px; height: 116px; border-radius: 18px; border: 2px dashed var(--border); background: #fff; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; text-align: center; padding: 8px; }
     .section-divider { height: 1px; background: #cbd5e1; margin: 0 0 12px; border: 0; }
-    .age-pill {
-      padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-      background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap;
-    }
-    .identity-strip, .parents-strip {
-      padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);
-    }
+    .age-pill { padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: #e8f5f2; color: #065f46; border: 1px solid #6ee7b7; white-space: nowrap; }
+    .identity-strip, .parents-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); border: 1px solid var(--border); }
     .identity-strip { background: #f8fafc; flex: 1 1 auto; min-width: 0; margin-bottom: 0; }
     .parents-strip { background: #f4f8fc; }
-    .card-section-title {
-      display: block; font-size: 12px; font-weight: 800; color: var(--navy);
-      margin: 0 0 8px 0; margin-inline-start: var(--label-lead); text-align: start;
-    }
+    .card-section-title { display: block; font-size: 12px; font-weight: 800; color: var(--navy); margin: 0 0 8px 0; margin-inline-start: var(--label-lead); }
     .identity-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .identity-field { min-width: 0; display: flex; flex-direction: column; }
-    .identity-field > label, .identity-field > .dob-outside-label {
-      display: block; margin: 0 0 4px 0; margin-inline-start: var(--label-lead);
-      font-size: 11.5px; font-weight: 800; color: var(--navy);
-    }
-    .identity-field input {
-      width: 100%; height: var(--field-h); padding: 8px 10px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
-      font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
-    }
-    .dob-box {
-      width: 100%; height: var(--field-h); display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 0 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #f8fafc; direction: ltr;
-    }
-    .dob-box input {
-      flex: 1 1 auto; min-width: 0; border: 0; background: transparent;
-      font-family: inherit; font-size: 12px; font-weight: 700; outline: none;
-    }
+    .identity-field > label, .identity-field > .dob-outside-label { display: block; margin: 0 0 4px 0; margin-inline-start: var(--label-lead); font-size: 11.5px; font-weight: 800; color: var(--navy); }
+    .identity-field input { width: 100%; height: var(--field-h); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #f8fafc; font-family: inherit; font-size: 12.5px; font-weight: 700; }
+    .dob-box { width: 100%; height: var(--field-h); display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #f8fafc; direction: ltr; }
+    .dob-box input { flex: 1 1 auto; min-width: 0; border: 0; background: transparent; font-family: inherit; font-size: 12px; font-weight: 700; }
     .dob-box .age-pill { direction: rtl; }
-
     .parents-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .parents-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .parent-field label {
-      display: block; font-size: 11.5px; font-weight: 800; color: var(--navy);
-      margin: 0 0 4px 0; margin-inline-start: var(--label-lead);
-    }
-    .parent-field input {
-      width: 100%; height: var(--field-h); padding: 8px 9px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
-      font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none;
-    }
-
+    .parent-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--navy); margin: 0 0 4px 0; margin-inline-start: var(--label-lead); }
+    .parent-field input { width: 100%; height: var(--field-h); padding: 8px 9px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #f8fafc; font-family: inherit; font-size: 12.5px; font-weight: 700; }
     .medical-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #fff8f8; border: 1px solid #fecaca; }
     .medical-strip .card-section-title { color: var(--danger); }
     .medical-grid-top { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; align-items: start; }
     .medical-grid-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .med-field label { display: block; font-size: 11.5px; font-weight: 800; color: var(--danger); margin: 0 0 4px 0; margin-inline-start: var(--label-lead); }
-    .med-field input, .med-field textarea {
-      width: 100%; padding: 8px 9px; border-radius: var(--radius-sm);
-      border: 1px solid #fca5a5; background: #fff; color: var(--text);
-      font-family: inherit; font-size: 12.5px; font-weight: 700; outline: none; resize: none;
-    }
+    .med-field input, .med-field textarea { width: 100%; padding: 8px 9px; border-radius: var(--radius-sm); border: 1px solid #fca5a5; background: #fff; font-family: inherit; font-size: 12.5px; font-weight: 700; resize: none; }
     .blood-compact { width: auto !important; min-width: 66px; max-width: 92px; height: var(--field-h); text-align: center; }
-
     .authorized-persons-strip { padding: 10px 12px; margin-bottom: 12px; border-radius: var(--radius-md); background: #f3faf8; border: 1px solid #99f6e4; }
     .authorized-persons-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .auth-person-tile {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      min-height: 88px; padding: 11px 8px; border-radius: var(--radius-sm);
-      border: 1px solid #5eead4; background: #fff; color: var(--navy); text-decoration: none; text-align: center;
-    }
+    .auth-person-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 88px; padding: 11px 8px; border-radius: var(--radius-sm); border: 1px solid #5eead4; background: #fff; color: var(--navy); text-decoration: none; text-align: center; }
     .auth-person-tile.disabled { opacity: 0.55; pointer-events: none; background: #f8fafc; border-color: var(--border); }
     .auth-person-rel { padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; background: #ccfbf1; color: #0f766e; }
     .auth-person-name { font-size: 12.5px; font-weight: 800; color: var(--navy); }
     .auth-person-nid { font-family: monospace; font-size: 11px; font-weight: 800; color: #475569; }
-
     .social-contact-strip { padding: 10px 12px; border-radius: var(--radius-md); background: #f8fbfe; border: 1px solid var(--border); }
     .social-icons-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-    .social-icon-btn {
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-      padding: 12px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-      background: #fff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
-      text-decoration: none; cursor: pointer;
-    }
-    .social-icon-btn:hover { background: #f0f6fc; border-color: #93c5fd; }
+    .social-icon-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 12px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
     .social-icon-btn.disabled { opacity: 0.42; pointer-events: none; background: #f8fafc; }
     .social-icon-btn svg { width: 24px; height: 24px; }
-    .owner-tag {
-      padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
-      background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;
-    }
+    .owner-tag { padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
     .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
-    .manual-address-note {
-      margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm);
-      background: #fff; border: 1px dashed #cbd5e1; font-size: 12px; font-weight: 700; color: var(--navy);
-    }
+    .manual-address-note { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: #fff; border: 1px dashed #cbd5e1; font-size: 12px; font-weight: 700; color: var(--navy); }
     .manual-address-note:empty { display: none; }
-    .signatures-display-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 10px;
-    }
+    .signatures-display-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 10px; }
     .signatures-display-grid:empty { display: none; }
-    .signature-card {
-      background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm);
-      padding: 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
-    }
-    .signature-card img {
-      width: 100%; max-height: 98px; object-fit: contain; background: #fff;
-      border-radius: 8px; border: 1px solid #e2e8f0; padding: 4px; cursor: pointer;
-    }
+    .signature-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .signature-card img { width: 100%; max-height: 98px; object-fit: contain; cursor: pointer; }
     .signature-card-caption { font-size: 11.5px; font-weight: 800; color: var(--navy); display: inline-flex; align-items: center; gap: 6px; }
 
+    @media (max-width: 720px) { .tabs { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 600px) {
       .identity-photo-row { flex-direction: column; }
       .wadiaa-photo-box { width: 100%; }
@@ -303,17 +213,9 @@
     }
 
     .hidden { display: none !important; }
-    .pdf-staging {
-      position: fixed; left: -99999px; top: 0; width: 794px; background: #fff; z-index: -1;
-    }
-    .pdf-sheet {
-      width: 794px; min-height: 1123px; padding: 34px 36px; background: #fff; color: #0f2235;
-      font-family: 'Tajawal', sans-serif;
-    }
-    .pdf-sheet-header {
-      border: 2px solid #0b2d4d; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px;
-      background: #f8fafc;
-    }
+    .pdf-staging { position: fixed; left: -99999px; top: 0; width: 794px; background: #fff; z-index: -1; }
+    .pdf-sheet { width: 794px; min-height: 1123px; padding: 34px 36px; background: #fff; color: #0f2235; font-family: 'Tajawal', sans-serif; }
+    .pdf-sheet-header { border: 2px solid #0b2d4d; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; background: #f8fafc; }
     .pdf-sheet-title { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #0b2d4d; line-height: 1.6; }
     .pdf-sheet-meta { font-size: 13.5px; font-weight: 700; line-height: 1.8; color: #1e293b; }
     .pdf-sheet table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -321,7 +223,6 @@
     .pdf-sheet th:first-child, .pdf-sheet td:first-child,
     .pdf-sheet th:nth-child(2), .pdf-sheet td:nth-child(2) { text-align: right; }
     .pdf-sheet th { background: #0b2d4d; color: #fff; font-weight: 800; }
-
     .print-page { page-break-after: always; break-after: page; padding-bottom: 16px; }
     .print-page:last-child { page-break-after: auto; break-after: auto; }
     @media print {
@@ -397,6 +298,10 @@
         <button class="tab-btn active" data-view="students" type="button">التلاميذ</button>
         <button class="tab-btn" data-view="teachers" type="button">المعلمون</button>
         <button class="tab-btn" data-view="guards" type="button">الحراس</button>
+        <button class="tab-btn" data-view="reports" type="button">
+          التقارير (المنبه)
+          <span id="unread-reports-badge" class="tab-counter hidden">0</span>
+        </button>
       </nav>
 
       <section id="view-students" class="card">
@@ -447,6 +352,16 @@
           </table>
         </div>
       </section>
+
+      <section id="view-reports" class="card hidden">
+        <div class="row-actions" style="justify-content:space-between;align-items:center;">
+          <h2 style="margin:0;color:var(--navy);font-size:17px;">تقارير المنبه الواردة من التطبيق</h2>
+          <div class="row-actions" style="margin:0;">
+            <button id="btn-mark-all-read" class="btn teal" type="button">تحديد الكل كمقروء</button>
+          </div>
+        </div>
+        <div id="reports-list" class="reports-list"></div>
+      </section>
     </section>
   </main>
 
@@ -456,15 +371,12 @@
         <h3 style="margin:0;color:var(--navy);">عرض البيانات</h3>
         <button id="close-ro-modal" class="btn primary" type="button">إغلاق</button>
       </div>
-
       <div id="ro-role-header" class="student-card-role-header">بطاقة تلميذ</div>
-
       <div class="identity-photo-row">
         <div class="wadiaa-photo-box">
           <img id="ro-photo" class="wadiaa-photo hidden" alt="صورة التلميذ" />
           <div id="ro-photo-placeholder" class="wadiaa-photo-placeholder">لا توجد صورة</div>
         </div>
-
         <section class="identity-strip">
           <span class="card-section-title">هوية التلميذ</span>
           <div class="identity-grid-2">
@@ -481,9 +393,7 @@
           </div>
         </section>
       </div>
-
       <hr class="section-divider" />
-
       <section class="parents-strip">
         <span class="card-section-title">بيانات الوالدين</span>
         <div class="parents-grid-3">
@@ -496,9 +406,7 @@
           <div class="parent-field"><label>وظيفة الأم</label><input id="ro-mother-job" type="text" readonly tabindex="-1" /></div>
         </div>
       </section>
-
       <hr class="section-divider" />
-
       <section class="medical-strip">
         <span class="card-section-title">البيانات الطبية والنفسية والحسية</span>
         <div class="medical-grid-top">
@@ -511,39 +419,19 @@
           <div class="med-field"><label>القدرات الحسية</label><textarea id="ro-sensory" rows="1" readonly tabindex="-1"></textarea></div>
         </div>
       </section>
-
       <hr class="section-divider" />
-
       <section class="authorized-persons-strip">
         <span class="card-section-title">الأشخاص المخولون</span>
         <div id="ro-authorized-list" class="authorized-persons-grid"></div>
       </section>
-
       <hr class="section-divider" />
-
       <section class="social-contact-strip">
         <span class="card-section-title">صفحة التواصل</span>
         <div class="social-icons-grid">
-          <a id="ro-link-phone" class="social-icon-btn disabled" href="#">
-            <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>
-            <span>الهاتف</span>
-            <span id="ro-phone-badge" class="owner-tag">أب</span>
-          </a>
-          <a id="ro-link-wa" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>
-            <span>واتساب</span>
-            <span id="ro-wa-badge" class="owner-tag">أب</span>
-          </a>
-          <a id="ro-link-mail" class="social-icon-btn disabled" href="#">
-            <svg viewBox="0 0 24 24" fill="#ea4335"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>
-            <span>البريد</span>
-            <span id="ro-mail-badge" class="owner-tag">أب</span>
-          </a>
-          <a id="ro-link-maps" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-            <span>الخريطة</span>
-            <span class="owner-tag">المنزل</span>
-          </a>
+          <a id="ro-link-phone" class="social-icon-btn disabled" href="#"><svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg><span>الهاتف</span><span id="ro-phone-badge" class="owner-tag">أب</span></a>
+          <a id="ro-link-wa" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg><span>واتساب</span><span id="ro-wa-badge" class="owner-tag">أب</span></a>
+          <a id="ro-link-mail" class="social-icon-btn disabled" href="#"><svg viewBox="0 0 24 24" fill="#ea4335"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg><span>البريد</span><span id="ro-mail-badge" class="owner-tag">أب</span></a>
+          <a id="ro-link-maps" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>الخريطة</span><span class="owner-tag">المنزل</span></a>
         </div>
         <div id="ro-address" class="manual-address-note"></div>
         <div id="ro-sig-grid" class="signatures-display-grid"></div>
@@ -576,7 +464,7 @@
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, updateDoc, deleteDoc, onSnapshot,
-      collection, query, where, getDocs, runTransaction
+      collection, query, where, getDocs, runTransaction, writeBatch
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -613,11 +501,15 @@
 
     let currentUser = null;
     let unsubDirector = null;
+    let unsubNotifications = null;
+    let unsubSummaries = null;
     let director = { schoolNum: "", schoolName: "", email: "" };
     let studentsList = [];
     let teachersList = [];
     let guardsList = [];
     let attendanceLogs = [];
+    let notificationsList = [];
+    let summariesList = [];
     let resendCooldownUntil = 0;
     const openTeacherAccordions = new Set();
 
@@ -627,14 +519,12 @@
       el.textContent = text;
       el.className = `msg ${isErr ? "err" : "ok"}`;
     }
-
     function setStudentsDataMsg(text, isErr = false) {
       const el = document.getElementById("students-data-msg");
       if (!text) { el.className = "msg"; el.textContent = ""; return; }
       el.textContent = text;
       el.className = `msg ${isErr ? "err" : "ok"}`;
     }
-
     function calculateAgeText(dobStr) {
       const m = String(dobStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (!m) return "—";
@@ -645,7 +535,6 @@
       if (months < 0) { years -= 1; months += 12; }
       return years < 0 ? "—" : `${years} سنة، ${months} شهر، ${days} يوم`;
     }
-
     function buildMapsUrl(rawMaps = "", manualAddress = "") {
       const raw = String(rawMaps || "").trim();
       if (/^https?:\/\//i.test(raw)) return raw;
@@ -673,118 +562,56 @@
       const email = (s.guardianEmail || s.email || "").trim();
       const homeMaps = (s.homeMaps || "").trim();
       const manualAddress = (s.manualAddress || "").trim();
-      const studentPhoto =
-        s.studentPhoto || s.studentPhotoUrl || s.photoUrl || s.photoURL || s.photo ||
-        s.profilePhoto || s.imageUrl || s.image || s.avatar ||
-        nested.studentPhoto || nested.photoUrl || nested.photo || "";
-
-      const rawAuth = Array.isArray(s.authorizedPersons) ? s.authorizedPersons : [];
-      const authorizedPersons = rawAuth.map((p, i) => ({
+      const studentPhoto = s.studentPhoto || s.studentPhotoUrl || s.photoUrl || s.photoURL || s.photo || nested.studentPhoto || "";
+      const authorizedPersons = (Array.isArray(s.authorizedPersons) ? s.authorizedPersons : []).map((p, i) => ({
         name: p?.fullName || p?.name || `مخوّل ${i + 1}`,
         relation: p?.relation || `مخول ${i + 1}`,
         phone: p?.phone || "",
         nationalId: p?.nationalIdLast4 || p?.nationalId || "----"
       }));
-
       const sigs = Array.isArray(s.guardianSignatures)
-        ? s.guardianSignatures.filter((x) => x && x.image).map((x) => ({
-            owner: x.owner === "mother" ? "الأم" : "الأب",
-            isMother: x.owner === "mother",
-            image: x.image
-          }))
+        ? s.guardianSignatures.filter((x) => x && x.image).map((x) => ({ owner: x.owner === "mother" ? "الأم" : "الأب", isMother: x.owner === "mother", image: x.image }))
         : [];
-
       return {
-        ...s,
-        firstName: firstName || fullName,
-        lastName,
-        fullName,
-        studentNum,
-        pin,
-        pin2,
-        level,
-        dob,
-        birthPlace,
-        gender,
-        phone,
-        whatsapp,
-        email,
-        homeMaps,
-        manualAddress,
-        studentPhoto,
-        fatherName: s.fatherName || "—",
-        motherFirstName: s.motherFirstName || "—",
-        motherLastName: s.motherLastName || "—",
-        fatherJob: s.fatherJob || "—",
-        motherJob: s.motherJob || "—",
-        bloodType: s.bloodType || "—",
-        allergy: s.allergy || "لا شيء، الحمد لله",
-        diseases: s.diseases || "لا شيء، الحمد لله",
-        psychNotes: s.psychNotes || "—",
-        sensoryAbilities: s.sensoryAbilities || "—",
+        ...s, firstName: firstName || fullName, lastName, fullName, studentNum, pin, pin2, level, dob, birthPlace,
+        gender, phone, whatsapp, email, homeMaps, manualAddress, studentPhoto,
+        fatherName: s.fatherName || "—", motherFirstName: s.motherFirstName || "—", motherLastName: s.motherLastName || "—",
+        fatherJob: s.fatherJob || "—", motherJob: s.motherJob || "—", bloodType: s.bloodType || "—",
+        allergy: s.allergy || "لا شيء، الحمد لله", diseases: s.diseases || "لا شيء، الحمد لله",
+        psychNotes: s.psychNotes || "—", sensoryAbilities: s.sensoryAbilities || "—",
         phoneOwner: s.phoneOwner === "mother" ? "mother" : "father",
         whatsappOwner: s.whatsappOwner === "mother" ? "mother" : "father",
         emailOwner: s.emailOwner === "mother" ? "mother" : "father",
-        teacherName: s.teacherName || "",
-        teacherName2: s.teacherName2 || "",
-        authorizedPersons,
-        signatures: sigs
+        teacherName: s.teacherName || "", teacherName2: s.teacherName2 || "", authorizedPersons, signatures: sigs
       };
     }
 
-    function hasActivePin2(s) {
-      return Boolean(normalizePin(s.pin2));
-    }
-
+    const hasActivePin2 = (s) => Boolean(normalizePin(s.pin2));
     function getTeacherNameParts(t) {
       if (!t) return { firstName: "", lastName: "" };
       const nested = t.teacher && typeof t.teacher === "object" ? t.teacher : {};
       const src = { ...nested, ...t };
-      const firstName = String(src.firstName || src.prenom || src.first_name || "").trim();
-      const lastName = String(src.lastName || src.surname || src.nom || src.last_name || "").trim();
-      return { firstName, lastName };
+      return {
+        firstName: String(src.firstName || src.prenom || src.first_name || "").trim(),
+        lastName: String(src.lastName || src.surname || src.nom || src.last_name || "").trim()
+      };
     }
-
     function getTeacherFullName(t, fallback = "—") {
       if (!t) return fallback;
       const nested = t.teacher && typeof t.teacher === "object" ? t.teacher : {};
       const src = { ...nested, ...t };
       const { firstName, lastName } = getTeacherNameParts(src);
-      const combined = `${firstName} ${lastName}`.trim();
-      return (
-        combined ||
-        src.fullName ||
-        src.teacherName ||
-        src.displayName ||
-        src.name ||
-        src.email ||
-        fallback
-      );
+      return `${firstName} ${lastName}`.trim() || src.fullName || src.teacherName || src.displayName || src.name || src.email || fallback;
     }
-
-    function getTeacherPin(t) {
-      if (!t) return "";
-      return String(t.pin || t.teacherPin || t.pin1 || t.pin_1 || "").trim();
-    }
-
+    const getTeacherPin = (t) => String(t?.pin || t?.teacherPin || t?.pin1 || t?.pin_1 || "").trim();
     function findTeacherRecordByPin(pinVal) {
       const p = normalizePin(pinVal);
       if (!p) return null;
-      return teachersList.find((x) => {
-        const candidates = [
-          x.pin, x.teacherPin, x.pin1, x.pin_1,
-          x.pin2, x.pin_2, x.teacherPin2
-        ].map(normalizePin);
-        return candidates.includes(p);
-      }) || null;
+      return teachersList.find((x) => [x.pin, x.teacherPin, x.pin1, x.pin_1, x.pin2, x.pin_2, x.teacherPin2].map(normalizePin).includes(p)) || null;
     }
-
     function formatTeacherNamePartsLabel(teacherRecord, fallbackFullName = "—") {
       const { firstName, lastName } = getTeacherNameParts(teacherRecord);
-      if (firstName || lastName) {
-        return `الاسم: ${firstName || "—"} | اللقب: ${lastName || "—"}`;
-      }
-      return `الاسم واللقب: ${String(fallbackFullName || "—").trim() || "—"}`;
+      return (firstName || lastName) ? `الاسم: ${firstName || "—"} | اللقب: ${lastName || "—"}` : `الاسم واللقب: ${String(fallbackFullName || "—").trim() || "—"}`;
     }
 
     const gearBtn = document.getElementById("btn-gear");
@@ -794,21 +621,18 @@
 
     function showAuthMsg(text, isErr = false) {
       const el = document.getElementById("auth-msg");
-      el.textContent = text;
-      el.className = `msg ${isErr ? "err" : "ok"}`;
+      el.textContent = text; el.className = `msg ${isErr ? "err" : "ok"}`;
     }
     function showVerifyMsg(text, isErr = false) {
       const el = document.getElementById("verify-msg");
-      el.textContent = text;
-      el.className = `msg ${isErr ? "err" : "ok"}`;
+      el.textContent = text; el.className = `msg ${isErr ? "err" : "ok"}`;
     }
 
     async function sendVerificationEmail(user, target = "auth") {
       if (!user) return;
       const now = Date.now();
       if (now < resendCooldownUntil) {
-        const secs = Math.ceil((resendCooldownUntil - now) / 1000);
-        const msg = `انتظر ${secs} ثانية قبل إعادة إرسال رابط التفعيل.`;
+        const msg = `انتظر ${Math.ceil((resendCooldownUntil - now) / 1000)} ثانية قبل إعادة إرسال رابط التفعيل.`;
         target === "verify" ? showVerifyMsg(msg, true) : showAuthMsg(msg, true);
         return;
       }
@@ -830,25 +654,17 @@
     }
 
     function formatHMS(log) {
+      if (log?.timeStr) return String(log.timeStr).trim();
       if (log?.timestamp) {
         const dt = new Date(log.timestamp);
         if (!Number.isNaN(dt.getTime())) return dt.toTimeString().slice(0, 8);
       }
-      if (typeof log?.time === "string" && log.time.trim()) {
-        const parts = log.time.trim().split(":");
-        if (parts.length === 2) return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}:00`;
-        if (parts.length >= 3) return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}:${parts[2].slice(0, 2).padStart(2, "0")}`;
-        return log.time.trim();
-      }
       return "—";
     }
     function getMins(log) {
-      if (log?.timestamp) {
-        const dt = new Date(log.timestamp);
-        if (!Number.isNaN(dt.getTime())) return dt.getHours() * 60 + dt.getMinutes();
-      }
-      if (typeof log?.time === "string" && log.time.includes(":")) {
-        const [h, m] = log.time.split(":").map(Number);
+      const t = formatHMS(log);
+      if (t.includes(":")) {
+        const [h, m] = t.split(":").map(Number);
         if (!Number.isNaN(h) && !Number.isNaN(m)) return h * 60 + m;
       }
       return 0;
@@ -881,7 +697,6 @@
       if (enabled && href) { a.href = href; a.classList.remove("disabled"); }
       else { a.href = "#"; a.classList.add("disabled"); }
     }
-
     function applyBadge(id, owner) {
       const badge = document.getElementById(id);
       if (!badge) return;
@@ -893,23 +708,17 @@
     function openReadOnlyStudent(rawStudent) {
       const s = extractStudentData(rawStudent);
       const isFemale = s.gender === "female" || s.gender === "أنثى" || s.gender === "تلميذة";
-
       const roleHeaderEl = document.getElementById("ro-role-header");
       roleHeaderEl.textContent = isFemale ? "بطاقة تلميذة" : "بطاقة تلميذ";
       roleHeaderEl.classList.toggle("female", isFemale);
 
       const photoEl = document.getElementById("ro-photo");
       const placeholderEl = document.getElementById("ro-photo-placeholder");
-
       if (s.studentPhoto) {
-        photoEl.src = s.studentPhoto;
-        photoEl.alt = `صورة ${s.fullName}`;
-        photoEl.classList.remove("hidden");
-        placeholderEl.classList.add("hidden");
+        photoEl.src = s.studentPhoto; photoEl.alt = `صورة ${s.fullName}`;
+        photoEl.classList.remove("hidden"); placeholderEl.classList.add("hidden");
       } else {
-        photoEl.removeAttribute("src");
-        photoEl.classList.add("hidden");
-        placeholderEl.classList.remove("hidden");
+        photoEl.removeAttribute("src"); photoEl.classList.add("hidden"); placeholderEl.classList.remove("hidden");
       }
 
       document.getElementById("ro-first-name").value = s.firstName;
@@ -917,28 +726,22 @@
       document.getElementById("ro-birth-date").value = s.dob;
       document.getElementById("ro-age-pill").textContent = calculateAgeText(s.dob);
       document.getElementById("ro-birth-place").value = s.birthPlace;
-
       document.getElementById("ro-father-name").value = s.fatherName;
       document.getElementById("ro-mother-first").value = s.motherFirstName;
       document.getElementById("ro-mother-last").value = s.motherLastName;
       document.getElementById("ro-father-job").value = s.fatherJob;
       document.getElementById("ro-mother-job").value = s.motherJob;
-
       document.getElementById("ro-blood-type").value = s.bloodType;
       document.getElementById("ro-allergy").value = s.allergy;
       document.getElementById("ro-diseases").value = s.diseases;
       document.getElementById("ro-psych-notes").value = s.psychNotes;
       document.getElementById("ro-sensory").value = s.sensoryAbilities;
 
-      const authList = document.getElementById("ro-authorized-list");
       const items = [0, 1].map((idx) => s.authorizedPersons[idx] || null);
-      authList.innerHTML = items.map((p, idx) => {
-        if (!p || (!p.name && !p.nationalId)) {
-          return `<div class="auth-person-tile disabled"><span class="auth-person-rel">مخول ${idx + 1}</span><span class="auth-person-name">—</span><span class="auth-person-nid">ID: ----</span></div>`;
-        }
+      document.getElementById("ro-authorized-list").innerHTML = items.map((p, idx) => {
+        if (!p || (!p.name && !p.nationalId)) return `<div class="auth-person-tile disabled"><span class="auth-person-rel">مخول ${idx + 1}</span><span class="auth-person-name">—</span><span class="auth-person-nid">ID: ----</span></div>`;
         const href = p.phone ? `tel:${p.phone.replace(/[^+\d]/g, "")}` : "#";
-        const cls = p.phone ? "auth-person-tile" : "auth-person-tile disabled";
-        return `<a class="${cls}" href="${href}"><span class="auth-person-rel">${p.relation}</span><span class="auth-person-name">${p.name}</span><span class="auth-person-nid">ID: ${p.nationalId}</span></a>`;
+        return `<a class="${p.phone ? "auth-person-tile" : "auth-person-tile disabled"}" href="${href}"><span class="auth-person-rel">${p.relation}</span><span class="auth-person-name">${p.name}</span><span class="auth-person-nid">ID: ${p.nationalId}</span></a>`;
       }).join("");
 
       setContactLink("ro-link-phone", s.phone ? `tel:${s.phone.replace(/[^+\d]/g, "")}` : "", Boolean(s.phone));
@@ -946,20 +749,14 @@
       setContactLink("ro-link-mail", s.email ? `mailto:${encodeURIComponent(s.email)}` : "", Boolean(s.email));
       const mapsUrl = buildMapsUrl(s.homeMaps, s.manualAddress);
       setContactLink("ro-link-maps", mapsUrl, Boolean(mapsUrl));
-      applyBadge("ro-phone-badge", s.phoneOwner);
-      applyBadge("ro-wa-badge", s.whatsappOwner);
-      applyBadge("ro-mail-badge", s.emailOwner);
-
+      applyBadge("ro-phone-badge", s.phoneOwner); applyBadge("ro-wa-badge", s.whatsappOwner); applyBadge("ro-mail-badge", s.emailOwner);
       document.getElementById("ro-address").textContent = s.manualAddress ? `عنوان المنزل: ${s.manualAddress}` : "";
 
       const sigGrid = document.getElementById("ro-sig-grid");
       sigGrid.innerHTML = s.signatures.map((sig) => `
         <div class="signature-card">
           <img src="${sig.image}" alt="إمضاء ولي الأمر (${sig.owner})" />
-          <div class="signature-card-caption">
-            <span>إمضاء ولي الأمر</span>
-            <span class="owner-tag ${sig.isMother ? "mother" : ""}">${sig.owner}</span>
-          </div>
+          <div class="signature-card-caption"><span>إمضاء ولي الأمر</span><span class="owner-tag ${sig.isMother ? "mother" : ""}">${sig.owner}</span></div>
         </div>
       `).join("");
       sigGrid.querySelectorAll("img").forEach((img, idx) => {
@@ -971,7 +768,6 @@
           document.getElementById("sig-zoom-modal").classList.remove("hidden");
         });
       });
-
       document.getElementById("readonly-student-modal").classList.remove("hidden");
     }
 
@@ -979,7 +775,6 @@
       document.getElementById("ro-photo").classList.add("hidden");
       document.getElementById("ro-photo-placeholder").classList.remove("hidden");
     });
-
     document.getElementById("close-sig-zoom").addEventListener("click", () => document.getElementById("sig-zoom-modal").classList.add("hidden"));
     document.getElementById("close-ro-modal").addEventListener("click", () => document.getElementById("readonly-student-modal").classList.add("hidden"));
 
@@ -988,52 +783,24 @@
       const pinFilter = normalizePin(document.getElementById("f-pin").value);
       const studentNoFilter = cleanDigits(document.getElementById("f-student-no").value);
       const nameFilter = document.getElementById("f-name").value.trim().toLowerCase();
-
       const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum || s.schoolId) === schoolFilter));
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
       const wrapEl = document.getElementById("students-table-wrap");
-
-      if (!nameFilter && !pinFilter && !studentNoFilter) {
-        wrapEl.classList.add("hidden");
-        return;
-      }
-
+      if (!nameFilter && !pinFilter && !studentNoFilter) { wrapEl.classList.add("hidden"); return; }
       wrapEl.classList.remove("hidden");
 
       const filtered = inSchool.filter((raw) => {
         const s = extractStudentData(raw);
-        if (pinFilter) {
-          const p1 = normalizePin(s.pin);
-          const p2 = normalizePin(s.pin2);
-          if (p1 !== pinFilter && p2 !== pinFilter) return false;
-        }
-        if (studentNoFilter) {
-          const sNo = cleanDigits(s.studentNum);
-          if (sNo !== studentNoFilter) return false;
-        }
-        if (nameFilter) {
-          const fullName = `${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase();
-          if (!fullName.includes(nameFilter)) return false;
-        }
+        if (pinFilter && normalizePin(s.pin) !== pinFilter && normalizePin(s.pin2) !== pinFilter) return false;
+        if (studentNoFilter && cleanDigits(s.studentNum) !== studentNoFilter) return false;
+        if (nameFilter && !`${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase().includes(nameFilter)) return false;
         return true;
       });
-
       const showPin2Cols = filtered.some((raw) => hasActivePin2(extractStudentData(raw)));
-
       document.getElementById("students-thead").innerHTML = `
-        <tr>
-          <th>الاسم واللقب</th>
-          <th>المستوى الدراسي</th>
-          <th>رقم PIN</th>
-          <th>اسم المعلم</th>
-          ${showPin2Cols ? "<th>PIN الثاني</th><th>اسم المعلم (PIN الثاني)</th>" : ""}
-          <th>رقم التلميذ</th>
-          <th>إجراءات</th>
-        </tr>
+        <tr><th>الاسم واللقب</th><th>المستوى الدراسي</th><th>رقم PIN</th><th>اسم المعلم</th>${showPin2Cols ? "<th>PIN الثاني</th><th>اسم المعلم (PIN الثاني)</th>" : ""}<th>رقم التلميذ</th><th>إجراءات</th></tr>
       `;
-
-      const colSpan = showPin2Cols ? 8 : 6;
       const tbody = document.getElementById("students-tbody");
       tbody.innerHTML = filtered.map((raw) => {
         const s = extractStudentData(raw);
@@ -1046,10 +813,7 @@
         const t2Name = pin2Active ? (t2Record ? getTeacherFullName(t2Record, s.teacherName2 || "—") : (s.teacherName2 || "—")) : "";
         return `
           <tr>
-            <td>${s.fullName}</td>
-            <td>${s.level}</td>
-            <td dir="ltr">${t1Pin}</td>
-            <td>${t1Name}</td>
+            <td>${s.fullName}</td><td>${s.level}</td><td dir="ltr">${t1Pin}</td><td>${t1Name}</td>
             ${showPin2Cols ? `<td dir="ltr">${pin2Active ? t2Pin : ""}</td><td>${pin2Active ? t2Name : ""}</td>` : ""}
             <td dir="ltr">${s.studentNum}</td>
             <td>
@@ -1058,82 +822,43 @@
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="${colSpan}" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
+      }).join("") || `<tr><td colspan="${showPin2Cols ? 8 : 6}" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
 
-      tbody.querySelectorAll("button[data-readonly]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const st = studentsList.find((x) => x.id === btn.dataset.readonly);
-          if (st) openReadOnlyStudent(st);
-        });
-      });
-
-      tbody.querySelectorAll("button[data-del-student]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!confirm("تأكيد الحذف النهائي لحساب التلميذ من قاعدة البيانات؟")) return;
-          await deleteDoc(doc(db, "students", btn.dataset.delStudent));
-          await loadSchoolData(director.schoolNum);
-        });
-      });
+      tbody.querySelectorAll("button[data-readonly]").forEach((btn) => btn.addEventListener("click", () => {
+        const st = studentsList.find((x) => x.id === btn.dataset.readonly);
+        if (st) openReadOnlyStudent(st);
+      }));
+      tbody.querySelectorAll("button[data-del-student]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (!confirm("تأكيد الحذف النهائي لحساب التلميذ من قاعدة البيانات؟")) return;
+        await deleteDoc(doc(db, "students", btn.dataset.delStudent));
+        await loadSchoolData(director.schoolNum);
+      }));
     }
 
     function getStudentsForTeacherPins(pinsSet) {
       return studentsList.filter((raw) => {
         if (raw.deletedByDirector) return false;
         const s = extractStudentData(raw);
-        const p1 = normalizePin(s.pin);
-        const p2 = normalizePin(s.pin2);
-        return (p1 && pinsSet.has(p1)) || (p2 && pinsSet.has(p2));
+        return (normalizePin(s.pin) && pinsSet.has(normalizePin(s.pin))) || (normalizePin(s.pin2) && pinsSet.has(normalizePin(s.pin2)));
       });
     }
 
     function buildTeacherReportSections(dateVal, logsForDate) {
       const sections = [];
       const seenPins = new Set();
-
       for (const t of teachersList) {
         const rawPin1 = getTeacherPin(t);
         const rawPin2 = String(t.pin2 || t.pin_2 || t.teacherPin2 || "").trim();
-        const p1 = normalizePin(rawPin1);
-        const p2 = normalizePin(rawPin2);
-        const pins = new Set([p1, p2].filter(Boolean));
+        const pins = new Set([normalizePin(rawPin1), normalizePin(rawPin2)].filter(Boolean));
         pins.forEach((p) => seenPins.add(p));
         const fullName = getTeacherFullName(t, "—");
-        const pinLabel = [rawPin1, rawPin2].filter(Boolean).join(" / ") || "—";
         const rows = getStudentsForTeacherPins(pins);
         const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
         sections.push({
-          key: `t_${t.id || t.uid || pinLabel}_${fullName}`,
-          teacherRecord: t,
-          teacherName: fullName,
-          pinLabel,
+          key: `t_${t.id || t.uid || fullName}`, teacherRecord: t, teacherName: fullName,
+          pinLabel: [rawPin1, rawPin2].filter(Boolean).join(" / ") || "—",
           teacherPartsLabel: formatTeacherNamePartsLabel(t, fullName),
-          levelText: levels.length ? levels.join("، ") : "—",
-          dateVal,
-          rows,
-          logsForDate
-        });
-      }
-
-      const orphanPins = new Set();
-      studentsList.filter((raw) => !raw.deletedByDirector).forEach((raw) => {
-        const s = extractStudentData(raw);
-        [normalizePin(s.pin), normalizePin(s.pin2)].filter((p) => p && !seenPins.has(p)).forEach((p) => orphanPins.add(p));
-      });
-      for (const p of orphanPins) {
-        const rows = getStudentsForTeacherPins(new Set([p]));
-        const tRecord = findTeacherRecordByPin(p);
-        const tName = tRecord ? getTeacherFullName(tRecord, "—") : (extractStudentData(rows[0] || {}).teacherName || "—");
-        const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
-        sections.push({
-          key: `pin_${p}`,
-          teacherRecord: tRecord,
-          teacherName: tName,
-          pinLabel: p,
-          teacherPartsLabel: formatTeacherNamePartsLabel(tRecord, tName),
-          levelText: levels.length ? levels.join("، ") : "—",
-          dateVal,
-          rows,
-          logsForDate
+          levelText: levels.length ? levels.join("، ") : "—", dateVal, rows, logsForDate
         });
       }
       return sections;
@@ -1144,51 +869,27 @@
       const dateVal = document.getElementById("report-date").value || localTodayISO();
       const logsForDate = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal);
       const sections = buildTeacherReportSections(dateVal, logsForDate);
-
       if (!sections.length) {
         listEl.innerHTML = `<div style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-weight:700;">لا يوجد معلمون مسجلون لهذه المدرسة.</div>`;
         return;
       }
-
       listEl.innerHTML = sections.map((sec) => {
         const isOpen = openTeacherAccordions.has(sec.key);
         return `
           <div class="teacher-accordion-item">
             <button class="teacher-accordion-trigger" type="button" data-acc-key="${sec.key}" aria-expanded="${isOpen}">
               <span>${sec.teacherName}</span>
-              <span class="teacher-accordion-meta">
-                <span class="level-chip">${sec.levelText}</span>
-                <span class="pin-chip" dir="ltr">${sec.pinLabel}</span>
-                <span>${isOpen ? "▲" : "▼"}</span>
-              </span>
+              <span class="teacher-accordion-meta"><span class="level-chip">${sec.levelText}</span><span class="pin-chip" dir="ltr">${sec.pinLabel}</span><span>${isOpen ? "▲" : "▼"}</span></span>
             </button>
             <div class="teacher-accordion-body ${isOpen ? "" : "hidden"}">
               <div class="table-wrap">
                 <table class="attendance-table">
-                  <thead>
-                    <tr>
-                      <th>رقم التلميذ</th>
-                      <th>التلميذ</th>
-                      <th>دخول الصباح</th>
-                      <th>خروج الصباح</th>
-                      <th>دخول المساء</th>
-                      <th>خروج المساء</th>
-                      <th>الحالة</th>
-                    </tr>
-                  </thead>
+                  <thead><tr><th>رقم التلميذ</th><th>التلميذ</th><th>دخول الصباح</th><th>خروج الصباح</th><th>دخول المساء</th><th>خروج المساء</th><th>الحالة</th></tr></thead>
                   <tbody>
                     ${sec.rows.map((raw) => {
                       const s = extractStudentData(raw);
                       const att = computeStudentAttendance(s, sec.logsForDate);
-                      return `<tr>
-                        <td dir="ltr">${s.studentNum || "—"}</td>
-                        <td>${s.fullName}</td>
-                        <td dir="ltr">${att.morningIn}</td>
-                        <td dir="ltr">${att.morningOut}</td>
-                        <td dir="ltr">${att.eveningIn}</td>
-                        <td dir="ltr">${att.eveningOut}</td>
-                        <td>${att.status}</td>
-                      </tr>`;
+                      return `<tr><td dir="ltr">${s.studentNum || "—"}</td><td>${s.fullName}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
                     }).join("") || `<tr><td colspan="7" style="text-align:center;">لا توجد بيانات حضور لهذا اليوم.</td></tr>`}
                   </tbody>
                 </table>
@@ -1197,15 +898,11 @@
           </div>
         `;
       }).join("");
-
-      listEl.querySelectorAll("button[data-acc-key]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const key = btn.dataset.accKey;
-          if (openTeacherAccordions.has(key)) openTeacherAccordions.delete(key);
-          else openTeacherAccordions.add(key);
-          renderTeachersAccordion();
-        });
-      });
+      listEl.querySelectorAll("button[data-acc-key]").forEach((btn) => btn.addEventListener("click", () => {
+        const key = btn.dataset.accKey;
+        if (openTeacherAccordions.has(key)) openTeacherAccordions.delete(key); else openTeacherAccordions.add(key);
+        renderTeachersAccordion();
+      }));
     }
 
     function renderSheetHtml(sec) {
@@ -1213,35 +910,15 @@
         <div class="pdf-sheet">
           <div class="pdf-sheet-header">
             <h2 class="pdf-sheet-title">تقرير الحضور — ${sec.teacherPartsLabel}</h2>
-            <div class="pdf-sheet-meta">
-              المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | المستوى الدراسي: ${sec.levelText} | التاريخ: ${sec.dateVal}
-            </div>
+            <div class="pdf-sheet-meta">المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | المستوى الدراسي: ${sec.levelText} | التاريخ: ${sec.dateVal}</div>
           </div>
           <table>
-            <thead>
-              <tr>
-                <th>رقم التلميذ</th>
-                <th>التلميذ</th>
-                <th>دخول الصباح</th>
-                <th>خروج الصباح</th>
-                <th>دخول المساء</th>
-                <th>خروج المساء</th>
-                <th>الحالة</th>
-              </tr>
-            </thead>
+            <thead><tr><th>رقم التلميذ</th><th>التلميذ</th><th>دخول الصباح</th><th>خروج الصباح</th><th>دخول المساء</th><th>خروج المساء</th><th>الحالة</th></tr></thead>
             <tbody>
               ${sec.rows.map((raw) => {
                 const s = extractStudentData(raw);
                 const att = computeStudentAttendance(s, sec.logsForDate);
-                return `<tr>
-                  <td dir="ltr">${s.studentNum || "—"}</td>
-                  <td>${s.fullName}</td>
-                  <td dir="ltr">${att.morningIn}</td>
-                  <td dir="ltr">${att.morningOut}</td>
-                  <td dir="ltr">${att.eveningIn}</td>
-                  <td dir="ltr">${att.eveningOut}</td>
-                  <td>${att.status}</td>
-                </tr>`;
+                return `<tr><td dir="ltr">${s.studentNum || "—"}</td><td>${s.fullName}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
               }).join("") || `<tr><td colspan="7" style="text-align:center;">لا يوجد تلاميذ مسجلون لهذا المعلم.</td></tr>`}
             </tbody>
           </table>
@@ -1260,66 +937,156 @@
     async function downloadComprehensiveZip(dateVal, logsForDate) {
       const btn = document.getElementById("btn-download-report");
       const sections = buildTeacherReportSections(dateVal, logsForDate);
-      if (!sections.length) {
-        setExportStatus("لا توجد بيانات معلمين أو تلاميذ لتصديرها.", true);
-        return;
-      }
-
-      if (!window.html2canvas || !window.jspdf?.jsPDF || !window.JSZip) {
-        fallbackPrint(sections);
-        setExportStatus("تم التحويل للطباعة لعدم توفر مكتبات التصدير.");
-        return;
-      }
-
+      if (!sections.length) return setExportStatus("لا توجد بيانات معلمين أو تلاميذ لتصديرها.", true);
+      if (!window.html2canvas || !window.jspdf?.jsPDF || !window.JSZip) { fallbackPrint(sections); return; }
       btn.disabled = true;
       const staging = document.getElementById("pdf-staging");
       const folderName = safeFileName(`${director.schoolName || "وديعة"}_${dateVal}`);
-
       try {
         const zip = new window.JSZip();
         const folder = zip.folder(folderName);
-
-        for (let i = 0; i < sections.length; i++) {
-          const sec = sections[i];
+        for (const sec of sections) {
           staging.innerHTML = renderSheetHtml(sec);
-          const sheetEl = staging.firstElementChild;
-          const canvas = await window.html2canvas(sheetEl, {
-            scale: 2,
-            useCORS: true,
-            backgroundColor: "#ffffff"
-          });
-
-          const imgData = canvas.toDataURL("image/jpeg", 0.95);
+          const canvas = await window.html2canvas(staging.firstElementChild, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
           const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-          const pageW = pdf.internal.pageSize.getWidth();
-          const pageH = pdf.internal.pageSize.getHeight();
+          const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
           const ratio = Math.min(pageW / canvas.width, (pageH - 8) / canvas.height);
-          const imgW = canvas.width * ratio;
-          const imgH = canvas.height * ratio;
-          pdf.addImage(imgData, "JPEG", (pageW - imgW) / 2, 4, imgW, imgH);
-
-          const pdfBlob = pdf.output("blob");
-          const fileName = `${safeFileName(sec.teacherName, "تقرير")}.pdf`;
-          folder.file(fileName, pdfBlob);
+          pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", (pageW - canvas.width * ratio) / 2, 4, canvas.width * ratio, canvas.height * ratio);
+          folder.file(`${safeFileName(sec.teacherName, "تقرير")}.pdf`, pdf.output("blob"));
         }
-
         const zipBlob = await zip.generateAsync({ type: "blob" });
         const link = document.createElement("a");
         link.href = URL.createObjectURL(zipBlob);
         link.download = `${folderName}.zip`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+        document.body.appendChild(link); link.click(); link.remove();
         setTimeout(() => URL.revokeObjectURL(link.href), 3000);
         setExportStatus("تم تحميل مجلد تقرير الحضور بنجاح.");
       } catch (err) {
-        console.error(err);
-        fallbackPrint(sections);
-        setExportStatus("تعذر إنشاء المجلد المضغوط، تم فتح نافذة الطباعة.", true);
-      } finally {
-        staging.innerHTML = "";
-        btn.disabled = false;
+        console.error(err); fallbackPrint(sections);
+      } finally { staging.innerHTML = ""; btn.disabled = false; }
+    }
+
+    async function downloadSummaryPdf(item) {
+      if (!window.html2canvas || !window.jspdf?.jsPDF) return;
+      const staging = document.getElementById("pdf-staging");
+      const absList = Array.isArray(item.absentees) ? item.absentees : [];
+      staging.innerHTML = `
+        <div class="pdf-sheet">
+          <div class="pdf-sheet-header">
+            <h2 class="pdf-sheet-title">تقرير المنبه اليومي (18:00) — ${item.المدرسة || director.schoolName || "—"}</h2>
+            <div class="pdf-sheet-meta">المعلم: ${item.teacherName || "—"} | التاريخ: ${item.dayKey || "—"} | التوليد: ${item.generatedAt || "—"}</div>
+          </div>
+          <div class="report-stats" style="margin-bottom:14px;">
+            <span class="report-stat">دخول: ${item.entriesCount ?? 0}</span>
+            <span class="report-stat">خروج: ${item.exitsCount ?? 0}</span>
+            <span class="report-stat">غياب: ${item.absenteesCount ?? absList.length}</span>
+          </div>
+          <table>
+            <thead><tr><th>رقم التلميذ</th><th>التلميذ الغائب</th></tr></thead>
+            <tbody>
+              ${absList.map((a) => `<tr><td dir="ltr">${a.studentNum || "—"}</td><td>${a.studentName || "—"}</td></tr>`).join("") || `<tr><td colspan="2">لا يوجد غياب مسجل.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+      try {
+        const canvas = await window.html2canvas(staging.firstElementChild, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+        const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
+        const ratio = Math.min(pageW / canvas.width, (pageH - 8) / canvas.height);
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", (pageW - canvas.width * ratio) / 2, 4, canvas.width * ratio, canvas.height * ratio);
+        pdf.save(`${safeFileName(`تقرير_18_00_${item.dayKey || "اليوم"}`)}.pdf`);
+      } finally { staging.innerHTML = ""; }
+    }
+
+    function renderReports() {
+      const merged = [
+        ...summariesList.map((s) => ({ ...s, _source: "attendance_daily_summaries", _isSummary: true, _sortTs: s.createdAt?.toMillis?.() || 0 })),
+        ...notificationsList.map((n) => ({ ...n, _source: "notification_requests", _isSummary: n.type === "daily_summary_1800", _sortTs: n.createdAt?.toMillis?.() || 0 }))
+      ].sort((a, b) => b._sortTs - a._sortTs);
+
+      const unreadCount = notificationsList.filter((n) => !n.readByAdmin).length;
+      const badge = document.getElementById("unread-reports-badge");
+      badge.textContent = String(unreadCount);
+      badge.classList.toggle("hidden", unreadCount === 0);
+
+      const listEl = document.getElementById("reports-list");
+      if (!merged.length) {
+        listEl.innerHTML = `<div style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-weight:700;">لا توجد تقارير واردة من المنبه بعد.</div>`;
+        return;
       }
+
+      listEl.innerHTML = merged.map((item) => {
+        const isUnread = item._source === "notification_requests" && !item.readByAdmin;
+        return `
+          <div class="report-card ${isUnread ? "unread" : ""}">
+            <div>
+              <div>
+                <span class="report-pill ${item._isSummary ? "summary" : ""}">${item._isSummary ? "تقرير الساعة 18:00" : "إشعار حضور"}</span>
+                <strong>${item.المدرسة || director.schoolName || "—"}</strong>
+                <span style="color:var(--muted);font-size:12px;"> • ${item.teacherName || "معلم"} • ${item.dayKey || ""}</span>
+              </div>
+              <div style="margin-top:6px;font-size:13px;font-weight:700;">
+                ${item.message || (item.studentName ? `${item.stageLabel || "تسجيل"}: ${item.studentName} (${item.timeStr || ""})` : "ملخص يومي")}
+              </div>
+              ${item._isSummary ? `
+                <div class="report-stats">
+                  <span class="report-stat">دخول: ${item.entriesCount ?? 0}</span>
+                  <span class="report-stat">خروج: ${item.exitsCount ?? 0}</span>
+                  <span class="report-stat">غياب: ${item.absenteesCount ?? 0}</span>
+                </div>
+              ` : ""}
+            </div>
+            <div class="row-actions" style="margin:0;align-items:center;">
+              ${item._isSummary ? `<button class="btn primary" type="button" data-pdf-id="${item.id}">تحميل PDF</button>` : ""}
+              ${isUnread ? `<button class="btn teal" type="button" data-read-id="${item.id}">مقروء</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("button[data-read-id]").forEach((btn) => btn.addEventListener("click", async () => {
+        await updateDoc(doc(db, "notification_requests", btn.dataset.readId), { readByAdmin: true, readAt: Date.now() }).catch(() => {});
+      }));
+      listEl.querySelectorAll("button[data-pdf-id]").forEach((btn) => btn.addEventListener("click", () => {
+        const item = merged.find((x) => x.id === btn.dataset.pdfId);
+        if (item) downloadSummaryPdf(item);
+      }));
+    }
+
+    document.getElementById("btn-mark-all-read").addEventListener("click", async () => {
+      const unread = notificationsList.filter((n) => !n.readByAdmin);
+      if (!unread.length) return;
+      const batch = writeBatch(db);
+      unread.forEach((n) => batch.update(doc(db, "notification_requests", n.id), { readByAdmin: true, readAt: Date.now() }));
+      await batch.commit().catch(() => {});
+    });
+
+    function subscribeAlarmReports(schoolNum) {
+      if (unsubNotifications) { unsubNotifications(); unsubNotifications = null; }
+      if (unsubSummaries) { unsubSummaries(); unsubSummaries = null; }
+      if (!schoolNum || !currentUser?.emailVerified) return;
+
+      const numVal = Number(schoolNum);
+      const schoolFilters = Number.isNaN(numVal) ? [schoolNum] : [schoolNum, numVal];
+
+      unsubNotifications = onSnapshot(
+        query(collection(db, "notification_requests"), where("schoolNum", "in", schoolFilters)),
+        (snap) => {
+          notificationsList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderReports();
+        },
+        () => {}
+      );
+
+      unsubSummaries = onSnapshot(
+        query(collection(db, "attendance_daily_summaries"), where("schoolNum", "in", schoolFilters)),
+        (snap) => {
+          summariesList = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderReports();
+        },
+        () => {}
+      );
     }
 
     function renderGuards() {
@@ -1341,121 +1108,78 @@
         `;
       }).join("") || `<tr><td colspan="3" style="text-align:center;">لا يوجد حراس مسجلون لهذه المدرسة.</td></tr>`;
 
-      gBody.querySelectorAll("button[data-g-enable]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          await updateDoc(doc(db, "school_guards", btn.dataset.gEnable), { enabled: true, subscriptionSuspended: false, accountStatus: "active", updatedAt: Date.now() }).catch(() => {});
-          await loadSchoolData(director.schoolNum);
-        });
-      });
-      gBody.querySelectorAll("button[data-g-disable]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          await updateDoc(doc(db, "school_guards", btn.dataset.gDisable), { enabled: false, subscriptionSuspended: true, accountStatus: "suspended", updatedAt: Date.now() }).catch(() => {});
-          await loadSchoolData(director.schoolNum);
-        });
-      });
-      gBody.querySelectorAll("button[data-gid]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          if (!confirm("هل تريد حذف حساب هذا الحارس من قائمة المدرسة وتحرير المقعد؟")) return;
-          await deleteDoc(doc(db, "school_guards", btn.dataset.gid)).catch(() => {});
-          await loadSchoolData(director.schoolNum);
-        });
-      });
+      gBody.querySelectorAll("button[data-g-enable]").forEach((btn) => btn.addEventListener("click", async () => {
+        await updateDoc(doc(db, "school_guards", btn.dataset.gEnable), { enabled: true, subscriptionSuspended: false, accountStatus: "active", updatedAt: Date.now() }).catch(() => {});
+        await loadSchoolData(director.schoolNum);
+      }));
+      gBody.querySelectorAll("button[data-g-disable]").forEach((btn) => btn.addEventListener("click", async () => {
+        await updateDoc(doc(db, "school_guards", btn.dataset.gDisable), { enabled: false, subscriptionSuspended: true, accountStatus: "suspended", updatedAt: Date.now() }).catch(() => {});
+        await loadSchoolData(director.schoolNum);
+      }));
+      gBody.querySelectorAll("button[data-gid]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (!confirm("هل تريد حذف حساب هذا الحارس من قائمة المدرسة وتحرير المقعد؟")) return;
+        await deleteDoc(doc(db, "school_guards", btn.dataset.gid)).catch(() => {});
+        await loadSchoolData(director.schoolNum);
+      }));
     }
 
     async function loadSchoolData(schoolNum) {
       if (!schoolNum || !currentUser?.emailVerified) return;
-      setStudentsDataMsg("");
-      setExportStatus("");
-
+      setStudentsDataMsg(""); setExportStatus("");
       const mergeDocs = (...snaps) => {
         const map = new Map();
-        for (const snap of snaps) {
-          if (!snap) continue;
-          snap.docs.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
-        }
+        for (const snap of snaps) snap?.docs.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
         return Array.from(map.values());
       };
-
       const safeQueryBySchool = async (colName, fields = ["schoolNum"]) => {
         const snaps = [];
         for (const field of fields) {
-          try {
-            const s1 = await getDocs(query(collection(db, colName), where(field, "==", schoolNum)));
-            snaps.push(s1);
-          } catch (_) {}
+          try { snaps.push(await getDocs(query(collection(db, colName), where(field, "==", schoolNum)))); } catch (_) {}
           const numVal = Number(schoolNum);
           if (!Number.isNaN(numVal) && String(numVal) === schoolNum) {
-            try {
-              const s2 = await getDocs(query(collection(db, colName), where(field, "==", numVal)));
-              snaps.push(s2);
-            } catch (_) {}
+            try { snaps.push(await getDocs(query(collection(db, colName), where(field, "==", numVal)))); } catch (_) {}
           }
         }
         return mergeDocs(...snaps);
       };
-
-      const [stRows, teacherRows] = await Promise.all([
+      const [stRows, teacherRows, guardRows, attRows] = await Promise.all([
         safeQueryBySchool("students", ["schoolNum", "schoolId"]),
-        safeQueryBySchool("school_teachers", ["schoolNum", "schoolId"])
-      ]);
-
-      studentsList = stRows;
-
-      const teachersMap = new Map();
-      teacherRows.forEach((t) => {
-        const key = t.uid || t.id;
-        teachersMap.set(key, t);
-      });
-      teachersList = Array.from(teachersMap.values());
-
-      const [guardRows, attRows] = await Promise.all([
+        safeQueryBySchool("school_teachers", ["schoolNum", "schoolId"]),
         safeQueryBySchool("school_guards", ["schoolNum", "schoolId"]),
         safeQueryBySchool("attendance_logs", ["schoolNum", "schoolId"])
       ]);
-
+      studentsList = stRows;
+      teachersList = Array.from(new Map(teacherRows.map((t) => [t.uid || t.id, t])).values());
       guardsList = guardRows;
       attendanceLogs = attRows;
-
-      if (!studentsList.length && !teachersList.length) {
-        setStudentsDataMsg("لم يتم العثور على تلاميذ أو معلمين لهذا الرقم المدرسي بعد، أو أن الصلاحيات تمنع القراءة.", true);
-      }
-
-      renderStudents();
-      renderTeachersAccordion();
-      renderGuards();
+      if (!studentsList.length && !teachersList.length) setStudentsDataMsg("لم يتم العثور على تلاميذ أو معلمين لهذا الرقم المدرسي بعد.", true);
+      renderStudents(); renderTeachersAccordion(); renderGuards();
+      subscribeAlarmReports(schoolNum);
     }
 
-    document.querySelectorAll("nav.tabs .tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("nav.tabs .tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        const v = btn.dataset.view;
-        document.getElementById("view-students").classList.toggle("hidden", v !== "students");
-        document.getElementById("view-teachers").classList.toggle("hidden", v !== "teachers");
-        document.getElementById("view-guards").classList.toggle("hidden", v !== "guards");
-      });
-    });
+    document.querySelectorAll("nav.tabs .tab-btn").forEach((btn) => btn.addEventListener("click", () => {
+      document.querySelectorAll("nav.tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const v = btn.dataset.view;
+      document.getElementById("view-students").classList.toggle("hidden", v !== "students");
+      document.getElementById("view-teachers").classList.toggle("hidden", v !== "teachers");
+      document.getElementById("view-guards").classList.toggle("hidden", v !== "guards");
+      document.getElementById("view-reports").classList.toggle("hidden", v !== "reports");
+    }));
 
     document.getElementById("tab-login").addEventListener("click", () => {
-      document.getElementById("tab-login").classList.add("active");
-      document.getElementById("tab-signup").classList.remove("active");
-      document.getElementById("form-login").classList.remove("hidden");
-      document.getElementById("form-signup").classList.add("hidden");
+      document.getElementById("tab-login").classList.add("active"); document.getElementById("tab-signup").classList.remove("active");
+      document.getElementById("form-login").classList.remove("hidden"); document.getElementById("form-signup").classList.add("hidden");
     });
     document.getElementById("tab-signup").addEventListener("click", () => {
-      document.getElementById("tab-signup").classList.add("active");
-      document.getElementById("tab-login").classList.remove("active");
-      document.getElementById("form-signup").classList.remove("hidden");
-      document.getElementById("form-login").classList.add("hidden");
+      document.getElementById("tab-signup").classList.add("active"); document.getElementById("tab-login").classList.remove("active");
+      document.getElementById("form-signup").classList.remove("hidden"); document.getElementById("form-login").classList.add("hidden");
     });
 
     document.getElementById("form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
-      try {
-        await signInWithEmailAndPassword(auth, document.getElementById("l-email").value.trim().toLowerCase(), document.getElementById("l-pass").value);
-      } catch (err) {
-        showAuthMsg(`خطأ في تسجيل الدخول: ${err?.code || "تحقق من البريد وكلمة المرور"}`, true);
-      }
+      try { await signInWithEmailAndPassword(auth, document.getElementById("l-email").value.trim().toLowerCase(), document.getElementById("l-pass").value); }
+      catch (err) { showAuthMsg(`خطأ في تسجيل الدخول: ${err?.code || "تحقق من البريد وكلمة المرور"}`, true); }
     });
 
     document.getElementById("form-signup").addEventListener("submit", async (e) => {
@@ -1464,11 +1188,9 @@
       const schoolNum = cleanDigits(document.getElementById("r-school-num").value);
       const email = document.getElementById("r-email").value.trim().toLowerCase();
       const pass = document.getElementById("r-pass").value;
-      const confirmPass = document.getElementById("r-pass-confirm").value;
       if (!schoolName || !schoolNum) return showAuthMsg("أكمل جميع الحقول المطلوبة.", true);
       if (!email.endsWith("@gmail.com")) return showAuthMsg("يرجى إدخال بريد Gmail صحيح.", true);
-      if (pass !== confirmPass) return showAuthMsg("كلمتا المرور غير متطابقتين.", true);
-
+      if (pass !== document.getElementById("r-pass-confirm").value) return showAuthMsg("كلمتا المرور غير متطابقتين.", true);
       let createdUser = null;
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
@@ -1489,22 +1211,17 @@
 
     ["f-pin", "f-student-no", "f-name"].forEach((id) => document.getElementById(id).addEventListener("input", renderStudents));
     document.getElementById("report-date").addEventListener("change", renderTeachersAccordion);
-
     document.getElementById("btn-download-report").addEventListener("click", () => {
       const dateVal = document.getElementById("report-date").value || localTodayISO();
-      const logsForDate = attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal);
-      downloadComprehensiveZip(dateVal, logsForDate);
+      downloadComprehensiveZip(dateVal, attendanceLogs.filter((l) => (l.dateKey || localTodayISO()) === dateVal));
     });
 
     async function refreshVerification() {
       if (!currentUser) return;
       await currentUser.reload();
       const verified = Boolean(currentUser.emailVerified);
-      document.getElementById("verify-gate").classList.toggle("hidden", verified);
-      document.getElementById("dashboard-section").classList.toggle("hidden", !verified);
-      document.getElementById("top-students-count-badge").classList.toggle("hidden", !verified);
-      document.getElementById("btn-resend-verify").classList.toggle("hidden", verified);
-      document.getElementById("btn-check-verified").classList.toggle("hidden", verified);
+      ["verify-gate", "btn-resend-verify", "btn-check-verified"].forEach((id) => document.getElementById(id).classList.toggle("hidden", verified));
+      ["dashboard-section", "top-students-count-badge"].forEach((id) => document.getElementById(id).classList.toggle("hidden", !verified));
       if (!verified) showVerifyMsg("الحساب غير مفعّل بعد.", true);
       else if (director.schoolNum) await loadSchoolData(director.schoolNum);
     }
@@ -1526,11 +1243,15 @@
     document.getElementById("btn-logout").addEventListener("click", async () => {
       gearMenu.classList.add("hidden");
       if (unsubDirector) { unsubDirector(); unsubDirector = null; }
+      if (unsubNotifications) { unsubNotifications(); unsubNotifications = null; }
+      if (unsubSummaries) { unsubSummaries(); unsubSummaries = null; }
       await signOut(auth);
     });
 
     onAuthStateChanged(auth, (user) => {
       if (unsubDirector) { unsubDirector(); unsubDirector = null; }
+      if (unsubNotifications) { unsubNotifications(); unsubNotifications = null; }
+      if (unsubSummaries) { unsubSummaries(); unsubSummaries = null; }
       currentUser = user || null;
       const isLoggedIn = Boolean(user);
       document.getElementById("auth-section").classList.toggle("hidden", isLoggedIn);
@@ -1540,11 +1261,8 @@
         return;
       }
       const verified = Boolean(user.emailVerified);
-      document.getElementById("verify-gate").classList.toggle("hidden", verified);
-      document.getElementById("dashboard-section").classList.toggle("hidden", !verified);
-      document.getElementById("top-students-count-badge").classList.toggle("hidden", !verified);
-      document.getElementById("btn-resend-verify").classList.toggle("hidden", verified);
-      document.getElementById("btn-check-verified").classList.toggle("hidden", verified);
+      ["verify-gate", "btn-resend-verify", "btn-check-verified"].forEach((id) => document.getElementById(id).classList.toggle("hidden", verified));
+      ["dashboard-section", "top-students-count-badge"].forEach((id) => document.getElementById(id).classList.toggle("hidden", !verified));
 
       unsubDirector = onSnapshot(doc(db, "school_directors", user.uid), async (snap) => {
         const d = snap.exists() ? snap.data() : {};
