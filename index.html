@@ -493,6 +493,12 @@
     const safeFileName = (v, fallback = "ملف") =>
       String(v || fallback).replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").trim() || fallback;
 
+    function formatSchoolAdminLabel(schoolName, email) {
+      const sName = String(schoolName || "").trim();
+      const adminMail = String(email || "").trim().toLowerCase();
+      return `إدارة المدرسة: ${adminMail}: ${sName}`;
+    }
+
     function localTodayISO() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -1195,12 +1201,41 @@
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
         createdUser = cred.user;
+        const adminLabel = formatSchoolAdminLabel(schoolName, email);
         await runTransaction(db, async (tx) => {
           const schoolRef = doc(db, "schools", schoolNum);
           if ((await tx.get(schoolRef)).exists()) throw new Error("SCHOOL_NUM_TAKEN");
-          tx.set(schoolRef, { schoolNum, schoolName, adminEmail: email, adminUid: cred.user.uid, role: "school_admin", accountType: "school_management", createdAt: Date.now(), updatedAt: Date.now() });
-          tx.set(doc(db, "school_directors", cred.user.uid), { uid: cred.user.uid, schoolName, schoolNum, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
-          tx.set(doc(db, "users", cred.user.uid), { uid: cred.user.uid, schoolName, schoolNum, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
+          tx.set(schoolRef, {
+            schoolNum,
+            schoolName,
+            "إدارة المدرسة": adminLabel,
+            adminEmail: email,
+            adminUid: cred.user.uid,
+            role: "school_admin",
+            accountType: "school_management",
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          });
+          tx.set(doc(db, "school_directors", cred.user.uid), {
+            uid: cred.user.uid,
+            schoolName,
+            "إدارة المدرسة": adminLabel,
+            schoolNum,
+            email,
+            role: "school_admin",
+            accountType: "school_management",
+            createdAt: Date.now()
+          });
+          tx.set(doc(db, "users", cred.user.uid), {
+            uid: cred.user.uid,
+            schoolName,
+            "إدارة المدرسة": adminLabel,
+            schoolNum,
+            email,
+            role: "school_admin",
+            accountType: "school_management",
+            createdAt: Date.now()
+          });
         });
         await sendVerificationEmail(cred.user, "auth");
       } catch (err) {
