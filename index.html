@@ -756,6 +756,15 @@
       const { firstName, lastName } = getTeacherNameParts(teacherRecord);
       return (firstName || lastName) ? `الاسم: ${firstName || "—"} | اللقب: ${lastName || "—"}` : `الاسم واللقب: ${String(fallbackFullName || "—").trim() || "—"}`;
     }
+    function getTeacherLevelText(teacherRecord, rows = []) {
+      const nested = teacherRecord?.teacher && typeof teacherRecord.teacher === "object" ? teacherRecord.teacher : {};
+      const src = { ...nested, ...(teacherRecord || {}) };
+      const explicitLevel = String(
+        src.classNum || src.level || src.grade || src.studyLevel || src.schoolLevel || src.section || ""
+      ).trim();
+      const derivedLevels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
+      return explicitLevel || (derivedLevels.length ? derivedLevels.join("، ") : "—");
+    }
 
     const gearBtn = document.getElementById("btn-gear");
     const gearMenu = document.getElementById("gear-menu");
@@ -1181,12 +1190,12 @@
         const pins = new Set([normalizePin(rawPin1), normalizePin(rawPin2)].filter(Boolean));
         const fullName = getTeacherFullName(t, "—");
         const rows = getStudentsForTeacherPins(pins);
-        const levels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
+        const levelText = getTeacherLevelText(t, rows);
         sections.push({
           key: `t_${t.id || t.uid || fullName}`, teacherRecord: t, teacherName: fullName,
           pinLabel: [rawPin1, rawPin2].filter(Boolean).join(" / ") || "—",
           teacherPartsLabel: formatTeacherNamePartsLabel(t, fullName),
-          levelText: levels.length ? levels.join("، ") : "—", dateVal, rows, logsForDate
+          levelText, dateVal, rows, logsForDate
         });
       }
       return sections;
@@ -1340,9 +1349,7 @@
         const pinLabel = [rawPin1, rawPin2].filter(Boolean).join(" / ") || "—";
         const pinsSet = new Set([normalizePin(rawPin1), normalizePin(rawPin2)].filter(Boolean));
         const rows = getStudentsForTeacherPins(pinsSet);
-        const derivedLevels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
-        const explicitLevel = String(t.classNum || t.level || t.grade || "").trim();
-        const levelText = explicitLevel || (derivedLevels.length ? derivedLevels.join("، ") : "—");
+        const levelText = getTeacherLevelText(t, rows);
         return `
           <tr>
             <td>${fullName}</td>
