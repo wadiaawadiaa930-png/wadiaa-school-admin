@@ -947,7 +947,7 @@
       const pinFilter = normalizePin(document.getElementById("f-pin").value);
       const studentNoFilter = cleanDigits(document.getElementById("f-student-no").value);
       const nameFilter = document.getElementById("f-name").value.trim().toLowerCase();
-      const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum || s.schoolId) === schoolFilter));
+      const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum) === schoolFilter));
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
       const wrapEl = document.getElementById("students-table-wrap");
@@ -1181,26 +1181,26 @@
     function startRealtimeAttendanceListeners(schoolNum) {
       stopRealtimeListeners();
       const qValues = getSchoolQueryValues(schoolNum);
+      const listenerErrors = new Map();
 
-      const bindCollection = (colName, setter, errBucket) =>
+      const bindCollection = (colName, setter) =>
         onSnapshot(
           query(collection(db, colName), where("schoolNum", "in", qValues)),
           (snap) => {
-            errBucket.delete(colName);
+            listenerErrors.delete(colName);
             setter(snap.docs.map((d) => ({ id: d.id, _mergeKey: `${colName}_${d.id}`, ...d.data() })));
             renderTeachersAccordion();
           },
           (err) => {
-            errBucket.set(colName, err?.code || err?.message || "error");
-            const notes = Array.from(errBucket.entries()).map(([k, v]) => `${k}: ${v}`).join(" | ");
+            listenerErrors.set(colName, err?.code || err?.message || "error");
+            const notes = Array.from(listenerErrors.entries()).map(([k, v]) => `${k}: ${v}`).join(" | ");
             if (notes) setExportStatus(`تعذر الاستماع اللحظي لبعض مجموعات التقارير (${notes}).`, true);
           }
         );
 
-      const listenerErrors = new Map();
-      unsubAttendanceLogs = bindCollection("attendance_logs", (rows) => { attendanceLogs = rows; }, listenerErrors);
-      unsubSchoolReports = bindCollection("school_reports", (rows) => { schoolReports = rows; }, listenerErrors);
-      unsubTeacherReports = bindCollection("teacher_reports", (rows) => { teacherReports = rows; }, listenerErrors);
+      unsubAttendanceLogs = bindCollection("attendance_logs", (rows) => { attendanceLogs = rows; });
+      unsubSchoolReports = bindCollection("school_reports", (rows) => { schoolReports = rows; });
+      unsubTeacherReports = bindCollection("teacher_reports", (rows) => { teacherReports = rows; });
     }
 
     async function loadSubAttendanceForStudents(studentDocs) {
@@ -1217,7 +1217,7 @@
               studentUid: st.id,
               studentId: st.id,
               studentNum: st.studentNum || st.studentNumber || "",
-              schoolNum: st.schoolNum || st.schoolId || director.schoolNum,
+              schoolNum: st.schoolNum || director.schoolNum,
               ...d.data()
             });
           });
@@ -1237,28 +1237,26 @@
         return Array.from(map.values());
       };
 
-      const safeQueryBySchool = async (colName, fields = ["schoolNum", "schoolId"]) => {
+      const safeQueryBySchool = async (colName) => {
         const snaps = [];
         const qValues = getSchoolQueryValues(schoolNum);
-        for (const field of fields) {
-          for (const val of qValues) {
-            try {
-              snaps.push(await getDocs(query(collection(db, colName), where(field, "==", val))));
-            } catch (err) {
-              errors.push(`${colName}.${field}: ${err?.code || err?.message || "خطأ"}`);
-            }
+        for (const val of qValues) {
+          try {
+            snaps.push(await getDocs(query(collection(db, colName), where("schoolNum", "==", val))));
+          } catch (err) {
+            errors.push(`${colName}.schoolNum: ${err?.code || err?.message || "خطأ"}`);
           }
         }
         return mergeDocs(...snaps);
       };
 
       const [stRows, teacherRows, guardRows, attRows, schRepRows, tRepRows] = await Promise.all([
-        safeQueryBySchool("students", ["schoolNum", "schoolId"]),
-        safeQueryBySchool("school_teachers", ["schoolNum", "schoolId"]),
-        safeQueryBySchool("school_guards", ["schoolNum", "schoolId"]),
-        safeQueryBySchool("attendance_logs", ["schoolNum", "schoolId"]),
-        safeQueryBySchool("school_reports", ["schoolNum", "schoolId"]),
-        safeQueryBySchool("teacher_reports", ["schoolNum", "schoolId"])
+        safeQueryBySchool("students"),
+        safeQueryBySchool("school_teachers"),
+        safeQueryBySchool("school_guards"),
+        safeQueryBySchool("attendance_logs"),
+        safeQueryBySchool("school_reports"),
+        safeQueryBySchool("teacher_reports")
       ]);
 
       studentsList = stRows;
@@ -1446,7 +1444,7 @@
 
       unsubDirector = onSnapshot(doc(db, "school_directors", user.uid), async (snap) => {
         const d = snap.exists() ? snap.data() : {};
-        director = { schoolNum: cleanDigits(d.schoolNum || d.schoolId), schoolName: d.schoolName || "", email: user.email || d.email || "" };
+        director = { schoolNum: cleanDigits(d.schoolNum), schoolName: d.schoolName || "", email: user.email || d.email || "" };
         document.getElementById("gear-school-name").textContent = director.schoolName || "—";
         document.getElementById("gear-school-num").textContent = director.schoolNum || "—";
         document.getElementById("gear-email").textContent = director.email || "—";
