@@ -134,11 +134,6 @@
     .attendance-table th:first-child, .attendance-table td:first-child,
     .attendance-table th:nth-child(2), .attendance-table td:nth-child(2) { text-align: right; }
 
-    .diag-bar {
-      margin-top: 10px; padding: 9px 12px; border-radius: 11px;
-      background: #f4f8fc; border: 1px solid var(--border);
-      color: var(--navy); font-size: 12.5px; font-weight: 700; line-height: 1.7;
-    }
     .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; white-space: pre-line; }
     .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
@@ -348,8 +343,8 @@
     <section id="dashboard-section" class="hidden">
       <nav class="tabs">
         <button class="tab-btn active" data-view="students" type="button">التلاميذ</button>
-        <button class="tab-btn" data-view="teachers" type="button">المعلمون</button>
-        <button class="tab-btn" data-view="guards" type="button">الحراس</button>
+        <button class="tab-btn" data-view="teachers" type="button">تقرير الحضور</button>
+        <button class="tab-btn" data-view="guards" type="button">طاقم الإدارة</button>
       </nav>
 
       <section id="view-students" class="card">
@@ -372,33 +367,55 @@
 
       <section id="view-teachers" class="card hidden">
         <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:0;">
-          <h2 style="margin:0;color:var(--navy);font-size:17px;">المعلمون وتقرير الحضور</h2>
+          <h2 style="margin:0;color:var(--navy);font-size:17px;">تقرير الحضور</h2>
           <div class="row-actions" style="margin:0;">
             <input id="report-date" type="date" style="padding:8px 10px;border-radius:10px;border:1px solid var(--border);" />
             <button id="btn-download-report" class="btn primary" type="button">تحميل تقرير الشامل</button>
           </div>
         </div>
-        <div id="attendance-diag" class="diag-bar">جاري فحص سجلات الحضور...</div>
         <div id="export-status" class="msg"></div>
         <div id="teachers-accordion-list" class="teacher-accordion-list"></div>
       </section>
 
-      <section id="view-guards" class="card hidden">
-        <div class="row-actions" style="justify-content:space-between;align-items:center;">
-          <h2 style="margin:0;color:var(--navy);font-size:17px;">حراس المدرسة</h2>
-          <span id="guards-limit-badge" class="badge" style="color:var(--navy);background:#eef3f8;border-color:var(--border);">0 / 4</span>
+      <section id="view-guards" class="hidden">
+        <div class="card">
+          <div class="row-actions" style="justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;color:var(--navy);font-size:17px;">حراس المدرسة</h2>
+            <span id="guards-limit-badge" class="badge" style="color:var(--navy);background:#eef3f8;border-color:var(--border);">0 / 4</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>الاسم واللقب</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="guards-tbody"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>الاسم واللقب</th>
-                <th>البريد الإلكتروني</th>
-                <th>إجراء</th>
-              </tr>
-            </thead>
-            <tbody id="guards-tbody"></tbody>
-          </table>
+
+        <div class="card">
+          <div class="row-actions" style="justify-content:space-between;align-items:center;">
+            <h2 style="margin:0;color:var(--navy);font-size:17px;">المعلمون</h2>
+            <span id="staff-teachers-count-badge" class="badge" style="color:var(--navy);background:#eef3f8;border-color:var(--border);">0</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>اسم ولقب المعلم</th>
+                  <th>رقم PIN</th>
+                  <th>المستوى الدراسي</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="staff-teachers-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
     </section>
@@ -1179,18 +1196,9 @@
 
     function renderTeachersAccordion() {
       const listEl = document.getElementById("teachers-accordion-list");
-      const diagEl = document.getElementById("attendance-diag");
       const dateVal = document.getElementById("report-date").value || localTodayISO();
       const allLogs = getAllMergedLogs();
       const logsForDate = allLogs.filter((l) => getLogDateKey(l) === dateVal);
-      const availableDates = [...new Set(allLogs.map(getLogDateKey).filter(Boolean))].sort().reverse();
-      const datesNote = logsForDate.length === 0 && availableDates.length
-        ? ` | تواريخ متوفرة في السجلات: ${availableDates.slice(0, 5).join(", ")}`
-        : "";
-
-      diagEl.textContent =
-        `التاريخ: ${dateVal} | التلاميذ: ${studentsList.length} | المعلمون: ${teachersList.length} | ` +
-        `سجلات اليوم المدمجة: ${logsForDate.length} (logs: ${attendanceLogs.length}, school_reports: ${schoolReports.length}, teacher_reports: ${teacherReports.length}, summaries: ${dailySummaries.length}, sub: ${subAttendanceLogs.length})${datesNote}`;
 
       const sections = buildTeacherReportSections(dateVal, logsForDate);
       if (!sections.length) {
@@ -1320,6 +1328,50 @@
       gBody.querySelectorAll("button[data-gid]").forEach((btn) => btn.addEventListener("click", async () => {
         if (!confirm("هل تريد حذف حساب هذا الحارس من قائمة المدرسة وتحرير المقعد؟")) return;
         await deleteDoc(doc(db, "school_guards", btn.dataset.gid)).catch(() => {});
+        await loadSchoolData(director.schoolNum);
+      }));
+
+      // --- قسم المعلمون داخل طاقم الإدارة ---
+      document.getElementById("staff-teachers-count-badge").textContent = String(teachersList.length);
+      const tBody = document.getElementById("staff-teachers-tbody");
+      tBody.innerHTML = teachersList.map((t) => {
+        const active = isAccountActive(t);
+        const docId = t.id || t.uid;
+        const fullName = getTeacherFullName(t, "معلم");
+        const rawPin1 = getTeacherPin(t);
+        const rawPin2 = String(t.pin2 || t.pin_2 || t.teacherPin2 || "").trim();
+        const pinLabel = [rawPin1, rawPin2].filter(Boolean).join(" / ") || "—";
+        const pinsSet = new Set([normalizePin(rawPin1), normalizePin(rawPin2)].filter(Boolean));
+        const rows = getStudentsForTeacherPins(pinsSet);
+        const derivedLevels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
+        const explicitLevel = String(t.classNum || t.level || t.grade || "").trim();
+        const levelText = explicitLevel || (derivedLevels.length ? derivedLevels.join("، ") : "—");
+        return `
+          <tr>
+            <td>${fullName}</td>
+            <td dir="ltr">${pinLabel}</td>
+            <td>${levelText}</td>
+            <td dir="ltr">${t.email || "—"}</td>
+            <td>
+              <button class="btn teal" type="button" data-t-enable="${docId}" ${active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>تفعيل الحساب</button>
+              <button class="btn amber" type="button" data-t-disable="${docId}" ${!active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>إيقاف الحساب</button>
+              <button class="btn danger" type="button" data-tid="${docId}">حذف الحساب</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5" style="text-align:center;">لا يوجد معلمون مسجلون لهذه المدرسة.</td></tr>`;
+
+      tBody.querySelectorAll("button[data-t-enable]").forEach((btn) => btn.addEventListener("click", async () => {
+        await updateDoc(doc(db, "school_teachers", btn.dataset.tEnable), { enabled: true, subscriptionSuspended: false, accountStatus: "active", updatedAt: Date.now() }).catch(() => {});
+        await loadSchoolData(director.schoolNum);
+      }));
+      tBody.querySelectorAll("button[data-t-disable]").forEach((btn) => btn.addEventListener("click", async () => {
+        await updateDoc(doc(db, "school_teachers", btn.dataset.tDisable), { enabled: false, subscriptionSuspended: true, accountStatus: "suspended", updatedAt: Date.now() }).catch(() => {});
+        await loadSchoolData(director.schoolNum);
+      }));
+      tBody.querySelectorAll("button[data-tid]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (!confirm("هل تريد حذف حساب هذا المعلم من قائمة المدرسة؟")) return;
+        await deleteDoc(doc(db, "school_teachers", btn.dataset.tid)).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
     }
