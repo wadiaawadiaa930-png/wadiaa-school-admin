@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>وديعة — إدارة المدرسة | WADIAA</title>
+  <title>إدارة المدرسة</title>
 
   <meta name="theme-color" content="#0b2d4d" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -245,7 +245,7 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>وديعة — إدارة المدرسة</h1>
+      <h1>إدارة المدرسة</h1>
       <span id="top-students-count-badge" class="badge hidden">عدد التلاميذ: <strong id="top-students-count">0</strong></span>
     </div>
     <div id="session-controls" class="row-actions hidden" style="margin:0;align-items:center;">
@@ -421,7 +421,6 @@
     </section>
   </main>
 
-  <!-- نافذة التحقق من كلمة المرور لفتح الترس -->
   <div id="gear-auth-modal" class="modal-backdrop hidden" style="z-index:90;">
     <div class="modal-card" style="max-width:380px;">
       <div class="row-actions" style="justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -549,8 +548,8 @@
       measurementId: "G-8KH30YTMGS"
     };
 
-    const app = getApps().find((a) => a.name === "wadiaa-school-admin-app")
-      || initializeApp(firebaseConfig, "wadiaa-school-admin-app");
+    const app = getApps().find((a) => a.name === "school-admin-app")
+      || initializeApp(firebaseConfig, "school-admin-app");
     const auth = getAuth(app);
     auth.languageCode = "ar";
     const db = getFirestore(app);
@@ -758,7 +757,6 @@
       return (firstName || lastName) ? `الاسم: ${firstName || "—"} | اللقب: ${lastName || "—"}` : `الاسم واللقب: ${String(fallbackFullName || "—").trim() || "—"}`;
     }
 
-    // --- قفل الترس بكلمة المرور ---
     const gearBtn = document.getElementById("btn-gear");
     const gearMenu = document.getElementById("gear-menu");
     const gearAuthModal = document.getElementById("gear-auth-modal");
@@ -1273,7 +1271,7 @@
       if (!window.html2canvas || !window.jspdf?.jsPDF || !window.JSZip) { fallbackPrint(sections); return; }
       btn.disabled = true;
       const staging = document.getElementById("pdf-staging");
-      const folderName = safeFileName(`${director.schoolName || "وديعة"}_${dateVal}`);
+      const folderName = safeFileName(`${director.schoolName || "المدرسة"}_${dateVal}`);
       try {
         const zip = new window.JSZip();
         const folder = zip.folder(folderName);
@@ -1331,7 +1329,6 @@
         await loadSchoolData(director.schoolNum);
       }));
 
-      // --- قسم المعلمون داخل طاقم الإدارة ---
       document.getElementById("staff-teachers-count-badge").textContent = String(teachersList.length);
       const tBody = document.getElementById("staff-teachers-tbody");
       tBody.innerHTML = teachersList.map((t) => {
@@ -1498,7 +1495,6 @@
       document.getElementById("form-signup").classList.remove("hidden"); document.getElementById("form-login").classList.add("hidden");
     });
 
-    // --- تبديل الإدخال اليدوي / التلقائي في التسجيل ---
     const manualModeCheckbox = document.getElementById("r-manual-mode");
     const manualNumWrap = document.getElementById("r-school-num-wrap");
     const manualNumInput = document.getElementById("r-school-num");
@@ -1683,7 +1679,6 @@
       await reauthenticateWithCredential(currentUser, cred);
     }
 
-    // --- تغيير اسم المدرسة داخل الترس ---
     document.getElementById("btn-change-school-name").addEventListener("click", async () => {
       const newName = document.getElementById("gear-new-school-name").value.trim();
       if (!newName) return setGearMsg("أدخل اسم المدرسة الجديد.", true);
@@ -1765,7 +1760,6 @@
     document.getElementById("btn-check-verified").addEventListener("click", refreshVerification);
     document.getElementById("gate-btn-refresh").addEventListener("click", refreshVerification);
 
-    // --- حذف حساب المدير مع إبقاء المدرسة محجوزة ---
     document.getElementById("btn-delete-director").addEventListener("click", async () => {
       if (!currentUser || !confirm("سيتم حذف حساب الإدارة، ويبقى رقم المدرسة محجوزاً بكامل بياناته لإمكانية استرجاعه لاحقاً. متابعة؟")) return;
       stopAllListeners();
