@@ -315,7 +315,7 @@
           <div id="r-school-lookup-hint" class="lookup-hint"></div>
         </div>
 
-        <div class="f">
+        <div id="r-school-name-wrap" class="f">
           <label>اسم المدرسة</label>
           <input id="r-school-name" type="text" required placeholder="أدخل اسم المدرسة" />
         </div>
@@ -1498,6 +1498,7 @@
     const manualModeCheckbox = document.getElementById("r-manual-mode");
     const manualNumWrap = document.getElementById("r-school-num-wrap");
     const manualNumInput = document.getElementById("r-school-num");
+    const schoolNameWrap = document.getElementById("r-school-name-wrap");
     const schoolNameInput = document.getElementById("r-school-name");
     const lookupHintEl = document.getElementById("r-school-lookup-hint");
 
@@ -1512,10 +1513,14 @@
       const isManual = manualModeCheckbox.checked;
       manualNumWrap.classList.toggle("hidden", !isManual);
       manualNumInput.required = isManual;
+
+      schoolNameWrap.classList.toggle("hidden", isManual);
+      schoolNameInput.required = !isManual;
+      schoolNameInput.value = "";
+
       resetLookupUI();
       if (!isManual) {
         manualNumInput.value = "";
-        schoolNameInput.value = "";
       } else {
         manualNumInput.focus();
       }
@@ -1538,21 +1543,16 @@
             manualLookupState = "not_found";
             lookupHintEl.textContent = "هذا الرقم غير محجوز مسبقاً — يمكنك إنشاء المدرسة بهذا الرقم أو إلغاء الخيار اليدوي للتوليد التلقائي.";
             lookupHintEl.className = "lookup-hint info";
-            schoolNameInput.readOnly = false;
             return;
           }
           const data = snap.data() || {};
           const isFree = !data.adminUid || data.isDeleted === true;
           if (isFree) {
             manualLookupState = "reserved_free";
-            schoolNameInput.value = data.schoolName || "";
-            schoolNameInput.readOnly = true;
-            lookupHintEl.textContent = `تم العثور على المدرسة المحجوزة: "${data.schoolName || "—"}" وتم قفل خانة الاسم تلقائياً.`;
+            lookupHintEl.textContent = `تم العثور على المدرسة المحجوزة: "${data.schoolName || "—"}" وسيتم ربطها تلقائياً.`;
             lookupHintEl.className = "lookup-hint ok";
           } else {
             manualLookupState = "reserved_taken";
-            schoolNameInput.value = "";
-            schoolNameInput.readOnly = true;
             lookupHintEl.textContent = "هذا الرقم محجوز ونشط حالياً لحساب مدير آخر.";
             lookupHintEl.className = "lookup-hint err";
           }
@@ -1560,7 +1560,6 @@
           if (err?.code === "permission-denied") {
             lookupHintEl.textContent = "سيتم التحقق تلقائياً من رقم المدرسة فور إرسال طلب إنشاء الحساب.";
             lookupHintEl.className = "lookup-hint info";
-            schoolNameInput.readOnly = false;
           } else {
             lookupHintEl.textContent = `تعذر التحقق من الرقم: ${err?.code || "تأكد من صلاحيات قراءة schools"}`;
             lookupHintEl.className = "lookup-hint err";
@@ -1585,7 +1584,7 @@
 
       if (isManual && !manualNum) return showAuthMsg("أدخل رقم المدرسة أو ألغِ خيار الإدخال اليدوي.", true);
       if (isManual && manualLookupState === "reserved_taken") return showAuthMsg("رقم المدرسة هذا مستخدم حالياً لحساب نشط.", true);
-      if (!schoolName) return showAuthMsg("أدخل اسم المدرسة.", true);
+      if (!isManual && !schoolName) return showAuthMsg("أدخل اسم المدرسة.", true);
       if (!email.endsWith("@gmail.com")) return showAuthMsg("يرجى إدخال بريد Gmail صحيح.", true);
       if (pass !== document.getElementById("r-pass-confirm").value) return showAuthMsg("كلمتا المرور غير متطابقتين.", true);
 
@@ -1606,7 +1605,7 @@
             if (schoolSnap.exists()) {
               const sData = schoolSnap.data() || {};
               if (sData.adminUid && sData.isDeleted !== true) throw new Error("SCHOOL_NUM_TAKEN");
-              schoolName = sData.schoolName || schoolName;
+              schoolName = sData.schoolName || `مدرسة رقم ${manualNum}`;
               const adminLabel = formatSchoolAdminLabel(schoolName, email);
               tx.set(schoolRef, {
                 ...sData, schoolNum: manualNum, schoolName, "إدارة المدرسة": adminLabel,
@@ -1623,6 +1622,7 @@
               });
               return manualNum;
             } else {
+              schoolName = schoolName || `مدرسة رقم ${manualNum}`;
               const adminLabel = formatSchoolAdminLabel(schoolName, email);
               const mNumVal = Number(manualNum);
               if (mNumVal > lastNum) {
