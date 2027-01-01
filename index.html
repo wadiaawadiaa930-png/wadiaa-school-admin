@@ -123,7 +123,7 @@
     .attendance-table th:first-child, .attendance-table td:first-child,
     .attendance-table th:nth-child(2), .attendance-table td:nth-child(2) { text-align: right; }
 
-    .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; }
+    .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; white-space: pre-line; }
     .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
     .modal-backdrop {
@@ -517,18 +517,22 @@
     let unsubDirector = null;
     let unsubAttendanceLogs = null;
     let unsubSchoolReports = null;
+    let unsubTeacherReports = null;
     let director = { schoolNum: "", schoolName: "", email: "" };
     let studentsList = [];
     let teachersList = [];
     let guardsList = [];
     let attendanceLogs = [];
     let schoolReports = [];
+    let teacherReports = [];
+    let subAttendanceLogs = [];
     let resendCooldownUntil = 0;
     const openTeacherAccordions = new Set();
 
     function stopRealtimeListeners() {
       if (unsubAttendanceLogs) { unsubAttendanceLogs(); unsubAttendanceLogs = null; }
       if (unsubSchoolReports) { unsubSchoolReports(); unsubSchoolReports = null; }
+      if (unsubTeacherReports) { unsubTeacherReports(); unsubTeacherReports = null; }
     }
 
     function normalizeSignatureSrc(val) {
@@ -726,12 +730,31 @@
       return true;
     }
 
+    function toMillis(val) {
+      if (!val) return 0;
+      if (typeof val === "number") return val;
+      if (typeof val?.toMillis === "function") return val.toMillis();
+      if (typeof val?.seconds === "number") return val.seconds * 1000;
+      const parsed = Date.parse(String(val));
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
+
+    function getLogDateKey(log) {
+      if (log?.dayKey) return String(log.dayKey).slice(0, 10);
+      if (log?.dateKey) return String(log.dateKey).slice(0, 10);
+      if (log?.reportedAtIso) return String(log.reportedAtIso).slice(0, 10);
+      const ms = toMillis(log?.timestamp || log?.createdAt || log?.clientTimestamp);
+      if (ms) {
+        const dt = new Date(ms);
+        return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+      }
+      return localTodayISO();
+    }
+
     function formatHMS(log) {
       if (log?.timeStr) return String(log.timeStr).trim();
-      if (log?.timestamp) {
-        const dt = new Date(log.timestamp);
-        if (!Number.isNaN(dt.getTime())) return dt.toTimeString().slice(0, 8);
-      }
+      const ms = toMillis(log?.timestamp || log?.createdAt || log?.clientTimestamp);
+      if (ms) return new Date(ms).toTimeString().slice(0, 8);
       return "—";
     }
     function getMins(log) {
@@ -742,11 +765,25 @@
       }
       return 0;
     }
+
+    function mapStatusArabic(rawStatus) {
+      const st = String(rawStatus || "").trim().toLowerCase();
+      if (st === "present" || st === "حاضر") return "حاضر";
+      if (st === "absent" || st === "غائب") return "غائب";
+      if (st === "late" || st === "متأخر") return "متأخر";
+      return String(rawStatus || "").trim();
+    }
+
     function computeStudentAttendance(student, dateVal, logsForDate) {
       const sNo = cleanDigits(student.studentNum || student.studentNumber || "");
+      const sId = String(student.id || student.uid || "").trim();
       const sLogs = logsForDate
-        .filter((l) => l.studentUid === student.id || (sNo && cleanDigits(l.studentNum || l.studentNumber || "") === sNo))
-        .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        .filter((l) => {
+          const lSid = String(l.studentUid || l.studentId || "").trim();
+          const lNo = cleanDigits(l.studentNum || l.studentNumber || "");
+          return (sId && lSid === sId) || (sNo && lNo === sNo);
+        })
+        .sort((a, b) => toMillis(a.timestamp || a.createdAt || a.clientTimestamp) - toMillis(b.timestamp || b.createdAt || b.clientTimestamp));
 
       let morningIn = "—", morningOut = "—", eveningIn = "—", eveningOut = "—";
       let explicitStatus = "";
@@ -757,8 +794,8 @@
       if (embedded.morningIn || embedded.morningEntryTime) morningIn = embedded.morningIn || embedded.morningEntryTime;
       if (embedded.morningOut || embedded.morningExitTime) morningOut = embedded.morningOut || embedded.morningExitTime;
       if (embedded.eveningIn || embedded.eveningEntryTime) eveningIn = embedded.eveningIn || embedded.eveningEntryTime;
-      if (embedded.eveningOut || embedded.eveningExitTime) eveningOut = embedded.eveningExitTime || embedded.eveningOut;
-      if (embedded.status) explicitStatus = String(embedded.status).trim();
+      if (embedded.eveningOut || embedded.eveningExitTime) eveningOut = embedded.eveningOut || embedded.eveningExitTime;
+      if (embedded.status) explicitStatus = mapStatusArabic(embedded.status);
 
       for (const l of sLogs) {
         const hms = formatHMS(l), mins = getMins(l);
@@ -776,7 +813,7 @@
         else if (l.action === "entry" && mins >= 13 * 60) eveningIn = hms;
         else if (l.action === "exit" && mins >= 13 * 60) eveningOut = hms;
 
-        if (l.status) explicitStatus = String(l.status).trim();
+        if (l.status) explicitStatus = mapStatusArabic(l.status);
       }
 
       const hasMorning = morningIn !== "—" || morningOut !== "—";
@@ -993,11 +1030,11 @@
 
     function getLogsForSelectedDate(dateVal) {
       const mergedMap = new Map();
-      for (const item of [...attendanceLogs, ...schoolReports]) {
-        const key = item.id || item.reportId || `${item.studentUid}_${item.stageKey}_${item.timeStr}`;
+      for (const item of [...attendanceLogs, ...schoolReports, ...teacherReports, ...subAttendanceLogs]) {
+        const key = item._mergeKey || item.id || item.reportId || `${item.studentUid || item.studentId}_${item.stageKey || item.status}_${formatHMS(item)}`;
         mergedMap.set(key, item);
       }
-      return Array.from(mergedMap.values()).filter((l) => (l.dayKey || l.dateKey || localTodayISO()) === dateVal);
+      return Array.from(mergedMap.values()).filter((l) => getLogDateKey(l) === dateVal);
     }
 
     function renderTeachersAccordion() {
@@ -1136,62 +1173,110 @@
       }));
     }
 
+    function getSchoolQueryValues(schoolNum) {
+      const sNum = Number(schoolNum);
+      return (!Number.isNaN(sNum) && String(sNum) === schoolNum) ? [schoolNum, sNum] : [schoolNum];
+    }
+
     function startRealtimeAttendanceListeners(schoolNum) {
       stopRealtimeListeners();
-      const sNum = Number(schoolNum);
-      const qValues = (!Number.isNaN(sNum) && String(sNum) === schoolNum) ? [schoolNum, sNum] : [schoolNum];
+      const qValues = getSchoolQueryValues(schoolNum);
 
-      unsubAttendanceLogs = onSnapshot(
-        query(collection(db, "attendance_logs"), where("schoolNum", "in", qValues)),
-        (snap) => {
-          attendanceLogs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderTeachersAccordion();
-        },
-        () => {}
-      );
+      const bindCollection = (colName, setter, errBucket) =>
+        onSnapshot(
+          query(collection(db, colName), where("schoolNum", "in", qValues)),
+          (snap) => {
+            errBucket.delete(colName);
+            setter(snap.docs.map((d) => ({ id: d.id, _mergeKey: `${colName}_${d.id}`, ...d.data() })));
+            renderTeachersAccordion();
+          },
+          (err) => {
+            errBucket.set(colName, err?.code || err?.message || "error");
+            const notes = Array.from(errBucket.entries()).map(([k, v]) => `${k}: ${v}`).join(" | ");
+            if (notes) setExportStatus(`تعذر الاستماع اللحظي لبعض مجموعات التقارير (${notes}).`, true);
+          }
+        );
 
-      unsubSchoolReports = onSnapshot(
-        query(collection(db, "school_reports"), where("schoolNum", "in", qValues)),
-        (snap) => {
-          schoolReports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          renderTeachersAccordion();
-        },
-        () => {}
-      );
+      const listenerErrors = new Map();
+      unsubAttendanceLogs = bindCollection("attendance_logs", (rows) => { attendanceLogs = rows; }, listenerErrors);
+      unsubSchoolReports = bindCollection("school_reports", (rows) => { schoolReports = rows; }, listenerErrors);
+      unsubTeacherReports = bindCollection("teacher_reports", (rows) => { teacherReports = rows; }, listenerErrors);
+    }
+
+    async function loadSubAttendanceForStudents(studentDocs) {
+      const targets = studentDocs.slice(0, 60);
+      const collected = [];
+      await Promise.all(targets.map(async (st) => {
+        if (!st?.id) return;
+        try {
+          const snap = await getDocs(collection(db, "students", st.id, "attendance"));
+          snap.forEach((d) => {
+            collected.push({
+              id: d.id,
+              _mergeKey: `sub_${st.id}_${d.id}`,
+              studentUid: st.id,
+              studentId: st.id,
+              studentNum: st.studentNum || st.studentNumber || "",
+              schoolNum: st.schoolNum || st.schoolId || director.schoolNum,
+              ...d.data()
+            });
+          });
+        } catch (_) {}
+      }));
+      subAttendanceLogs = collected;
     }
 
     async function loadSchoolData(schoolNum) {
       if (!schoolNum || !currentUser?.emailVerified) return;
       setStudentsDataMsg(""); setExportStatus("");
+      const errors = [];
+
       const mergeDocs = (...snaps) => {
         const map = new Map();
         for (const snap of snaps) snap?.docs.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
         return Array.from(map.values());
       };
-      const safeQueryBySchool = async (colName, fields = ["schoolNum"]) => {
+
+      const safeQueryBySchool = async (colName, fields = ["schoolNum", "schoolId"]) => {
         const snaps = [];
+        const qValues = getSchoolQueryValues(schoolNum);
         for (const field of fields) {
-          try { snaps.push(await getDocs(query(collection(db, colName), where(field, "==", schoolNum)))); } catch (_) {}
-          const numVal = Number(schoolNum);
-          if (!Number.isNaN(numVal) && String(numVal) === schoolNum) {
-            try { snaps.push(await getDocs(query(collection(db, colName), where(field, "==", numVal)))); } catch (_) {}
+          for (const val of qValues) {
+            try {
+              snaps.push(await getDocs(query(collection(db, colName), where(field, "==", val))));
+            } catch (err) {
+              errors.push(`${colName}.${field}: ${err?.code || err?.message || "خطأ"}`);
+            }
           }
         }
         return mergeDocs(...snaps);
       };
-      const [stRows, teacherRows, guardRows, attRows, repRows] = await Promise.all([
+
+      const [stRows, teacherRows, guardRows, attRows, schRepRows, tRepRows] = await Promise.all([
         safeQueryBySchool("students", ["schoolNum", "schoolId"]),
         safeQueryBySchool("school_teachers", ["schoolNum", "schoolId"]),
         safeQueryBySchool("school_guards", ["schoolNum", "schoolId"]),
         safeQueryBySchool("attendance_logs", ["schoolNum", "schoolId"]),
-        safeQueryBySchool("school_reports", ["schoolNum", "schoolId"])
+        safeQueryBySchool("school_reports", ["schoolNum", "schoolId"]),
+        safeQueryBySchool("teacher_reports", ["schoolNum", "schoolId"])
       ]);
+
       studentsList = stRows;
       teachersList = Array.from(new Map(teacherRows.map((t) => [t.uid || t.id, t])).values());
       guardsList = guardRows;
-      attendanceLogs = attRows;
-      schoolReports = repRows;
-      if (!studentsList.length && !teachersList.length) setStudentsDataMsg("لم يتم العثور على تلاميذ أو معلمين لهذا الرقم المدرسي بعد.", true);
+      attendanceLogs = attRows.map((r) => ({ ...r, _mergeKey: `attendance_logs_${r.id}` }));
+      schoolReports = schRepRows.map((r) => ({ ...r, _mergeKey: `school_reports_${r.id}` }));
+      teacherReports = tRepRows.map((r) => ({ ...r, _mergeKey: `teacher_reports_${r.id}` }));
+
+      await loadSubAttendanceForStudents(studentsList);
+
+      const uniqueErrs = [...new Set(errors)];
+      if (uniqueErrs.length) {
+        setStudentsDataMsg(`ملاحظة صلاحيات/استعلامات Firestore:\n${uniqueErrs.join("\n")}`, true);
+      } else if (!studentsList.length && !teachersList.length) {
+        setStudentsDataMsg("لم يتم العثور على تلاميذ أو معلمين لهذا الرقم المدرسي بعد.", true);
+      }
+
       renderStudents(); renderTeachersAccordion(); renderGuards();
       startRealtimeAttendanceListeners(schoolNum);
     }
@@ -1365,7 +1450,7 @@
         document.getElementById("gear-school-name").textContent = director.schoolName || "—";
         document.getElementById("gear-school-num").textContent = director.schoolNum || "—";
         document.getElementById("gear-email").textContent = director.email || "—";
-        if (user.emailVerified) await loadSchoolData(director.schoolNum);
+        if (user.emailVerified && director.schoolNum) await loadSchoolData(director.schoolNum);
       });
     });
   </script>
