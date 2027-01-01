@@ -123,6 +123,11 @@
     .attendance-table th:first-child, .attendance-table td:first-child,
     .attendance-table th:nth-child(2), .attendance-table td:nth-child(2) { text-align: right; }
 
+    .diag-bar {
+      margin-top: 10px; padding: 9px 12px; border-radius: 11px;
+      background: #f4f8fc; border: 1px solid var(--border);
+      color: var(--navy); font-size: 12.5px; font-weight: 700;
+    }
     .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; white-space: pre-line; }
     .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .msg.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
@@ -343,6 +348,7 @@
             <button id="btn-download-report" class="btn primary" type="button">تحميل تقرير الشامل</button>
           </div>
         </div>
+        <div id="attendance-diag" class="diag-bar">جاري فحص سجلات الحضور...</div>
         <div id="export-status" class="msg"></div>
         <div id="teachers-accordion-list" class="teacher-accordion-list"></div>
       </section>
@@ -501,12 +507,9 @@
       const adminMail = String(email || "").trim().toLowerCase();
       return adminMail ? `إدارة المدرسة: ${adminMail}: ${sName}` : `إدارة المدرسة: ${sName}`;
     }
-
     function formatSchoolPrefix(schoolName) {
-      const sName = String(schoolName || "").trim() || "—";
-      return `إدارة المدرسة: ${sName}`;
+      return `إدارة المدرسة: ${String(schoolName || "").trim() || "—"}`;
     }
-
     function localTodayISO() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -518,6 +521,7 @@
     let unsubAttendanceLogs = null;
     let unsubSchoolReports = null;
     let unsubTeacherReports = null;
+    let unsubSummaries = null;
     let director = { schoolNum: "", schoolName: "", email: "" };
     let studentsList = [];
     let teachersList = [];
@@ -525,14 +529,14 @@
     let attendanceLogs = [];
     let schoolReports = [];
     let teacherReports = [];
+    let dailySummaries = [];
     let subAttendanceLogs = [];
     let resendCooldownUntil = 0;
     const openTeacherAccordions = new Set();
 
     function stopRealtimeListeners() {
-      if (unsubAttendanceLogs) { unsubAttendanceLogs(); unsubAttendanceLogs = null; }
-      if (unsubSchoolReports) { unsubSchoolReports(); unsubSchoolReports = null; }
-      if (unsubTeacherReports) { unsubTeacherReports(); unsubTeacherReports = null; }
+      [unsubAttendanceLogs, unsubSchoolReports, unsubTeacherReports, unsubSummaries].forEach((fn) => fn && fn());
+      unsubAttendanceLogs = unsubSchoolReports = unsubTeacherReports = unsubSummaries = null;
     }
 
     function normalizeSignatureSrc(val) {
@@ -542,33 +546,25 @@
       }
       const s = String(val || "").trim();
       if (!s) return "";
-      if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(s) || /^https?:\/\//i.test(s) || s.startsWith("blob:")) {
-        return s;
-      }
+      if (/^data:image\/[a-zA-Z0-9.+-]+;base64,/.test(s) || /^https?:\/\//i.test(s) || s.startsWith("blob:")) return s;
       const compact = s.replace(/\s+/g, "");
-      if (/^[A-Za-z0-9+/=]{20,}$/.test(compact)) {
-        return `data:image/png;base64,${compact}`;
-      }
-      return "";
+      return /^[A-Za-z0-9+/=]{20,}$/.test(compact) ? `data:image/png;base64,${compact}` : "";
     }
 
     function setExportStatus(text, isErr = false) {
       const el = document.getElementById("export-status");
       if (!text) { el.className = "msg"; el.textContent = ""; return; }
-      el.textContent = text;
-      el.className = `msg ${isErr ? "err" : "ok"}`;
+      el.textContent = text; el.className = `msg ${isErr ? "err" : "ok"}`;
     }
     function setStudentsDataMsg(text, isErr = false) {
       const el = document.getElementById("students-data-msg");
       if (!text) { el.className = "msg"; el.textContent = ""; return; }
-      el.textContent = text;
-      el.className = `msg ${isErr ? "err" : "ok"}`;
+      el.textContent = text; el.className = `msg ${isErr ? "err" : "ok"}`;
     }
     function setGearMsg(text, isErr = false) {
       const el = document.getElementById("gear-msg");
       if (!text) { el.className = "msg"; el.textContent = ""; return; }
-      el.textContent = text;
-      el.className = `msg ${isErr ? "err" : "ok"}`;
+      el.textContent = text; el.className = `msg ${isErr ? "err" : "ok"}`;
     }
     function calculateAgeText(dobStr) {
       const m = String(dobStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -593,33 +589,25 @@
       const sigs = [];
       const addSig = (owner, isMother, rawVal) => {
         const img = normalizeSignatureSrc(rawVal);
-        if (img && !sigs.some((x) => x.isMother === isMother && x.image === img)) {
-          sigs.push({ owner, isMother, image: img });
-        }
+        if (img && !sigs.some((x) => x.isMother === isMother && x.image === img)) sigs.push({ owner, isMother, image: img });
       };
-
       if (Array.isArray(s.guardianSignatures)) {
-        s.guardianSignatures.forEach((x) => {
-          if (x && x.image) addSig(x.owner === "mother" ? "الأم" : "الأب", x.owner === "mother", x.image);
-        });
+        s.guardianSignatures.forEach((x) => { if (x && x.image) addSig(x.owner === "mother" ? "الأم" : "الأب", x.owner === "mother", x.image); });
       }
       const sigObj = (s.signatures && typeof s.signatures === "object") ? s.signatures : {};
       const pSigObj = (parentDoc.signatures && typeof parentDoc.signatures === "object") ? parentDoc.signatures : {};
-
       [
         s.fatherSignature, s.fatherSig, s.fatherSignatureData, s.fatherSignatureUrl, s.parentSignature,
         sigObj.father, sigObj.fatherSignature, sigObj.fatherSig,
         parentDoc.fatherSignature, parentDoc.fatherSig, parentDoc.fatherSignatureData, parentDoc.fatherSignatureUrl,
         pSigObj.father, pSigObj.fatherSignature, pSigObj.fatherSig
       ].forEach((v) => addSig("الأب", false, v));
-
       [
         s.mts, s.MTS, s.motherMts, s.signatureMts, s.motherSignature, s.motherSig, s.motherSignatureData, s.motherSignatureUrl,
         sigObj.mts, sigObj.MTS, sigObj.mother, sigObj.motherSignature, sigObj.motherSig,
         parentDoc.mts, parentDoc.MTS, parentDoc.motherMts, parentDoc.signatureMts, parentDoc.motherSignature, parentDoc.motherSig, parentDoc.motherSignatureData, parentDoc.motherSignatureUrl,
         pSigObj.mts, pSigObj.MTS, pSigObj.mother, pSigObj.motherSignature, pSigObj.motherSig
       ].forEach((v) => addSig("الأم", true, v));
-
       return sigs;
     }
 
@@ -739,10 +727,25 @@
       return Number.isNaN(parsed) ? 0 : parsed;
     }
 
+    function normalizeDateKey(raw) {
+      const s = String(raw || "").trim();
+      const isoMatch = s.match(/(\d{4}-\d{2}-\d{2})/);
+      if (isoMatch) return isoMatch[1];
+      const slashMatch = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+      if (slashMatch) {
+        const d = slashMatch[1].padStart(2, "0");
+        const m = slashMatch[2].padStart(2, "0");
+        return `${slashMatch[3]}-${m}-${d}`;
+      }
+      return "";
+    }
+
     function getLogDateKey(log) {
-      if (log?.dayKey) return String(log.dayKey).slice(0, 10);
-      if (log?.dateKey) return String(log.dateKey).slice(0, 10);
-      if (log?.reportedAtIso) return String(log.reportedAtIso).slice(0, 10);
+      const candidates = [log?.dayKey, log?.dateKey, log?.date, log?.reportDate, log?.day, log?.reportedAtIso];
+      for (const c of candidates) {
+        const k = normalizeDateKey(c);
+        if (k) return k;
+      }
       const ms = toMillis(log?.timestamp || log?.createdAt || log?.clientTimestamp);
       if (ms) {
         const dt = new Date(ms);
@@ -753,6 +756,7 @@
 
     function formatHMS(log) {
       if (log?.timeStr) return String(log.timeStr).trim();
+      if (log?.time) return String(log.time).trim();
       const ms = toMillis(log?.timestamp || log?.createdAt || log?.clientTimestamp);
       if (ms) return new Date(ms).toTimeString().slice(0, 8);
       return "—";
@@ -769,9 +773,51 @@
     function mapStatusArabic(rawStatus) {
       const st = String(rawStatus || "").trim().toLowerCase();
       if (st === "present" || st === "حاضر") return "حاضر";
-      if (st === "absent" || st === "غائب") return "غائب";
+      if (st === "absent" || st === "غائب" || st === "غياب") return "غائب";
       if (st === "late" || st === "متأخر") return "متأخر";
+      if (st === "excused" || st === "غائب مبرر") return "غائب مبرر";
       return String(rawStatus || "").trim();
+    }
+
+    function expandReportItems(rawItems, parentDoc) {
+      const out = [];
+      const pushEntry = (entry) => {
+        if (!entry || typeof entry !== "object") return;
+        out.push({
+          ...parentDoc,
+          ...entry,
+          dayKey: entry.dayKey || entry.dateKey || parentDoc.dayKey || parentDoc.dateKey || parentDoc.date || "",
+          studentUid: entry.studentUid || entry.studentId || entry.sid || entry.uid || parentDoc.studentUid || "",
+          studentNum: entry.studentNum || entry.studentNumber || entry.code || entry.studentCode || parentDoc.studentNum || "",
+          _mergeKey: `${parentDoc._mergeKey || "rep"}_${entry.studentUid || entry.studentId || entry.studentNum || entry.id || out.length}`
+        });
+      };
+
+      for (const field of ["records", "entries", "items", "students", "rows", "attendanceLogs"]) {
+        const val = rawItems[field];
+        if (Array.isArray(val)) val.forEach(pushEntry);
+        else if (val && typeof val === "object") {
+          Object.entries(val).forEach(([k, v]) => {
+            if (v && typeof v === "object") pushEntry({ studentUid: v.studentUid || k, ...v });
+          });
+        }
+      }
+      return out;
+    }
+
+    function getLogsForSelectedDate(dateVal) {
+      const mergedMap = new Map();
+      const allSources = [...attendanceLogs, ...schoolReports, ...teacherReports, ...dailySummaries, ...subAttendanceLogs];
+
+      for (const item of allSources) {
+        const key = item._mergeKey || item.id || item.reportId || `${item.studentUid || item.studentId}_${item.stageKey || item.status}_${formatHMS(item)}`;
+        mergedMap.set(key, item);
+        const expanded = expandReportItems(item, item);
+        for (const sub of expanded) {
+          mergedMap.set(sub._mergeKey, sub);
+        }
+      }
+      return Array.from(mergedMap.values()).filter((l) => getLogDateKey(l) === dateVal);
     }
 
     function computeStudentAttendance(student, dateVal, logsForDate) {
@@ -779,8 +825,8 @@
       const sId = String(student.id || student.uid || "").trim();
       const sLogs = logsForDate
         .filter((l) => {
-          const lSid = String(l.studentUid || l.studentId || "").trim();
-          const lNo = cleanDigits(l.studentNum || l.studentNumber || "");
+          const lSid = String(l.studentUid || l.studentId || l.sid || "").trim();
+          const lNo = cleanDigits(l.studentNum || l.studentNumber || l.code || l.studentCode || "");
           return (sId && lSid === sId) || (sNo && lNo === sNo);
         })
         .sort((a, b) => toMillis(a.timestamp || a.createdAt || a.clientTimestamp) - toMillis(b.timestamp || b.createdAt || b.clientTimestamp));
@@ -1028,19 +1074,16 @@
       return sections;
     }
 
-    function getLogsForSelectedDate(dateVal) {
-      const mergedMap = new Map();
-      for (const item of [...attendanceLogs, ...schoolReports, ...teacherReports, ...subAttendanceLogs]) {
-        const key = item._mergeKey || item.id || item.reportId || `${item.studentUid || item.studentId}_${item.stageKey || item.status}_${formatHMS(item)}`;
-        mergedMap.set(key, item);
-      }
-      return Array.from(mergedMap.values()).filter((l) => getLogDateKey(l) === dateVal);
-    }
-
     function renderTeachersAccordion() {
       const listEl = document.getElementById("teachers-accordion-list");
+      const diagEl = document.getElementById("attendance-diag");
       const dateVal = document.getElementById("report-date").value || localTodayISO();
       const logsForDate = getLogsForSelectedDate(dateVal);
+
+      diagEl.textContent =
+        `التاريخ: ${dateVal} | التلاميذ: ${studentsList.length} | المعلمون: ${teachersList.length} | ` +
+        `سجلات اليوم المدمجة: ${logsForDate.length} (logs: ${attendanceLogs.length}, school_reports: ${schoolReports.length}, teacher_reports: ${teacherReports.length}, summaries: ${dailySummaries.length}, sub: ${subAttendanceLogs.length})`;
+
       const sections = buildTeacherReportSections(dateVal, logsForDate);
       if (!sections.length) {
         listEl.innerHTML = `<div style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-weight:700;">لا يوجد معلمون مسجلون لهذه المدرسة.</div>`;
@@ -1201,10 +1244,11 @@
       unsubAttendanceLogs = bindCollection("attendance_logs", (rows) => { attendanceLogs = rows; });
       unsubSchoolReports = bindCollection("school_reports", (rows) => { schoolReports = rows; });
       unsubTeacherReports = bindCollection("teacher_reports", (rows) => { teacherReports = rows; });
+      unsubSummaries = bindCollection("attendance_daily_summaries", (rows) => { dailySummaries = rows; });
     }
 
     async function loadSubAttendanceForStudents(studentDocs) {
-      const targets = studentDocs.slice(0, 60);
+      const targets = studentDocs.slice(0, 80);
       const collected = [];
       await Promise.all(targets.map(async (st) => {
         if (!st?.id) return;
@@ -1250,13 +1294,14 @@
         return mergeDocs(...snaps);
       };
 
-      const [stRows, teacherRows, guardRows, attRows, schRepRows, tRepRows] = await Promise.all([
+      const [stRows, teacherRows, guardRows, attRows, schRepRows, tRepRows, sumRows] = await Promise.all([
         safeQueryBySchool("students"),
         safeQueryBySchool("school_teachers"),
         safeQueryBySchool("school_guards"),
         safeQueryBySchool("attendance_logs"),
         safeQueryBySchool("school_reports"),
-        safeQueryBySchool("teacher_reports")
+        safeQueryBySchool("teacher_reports"),
+        safeQueryBySchool("attendance_daily_summaries")
       ]);
 
       studentsList = stRows;
@@ -1265,6 +1310,7 @@
       attendanceLogs = attRows.map((r) => ({ ...r, _mergeKey: `attendance_logs_${r.id}` }));
       schoolReports = schRepRows.map((r) => ({ ...r, _mergeKey: `school_reports_${r.id}` }));
       teacherReports = tRepRows.map((r) => ({ ...r, _mergeKey: `teacher_reports_${r.id}` }));
+      dailySummaries = sumRows.map((r) => ({ ...r, _mergeKey: `summaries_${r.id}` }));
 
       await loadSubAttendanceForStudents(studentsList);
 
