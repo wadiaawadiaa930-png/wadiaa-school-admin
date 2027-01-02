@@ -223,7 +223,18 @@
     .social-icon-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 12px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
     .social-icon-btn.disabled { opacity: 0.42; pointer-events: none; background: #f8fafc; }
     .social-icon-btn svg { width: 24px; height: 24px; }
-    .owner-tag { padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+    .extra-contacts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+    .extra-contacts-grid:empty { display: none; }
+    .extra-contact-tile {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #fff; color: var(--navy); text-decoration: none;
+    }
+    .extra-contact-tile:hover { border-color: var(--navy-2); background: #f4f8fc; }
+    .extra-contact-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .extra-contact-type { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .extra-contact-val { font-size: 12.5px; font-weight: 800; color: var(--navy); overflow-wrap: anywhere; }
+    .owner-tag { padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; flex-shrink: 0; }
     .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
     .manual-address-note { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: #fff; border: 1px dashed #cbd5e1; font-size: 12px; font-weight: 700; color: var(--navy); }
     .manual-address-note:empty { display: none; }
@@ -542,6 +553,7 @@
           <a id="ro-link-mail" class="social-icon-btn disabled" href="#"><svg viewBox="0 0 24 24" fill="#ea4335"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg><span>البريد</span><span id="ro-mail-badge" class="owner-tag">أب</span></a>
           <a id="ro-link-maps" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>الخريطة</span><span class="owner-tag">المنزل</span></a>
         </div>
+        <div id="ro-extra-contacts" class="extra-contacts-grid"></div>
         <div id="ro-address" class="manual-address-note"></div>
         <div id="ro-sig-grid" class="signatures-display-grid"></div>
       </section>
@@ -598,41 +610,15 @@
       String(v || fallback).replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").trim() || fallback;
 
     const LEVEL_MAP = {
-      "0": "تحضيري",
-      "تحضيري": "تحضيري",
-      "التحضيري": "تحضيري",
-      "1": "سنة أولى",
-      "سنة أولى": "سنة أولى",
-      "سنة اولى": "سنة أولى",
-      "السنة الأولى": "سنة أولى",
-      "سنة 1": "سنة أولى",
-      "2": "سنة ثانية",
-      "سنة ثانية": "سنة ثانية",
-      "سنة 2": "سنة ثانية",
-      "السنة الثانية": "سنة ثانية",
-      "3": "سنة ثالثة",
-      "سنة ثالثة": "سنة ثالثة",
-      "سنة 3": "سنة ثالثة",
-      "السنة الثالثة": "سنة ثالثة",
-      "4": "سنة رابعة",
-      "سنة رابعة": "سنة رابعة",
-      "سنة 4": "سنة رابعة",
-      "السنة الرابعة": "سنة رابعة",
-      "5": "سنة خامسة",
-      "سنة خامسة": "سنة خامسة",
-      "سنة 5": "سنة خامسة",
-      "السنة الخامسة": "سنة خامسة"
+      "0": "تحضيري", "تحضيري": "تحضيري", "التحضيري": "تحضيري",
+      "1": "سنة أولى", "سنة أولى": "سنة أولى", "سنة اولى": "سنة أولى", "السنة الأولى": "سنة أولى", "سنة 1": "سنة أولى",
+      "2": "سنة ثانية", "سنة ثانية": "سنة ثانية", "سنة 2": "سنة ثانية", "السنة الثانية": "سنة ثانية",
+      "3": "سنة ثالثة", "سنة ثالثة": "سنة ثالثة", "سنة 3": "سنة ثالثة", "السنة الثالثة": "سنة ثالثة",
+      "4": "سنة رابعة", "سنة رابعة": "سنة رابعة", "سنة 4": "سنة رابعة", "السنة الرابعة": "سنة رابعة",
+      "5": "سنة خامسة", "سنة خامسة": "سنة خامسة", "سنة 5": "سنة خامسة", "السنة الخامسة": "سنة خامسة"
     };
 
-    const LEVEL_ORDER = [
-      "تحضيري",
-      "سنة أولى",
-      "سنة ثانية",
-      "سنة ثالثة",
-      "سنة رابعة",
-      "سنة خامسة"
-    ];
-
+    const LEVEL_ORDER = ["تحضيري", "سنة أولى", "سنة ثانية", "سنة ثالثة", "سنة رابعة", "سنة خامسة"];
     const KNOWN_LEVEL_VALUES = new Set(LEVEL_ORDER);
 
     function getLevelOrderRank(levelText) {
@@ -657,13 +643,8 @@
 
     function splitValues(rawVal) {
       if (!rawVal) return [];
-      if (Array.isArray(rawVal)) {
-        return rawVal.flatMap(splitValues);
-      }
-      return String(rawVal)
-        .split(/[,،/|\n]+|\s+و\s+/i)
-        .map((v) => v.trim())
-        .filter(Boolean);
+      if (Array.isArray(rawVal)) return rawVal.flatMap(splitValues);
+      return String(rawVal).split(/[,،/|\n]+|\s+و\s+/i).map((v) => v.trim()).filter(Boolean);
     }
 
     function getLevelsList(rawVal) {
@@ -672,20 +653,14 @@
     }
 
     function getSectionsList(rawVal) {
-      const list = splitValues(rawVal).filter((v) => v && v !== "—");
-      return Array.from(new Set(list));
+      return Array.from(new Set(splitValues(rawVal).filter((v) => v && v !== "—")));
     }
 
     function parseSectionTokens(rawSection) {
-      if (Array.isArray(rawSection)) {
-        return rawSection.flatMap(parseSectionTokens);
-      }
+      if (Array.isArray(rawSection)) return rawSection.flatMap(parseSectionTokens);
       const str = String(rawSection || "").trim().toLowerCase();
       if (!str) return [];
-      const parts = str
-        .split(/[,،/|\-\s]+|\s+و\s+|\s+and\s+/i)
-        .map((p) => p.trim())
-        .filter(Boolean);
+      const parts = str.split(/[,،/|\-\s]+|\s+و\s+|\s+and\s+/i).map((p) => p.trim()).filter(Boolean);
       return Array.from(new Set([str, ...parts]));
     }
 
@@ -695,22 +670,15 @@
       const tokens = parseSectionTokens(rawSection);
       if (!tokens.length) return false;
       const qDigits = cleanDigits(q);
-      return tokens.some((tok) => {
-        if (tok === q || tok.includes(q)) return true;
-        if (qDigits && cleanDigits(tok) === qDigits) return true;
-        return false;
-      });
+      return tokens.some((tok) => tok === q || tok.includes(q) || (qDigits && cleanDigits(tok) === qDigits));
     }
 
     function formatStudentShortName(student) {
       const lastName = String(student?.lastName || "").trim();
       const firstName = String(student?.firstName || "").trim();
       const fallback = String(student?.fullName || "—").trim() || "—";
-
       const firstToken = firstName.split(/\s+/).filter(Boolean)[0] || "";
-      if (lastName || firstToken) {
-        return [lastName, firstToken].filter(Boolean).join(" ");
-      }
+      if (lastName || firstToken) return [lastName, firstToken].filter(Boolean).join(" ");
       const fallbackParts = fallback.split(/\s+/).filter(Boolean);
       return fallbackParts.slice(0, 2).join(" ") || fallback;
     }
@@ -719,29 +687,19 @@
       const lastName = String(student?.lastName || "").trim();
       const firstName = String(student?.firstName || "").trim();
       const fallback = String(student?.fullName || "—").trim() || "—";
-      if (lastName || firstName) {
-        return [lastName, firstName].filter(Boolean).join(" ");
-      }
-      return fallback;
+      return (lastName || firstName) ? [lastName, firstName].filter(Boolean).join(" ") : fallback;
     }
 
     function formatStudentListName(student) {
       const lastName = String(student?.lastName || "").trim();
       const firstName = String(student?.firstName || "").trim();
       const fallback = String(student?.fullName || "—").trim() || "—";
-
       if (!lastName && !firstName) return fallback;
-
       const firstParts = firstName.split(/\s+/).filter(Boolean);
       const isLong = (firstName.length + lastName.length) > 20 || firstParts.length > 1;
-
-      if (!isLong) {
-        return [lastName, firstName].filter(Boolean).join(" ") || fallback;
-      }
-
-      const mainFirst = firstParts[0] || "";
+      if (!isLong) return [lastName, firstName].filter(Boolean).join(" ") || fallback;
+      const head = [lastName, firstParts[0] || ""].filter(Boolean).join(" ");
       const restFirst = firstParts.slice(1).join(" ");
-      const head = [lastName, mainFirst].filter(Boolean).join(" ");
       return restFirst ? `${head} ${restFirst}` : head;
     }
 
@@ -761,6 +719,12 @@
       const prefix = formatSchoolPrefix(schoolName);
       const label = isFemaleStudent(student) ? "إلى ولي أمر التلميذة" : "إلى ولي أمر التلميذ";
       return `${prefix}\n${label}: ${student.fullName}\n \n  `;
+    }
+    function normalizeOwner(rawOwner, fallback = "father") {
+      const v = String(rawOwner || "").trim().toLowerCase();
+      if (v === "mother" || v === "أم" || v === "الأم" || v === "mom" || v === "female") return "mother";
+      if (v === "father" || v === "أب" || v === "الأب" || v === "dad" || v === "male") return "father";
+      return fallback === "mother" ? "mother" : "father";
     }
     function localTodayISO() {
       const now = new Date();
@@ -796,10 +760,7 @@
 
     function stopAllListeners() {
       stopRealtimeListeners();
-      if (unsubDirector) {
-        unsubDirector();
-        unsubDirector = null;
-      }
+      if (unsubDirector) { unsubDirector(); unsubDirector = null; }
     }
 
     function normalizeSignatureSrc(val) {
@@ -879,6 +840,89 @@
       return sigs;
     }
 
+    function extractExtraContacts(s = {}, parentDoc = {}, primary = {}) {
+      const contacts = [];
+      const seen = new Set();
+
+      const pushContact = (type, value, ownerRaw, fallbackOwner = "father") => {
+        const val = String(value || "").trim();
+        if (!val) return;
+        const owner = normalizeOwner(ownerRaw, fallbackOwner);
+        if (type === "phone" && cleanDigits(val) === cleanDigits(primary.phone) && owner === primary.phoneOwner) return;
+        if (type === "whatsapp" && cleanDigits(val) === cleanDigits(primary.whatsapp) && owner === primary.whatsappOwner) return;
+        if (type === "email" && val.toLowerCase() === String(primary.email || "").trim().toLowerCase() && owner === primary.emailOwner) return;
+
+        const key = `${type}|${type === "email" ? val.toLowerCase() : cleanDigits(val)}|${owner}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        contacts.push({ type, value: val, owner });
+      };
+
+      const sources = [s, parentDoc];
+      for (const src of sources) {
+        if (!src || typeof src !== "object") continue;
+
+        // أرقام إضافية
+        const phoneKeys = [
+          ["secondaryPhone", "secondaryPhoneOwner"],
+          ["phone2", "phone2Owner"],
+          ["extraPhone", "extraPhoneOwner"],
+          ["otherPhone", "otherPhoneOwner"],
+          ["altPhone", "altPhoneOwner"],
+          ["secondPhone", "secondPhoneOwner"]
+        ];
+        for (const [k, ok] of phoneKeys) pushContact("phone", src[k], src[ok], primary.phoneOwner);
+        pushContact("phone", src.fatherPhone, "father", "father");
+        pushContact("phone", src.motherPhone, "mother", "mother");
+
+        // واتساب إضافي
+        const waKeys = [
+          ["secondaryWhatsapp", "secondaryWhatsappOwner"],
+          ["whatsapp2", "whatsapp2Owner"],
+          ["extraWhatsapp", "extraWhatsappOwner"],
+          ["otherWhatsapp", "otherWhatsappOwner"],
+          ["altWhatsapp", "altWhatsappOwner"],
+          ["secondWhatsapp", "secondWhatsappOwner"]
+        ];
+        for (const [k, ok] of waKeys) pushContact("whatsapp", src[k], src[ok], primary.whatsappOwner);
+        pushContact("whatsapp", src.fatherWhatsapp, "father", "father");
+        pushContact("whatsapp", src.motherWhatsapp, "mother", "mother");
+
+        // إيميلات إضافية
+        const mailKeys = [
+          ["secondaryEmail", "secondaryEmailOwner"],
+          ["email2", "email2Owner"],
+          ["extraEmail", "extraEmailOwner"],
+          ["otherEmail", "otherEmailOwner"],
+          ["altEmail", "altEmailOwner"],
+          ["secondEmail", "secondEmailOwner"]
+        ];
+        for (const [k, ok] of mailKeys) pushContact("email", src[k], src[ok], primary.emailOwner);
+        pushContact("email", src.fatherEmail, "father", "father");
+        pushContact("email", src.motherEmail, "mother", "mother");
+
+        // مصفوفات أو كائنات جهات اتصال إضافية إن وُجدت
+        for (const arrKey of ["extraContacts", "additionalContacts", "otherContacts", "phones", "whatsapps", "emails"]) {
+          const arr = src[arrKey];
+          if (Array.isArray(arr)) {
+            arr.forEach((item) => {
+              if (!item) return;
+              if (typeof item === "string") {
+                const inferredType = item.includes("@") ? "email" : (arrKey === "whatsapps" ? "whatsapp" : "phone");
+                pushContact(inferredType, item, "", "father");
+              } else if (typeof item === "object") {
+                const t = String(item.type || item.channel || (arrKey === "emails" ? "email" : arrKey === "whatsapps" ? "whatsapp" : "phone")).toLowerCase();
+                const mappedType = t.includes("mail") || t.includes("email") ? "email" : (t.includes("wa") || t.includes("whats") ? "whatsapp" : "phone");
+                pushContact(mappedType, item.value || item.phone || item.whatsapp || item.email || "", item.owner || item.guardian || item.parent, "father");
+              }
+            });
+          }
+        }
+      }
+
+      return contacts;
+    }
+
     function extractStudentData(raw, parentDoc = {}) {
       const nested = raw?.student && typeof raw.student === "object" ? raw.student : {};
       const s = { ...nested, ...raw };
@@ -907,7 +951,11 @@
         phone: p?.phone || "",
         nationalId: p?.nationalIdLast4 || p?.nationalId || "----"
       }));
+      const phoneOwner = normalizeOwner(s.phoneOwner, "father");
+      const whatsappOwner = normalizeOwner(s.whatsappOwner, "father");
+      const emailOwner = normalizeOwner(s.emailOwner, "father");
       const sigs = extractSignatures(s, parentDoc);
+      const extraContacts = extractExtraContacts(s, parentDoc, { phone, phoneOwner, whatsapp, whatsappOwner, email, emailOwner });
       return {
         ...s, firstName: firstName || fullName, lastName, fullName, studentNum,
         level, levelsList, section, sectionsList, rawSectionVal, dob, birthPlace,
@@ -916,10 +964,8 @@
         fatherJob: s.fatherJob || "—", motherJob: s.motherJob || "—", bloodType: s.bloodType || "—",
         allergy: s.allergy || "لا شيء، الحمد لله", diseases: s.diseases || "لا شيء، الحمد لله",
         psychNotes: s.psychNotes || "—", sensoryAbilities: s.sensoryAbilities || "—",
-        phoneOwner: s.phoneOwner === "mother" ? "mother" : "father",
-        whatsappOwner: s.whatsappOwner === "mother" ? "mother" : "father",
-        emailOwner: s.emailOwner === "mother" ? "mother" : "father",
-        teacherName: s.teacherName || "", authorizedPersons, signatures: sigs
+        phoneOwner, whatsappOwner, emailOwner,
+        teacherName: s.teacherName || "", authorizedPersons, signatures: sigs, extraContacts
       };
     }
 
@@ -968,12 +1014,8 @@
 
       return { levels, sections };
     }
-    function getTeacherLevelsList(teacherRecord) {
-      return extractTeacherRawLevelAndSection(teacherRecord).levels;
-    }
-    function getTeacherSectionsList(teacherRecord) {
-      return extractTeacherRawLevelAndSection(teacherRecord).sections;
-    }
+    function getTeacherLevelsList(teacherRecord) { return extractTeacherRawLevelAndSection(teacherRecord).levels; }
+    function getTeacherSectionsList(teacherRecord) { return extractTeacherRawLevelAndSection(teacherRecord).sections; }
     function getTeacherLevelText(teacherRecord, rows = []) {
       const levels = getTeacherLevelsList(teacherRecord);
       if (levels.length) return levels.join("، ");
@@ -1025,10 +1067,7 @@
 
     gearBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (!gearMenu.classList.contains("hidden")) {
-        gearMenu.classList.add("hidden");
-        return;
-      }
+      if (!gearMenu.classList.contains("hidden")) { gearMenu.classList.add("hidden"); return; }
       if (gearUnlocked) {
         document.getElementById("gear-new-school-name").value = director.schoolName || "";
         gearMenu.classList.remove("hidden");
@@ -1039,11 +1078,7 @@
         setTimeout(() => document.getElementById("gear-auth-pass").focus(), 50);
       }
     });
-
-    document.getElementById("close-gear-auth").addEventListener("click", () => {
-      gearAuthModal.classList.add("hidden");
-    });
-
+    document.getElementById("close-gear-auth").addEventListener("click", () => gearAuthModal.classList.add("hidden"));
     document.getElementById("form-gear-auth").addEventListener("submit", async (e) => {
       e.preventDefault();
       const pass = document.getElementById("gear-auth-pass").value;
@@ -1054,11 +1089,8 @@
         gearAuthModal.classList.add("hidden");
         document.getElementById("gear-new-school-name").value = director.schoolName || "";
         gearMenu.classList.remove("hidden");
-      } catch (err) {
-        setGearAuthMsg("كلمة المرور غير صحيحة.", true);
-      }
+      } catch (err) { setGearAuthMsg("كلمة المرور غير صحيحة.", true); }
     });
-
     document.addEventListener("click", (e) => {
       if (!gearMenu.contains(e.target) && e.target !== gearBtn) gearMenu.classList.add("hidden");
     });
@@ -1124,10 +1156,7 @@
 
     function getLogDateKey(log) {
       const candidates = [log?.dayKey, log?.dateKey, log?.date, log?.reportDate, log?.day, log?.reportedAtIso, log?.id];
-      for (const c of candidates) {
-        const k = normalizeDateKey(c);
-        if (k) return k;
-      }
+      for (const c of candidates) { const k = normalizeDateKey(c); if (k) return k; }
       const ms = toMillis(log?.timestamp || log?.createdAt || log?.clientTimestamp);
       if (ms) {
         const dt = new Date(ms);
@@ -1266,7 +1295,7 @@
     function applyBadge(id, owner) {
       const badge = document.getElementById(id);
       if (!badge) return;
-      const isMother = owner === "mother";
+      const isMother = normalizeOwner(owner, "father") === "mother";
       badge.textContent = isMother ? "أم" : "أب";
       badge.classList.toggle("mother", isMother);
     }
@@ -1290,6 +1319,49 @@
       });
     }
 
+    function renderExtraContacts(student) {
+      const box = document.getElementById("ro-extra-contacts");
+      const list = Array.isArray(student.extraContacts) ? student.extraContacts : [];
+      if (!list.length) { box.innerHTML = ""; return; }
+
+      const schoolPrefix = formatSchoolPrefix(director.schoolName);
+      box.innerHTML = list.map((item, idx) => {
+        const isMother = normalizeOwner(item.owner, "father") === "mother";
+        const ownerLabel = isMother ? "أم" : "أب";
+        const typeLabel = item.type === "email" ? "بريد إضافي" : (item.type === "whatsapp" ? "واتساب إضافي" : "هاتف إضافي");
+        const targetAttr = item.type === "whatsapp" ? `target="_blank" rel="noopener noreferrer"` : "";
+        return `
+          <a class="extra-contact-tile" href="#" ${targetAttr} data-extra-idx="${idx}">
+            <div class="extra-contact-meta">
+              <span class="extra-contact-type">${typeLabel}</span>
+              <span class="extra-contact-val" dir="ltr">${item.value}</span>
+            </div>
+            <span class="owner-tag ${isMother ? "mother" : ""}">${ownerLabel}</span>
+          </a>
+        `;
+      }).join("");
+
+      box.querySelectorAll("a[data-extra-idx]").forEach((a) => {
+        const item = list[Number(a.dataset.extraIdx)];
+        if (!item) return;
+        const msg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
+        const subj = encodeURIComponent(schoolPrefix);
+        if (item.type === "email") {
+          a.href = `mailto:${item.value}?subject=${subj}&body=${msg}`;
+        } else if (item.type === "whatsapp") {
+          a.href = `https://wa.me/${cleanDigits(item.value)}?text=${msg}`;
+        } else {
+          a.href = `tel:${item.value.replace(/[^+\d]/g, "")}`;
+        }
+        a.onclick = () => {
+          const freshMsg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
+          const freshSubj = encodeURIComponent(formatSchoolPrefix(director.schoolName));
+          if (item.type === "email") a.href = `mailto:${item.value}?subject=${freshSubj}&body=${freshMsg}`;
+          else if (item.type === "whatsapp") a.href = `https://wa.me/${cleanDigits(item.value)}?text=${freshMsg}`;
+        };
+      });
+    }
+
     function applyStudentContactLinks(student) {
       const schoolPrefix = formatSchoolPrefix(director.schoolName);
       const buildLinks = () => {
@@ -1297,7 +1369,7 @@
         const subj = encodeURIComponent(schoolPrefix);
         return {
           phoneHref: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "",
-          waHref: student.whatsapp ? `https://wa.me/${student.whatsapp.replace(/\D/g, "")}?text=${msg}` : "",
+          waHref: student.whatsapp ? `https://wa.me/${cleanDigits(student.whatsapp)}?text=${msg}` : "",
           mailHref: student.email ? `mailto:${student.email}?subject=${subj}&body=${msg}` : ""
         };
       };
@@ -1318,6 +1390,11 @@
         if (!student.email) return e.preventDefault();
         mailBtn.href = buildLinks().mailHref;
       };
+
+      applyBadge("ro-phone-badge", student.phoneOwner);
+      applyBadge("ro-wa-badge", student.whatsappOwner);
+      applyBadge("ro-mail-badge", student.emailOwner);
+      renderExtraContacts(student);
     }
 
     async function openReadOnlyStudent(rawStudent) {
@@ -1362,7 +1439,6 @@
       applyStudentContactLinks(s);
       const mapsUrl = buildMapsUrl(s.homeMaps, s.manualAddress);
       setContactLink("ro-link-maps", mapsUrl, Boolean(mapsUrl));
-      applyBadge("ro-phone-badge", s.phoneOwner); applyBadge("ro-wa-badge", s.whatsappOwner); applyBadge("ro-mail-badge", s.emailOwner);
       document.getElementById("ro-address").textContent = s.manualAddress ? `عنوان المنزل: ${s.manualAddress}` : "";
 
       renderSignaturesIntoGrid(s.signatures);
@@ -1372,10 +1448,9 @@
         try {
           const pSnap = await getDoc(doc(db, "parent_of_student", rawStudent.id));
           if (pSnap.exists()) {
-            const enriched = extractStudentData(rawStudent, pSnap.data() || {});
-            s = enriched;
+            s = extractStudentData(rawStudent, pSnap.data() || {});
             applyStudentContactLinks(s);
-            renderSignaturesIntoGrid(enriched.signatures);
+            renderSignaturesIntoGrid(s.signatures);
           }
         } catch (_) {}
       }
@@ -1409,26 +1484,18 @@
         const teacherMatches = getMatchingTeachersForStudent(s);
         const expandedEntries = teacherMatches.length
           ? teacherMatches.map((m) => ({
-              studentRaw: raw,
-              student: s,
+              studentRaw: raw, student: s,
               teacherName: getTeacherFullName(m.teacher, s.teacherName || "—"),
-              level: normalizeLevelLabel(m.level),
-              section: m.section || "—"
+              level: normalizeLevelLabel(m.level), section: m.section || "—"
             }))
           : (s.sectionsList.length
               ? s.sectionsList.map((sec) => ({
-                  studentRaw: raw,
-                  student: s,
-                  teacherName: s.teacherName || "—",
-                  level: normalizeLevelLabel(s.levelsList[0] || s.level),
-                  section: sec
+                  studentRaw: raw, student: s, teacherName: s.teacherName || "—",
+                  level: normalizeLevelLabel(s.levelsList[0] || s.level), section: sec
                 }))
               : [{
-                  studentRaw: raw,
-                  student: s,
-                  teacherName: s.teacherName || "—",
-                  level: normalizeLevelLabel(s.level),
-                  section: s.section || "—"
+                  studentRaw: raw, student: s, teacherName: s.teacherName || "—",
+                  level: normalizeLevelLabel(s.level), section: s.section || "—"
                 }]);
 
         for (const entry of expandedEntries) {
@@ -1481,13 +1548,9 @@
           const s = extractStudentData(raw);
           const sLevels = s.levelsList?.length ? s.levelsList : [normalizeLevelLabel(s.level || "")].filter((x) => x && x !== "—");
           const sSections = s.sectionsList?.length ? s.sectionsList : getSectionsList(s.section || "");
-
           const levelOk = !tLevels.length || tLevels.some((tl) => sLevels.includes(tl));
           if (!levelOk) return false;
-
-          if (tSections.length) {
-            return sSections.some((ss) => tSections.some((ts) => matchesSectionQuery(ss, ts) || matchesSectionQuery(ts, ss)));
-          }
+          if (tSections.length) return sSections.some((ss) => tSections.some((ts) => matchesSectionQuery(ss, ts) || matchesSectionQuery(ts, ss)));
           return true;
         })
         .sort((a, b) => compareStudentName(extractStudentData(a), extractStudentData(b)));
@@ -1504,15 +1567,10 @@
           const primaryLevel = getTeacherLevelsList(t)[0] || extractStudentData(rows[0] || {}).levelsList?.[0] || levelText;
           return {
             key: `t_${t.id || t.uid || fullName}`,
-            teacherRecord: t,
-            teacherName: fullName,
-            sectionNum,
+            teacherRecord: t, teacherName: fullName, sectionNum,
             teacherPartsLabel: formatTeacherNamePartsLabel(t, fullName),
-            levelText,
-            levelRank: getLevelOrderRank(primaryLevel),
-            dateVal,
-            rows,
-            logsForDate
+            levelText, levelRank: getLevelOrderRank(primaryLevel),
+            dateVal, rows, logsForDate
           };
         });
     }
@@ -1520,9 +1578,7 @@
     function renderTeachersAccordion() {
       const listEl = document.getElementById("teachers-accordion-list");
       const dateVal = document.getElementById("report-date").value || localTodayISO();
-      const allLogs = getAllMergedLogs();
-      const logsForDate = allLogs.filter((l) => getLogDateKey(l) === dateVal);
-
+      const logsForDate = getAllMergedLogs().filter((l) => getLogDateKey(l) === dateVal);
       const sections = buildTeacherReportSections(dateVal, logsForDate);
       if (!sections.length) {
         listEl.innerHTML = `<div style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-weight:700;">لا يوجد معلمون مسجلون لهذه المدرسة.</div>`;
@@ -1664,14 +1720,11 @@
       tBody.innerHTML = sortedTeachers.map((t) => {
         const active = isAccountActive(t);
         const docId = t.id || t.uid;
-        const fullName = getTeacherFullName(t, "معلم");
-        const levelText = getTeacherLevelText(t);
-        const sectionNum = getTeacherSectionNum(t);
         return `
           <tr>
-            <td>${fullName}</td>
-            <td class="center">${levelText}</td>
-            <td class="center" dir="ltr">${sectionNum}</td>
+            <td>${getTeacherFullName(t, "معلم")}</td>
+            <td class="center">${getTeacherLevelText(t)}</td>
+            <td class="center" dir="ltr">${getTeacherSectionNum(t)}</td>
             <td dir="ltr">${t.email || "—"}</td>
             <td>
               <button class="btn teal" type="button" data-t-enable="${docId}" ${active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>تفعيل الحساب</button>
@@ -1706,7 +1759,6 @@
       stopRealtimeListeners();
       const qValues = getSchoolQueryValues(schoolNum);
       const listenerErrors = new Map();
-
       const bindCollection = (colName, setter) =>
         onSnapshot(
           query(collection(db, colName), where("schoolNum", "in", qValues)),
@@ -1750,33 +1802,23 @@
       if (!schoolNum || !currentUser?.emailVerified) return;
       setStudentsDataMsg(""); setExportStatus("");
       const errors = [];
-
       const mergeDocs = (...snaps) => {
         const map = new Map();
         for (const snap of snaps) snap?.docs.forEach((d) => map.set(d.id, { id: d.id, ...d.data() }));
         return Array.from(map.values());
       };
-
       const safeQueryBySchool = async (colName) => {
         const snaps = [];
-        const qValues = getSchoolQueryValues(schoolNum);
-        for (const val of qValues) {
-          try {
-            snaps.push(await getDocs(query(collection(db, colName), where("schoolNum", "==", val))));
-          } catch (err) {
-            errors.push(`${colName}.schoolNum: ${err?.code || err?.message || "خطأ"}`);
-          }
+        for (const val of getSchoolQueryValues(schoolNum)) {
+          try { snaps.push(await getDocs(query(collection(db, colName), where("schoolNum", "==", val)))); }
+          catch (err) { errors.push(`${colName}.schoolNum: ${err?.code || err?.message || "خطأ"}`); }
         }
         return mergeDocs(...snaps);
       };
 
       const [stRows, teacherRows, guardRows, attRows, schRepRows, tRepRows, sumRows] = await Promise.all([
-        safeQueryBySchool("students"),
-        safeQueryBySchool("school_teachers"),
-        safeQueryBySchool("school_guards"),
-        safeQueryBySchool("attendance_logs"),
-        safeQueryBySchool("school_reports"),
-        safeQueryBySchool("teacher_reports"),
+        safeQueryBySchool("students"), safeQueryBySchool("school_teachers"), safeQueryBySchool("school_guards"),
+        safeQueryBySchool("attendance_logs"), safeQueryBySchool("school_reports"), safeQueryBySchool("teacher_reports"),
         safeQueryBySchool("attendance_daily_summaries")
       ]);
 
@@ -1789,13 +1831,9 @@
       dailySummaries = sumRows.map((r) => ({ ...r, _mergeKey: `summaries_${r.id}` }));
 
       await loadSubAttendanceForStudents(studentsList);
-
       const uniqueErrs = [...new Set(errors)];
-      if (uniqueErrs.length) {
-        setStudentsDataMsg(`ملاحظة صلاحيات/استعلامات Firestore:\n${uniqueErrs.join("\n")}`, true);
-      } else if (!studentsList.length && !teachersList.length) {
-        setStudentsDataMsg("لم يتم العثور على تلاميذ أو معلمين لهذا الرقم المدرسي بعد.", true);
-      }
+      if (uniqueErrs.length) setStudentsDataMsg(`ملاحظة صلاحيات/استعلامات Firestore:\n${uniqueErrs.join("\n")}`, true);
+      else if (!studentsList.length && !teachersList.length) setStudentsDataMsg("لم يتم العثور على تلاميذ أو معلمين لهذا الرقم المدرسي بعد.", true);
 
       renderStudents(); renderTeachersAccordion(); renderGuards();
       startRealtimeAttendanceListeners(schoolNum);
@@ -1837,17 +1875,12 @@
       const isManual = manualModeCheckbox.checked;
       manualNumWrap.classList.toggle("hidden", !isManual);
       manualNumInput.required = isManual;
-
       schoolNameWrap.classList.toggle("hidden", isManual);
       schoolNameInput.required = !isManual;
       schoolNameInput.value = "";
-
       resetLookupUI();
-      if (!isManual) {
-        manualNumInput.value = "";
-      } else {
-        manualNumInput.focus();
-      }
+      if (!isManual) manualNumInput.value = "";
+      else manualNumInput.focus();
     });
 
     manualNumInput.addEventListener("input", () => {
@@ -1855,11 +1888,9 @@
       manualNumInput.value = num;
       clearTimeout(manualLookupTimer);
       resetLookupUI();
-
       if (!num) return;
       lookupHintEl.textContent = "جاري التحقق من رقم المدرسة...";
       lookupHintEl.className = "lookup-hint info";
-
       manualLookupTimer = setTimeout(async () => {
         try {
           const snap = await getDoc(doc(db, "schools", num));
@@ -1916,7 +1947,6 @@
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
         createdUser = cred.user;
-
         const assignedSchoolNum = await runTransaction(db, async (tx) => {
           const counterRef = doc(db, "counters", "schools");
           const counterSnap = await tx.get(counterRef);
@@ -1925,70 +1955,34 @@
           if (isManual) {
             const schoolRef = doc(db, "schools", manualNum);
             const schoolSnap = await tx.get(schoolRef);
-
             if (schoolSnap.exists()) {
               const sData = schoolSnap.data() || {};
               if (sData.adminUid && sData.isDeleted !== true) throw new Error("SCHOOL_NUM_TAKEN");
               schoolName = sData.schoolName || `مدرسة رقم ${manualNum}`;
               const adminLabel = formatSchoolAdminLabel(schoolName, email);
-              tx.set(schoolRef, {
-                ...sData, schoolNum: manualNum, schoolName, "إدارة المدرسة": adminLabel,
-                adminEmail: email, adminUid: cred.user.uid, isDeleted: false,
-                role: "school_admin", accountType: "school_management", updatedAt: Date.now()
-              }, { merge: true });
-              tx.set(doc(db, "school_directors", cred.user.uid), {
-                uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum, email,
-                role: "school_admin", accountType: "school_management", createdAt: Date.now()
-              });
-              tx.set(doc(db, "users", cred.user.uid), {
-                uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum, email,
-                role: "school_admin", accountType: "school_management", createdAt: Date.now()
-              });
-              return manualNum;
+              tx.set(schoolRef, { ...sData, schoolNum: manualNum, schoolName, "إدارة المدرسة": adminLabel, adminEmail: email, adminUid: cred.user.uid, isDeleted: false, role: "school_admin", accountType: "school_management", updatedAt: Date.now() }, { merge: true });
             } else {
               schoolName = schoolName || `مدرسة رقم ${manualNum}`;
               const adminLabel = formatSchoolAdminLabel(schoolName, email);
               const mNumVal = Number(manualNum);
-              if (mNumVal > lastNum) {
-                tx.set(counterRef, { lastNum: mNumVal, updatedAt: Date.now() }, { merge: true });
-              }
-              tx.set(schoolRef, {
-                schoolNum: manualNum, schoolName, "إدارة المدرسة": adminLabel,
-                adminEmail: email, adminUid: cred.user.uid, isDeleted: false,
-                role: "school_admin", accountType: "school_management", createdAt: Date.now(), updatedAt: Date.now()
-              });
-              tx.set(doc(db, "school_directors", cred.user.uid), {
-                uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum, email,
-                role: "school_admin", accountType: "school_management", createdAt: Date.now()
-              });
-              tx.set(doc(db, "users", cred.user.uid), {
-                uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum, email,
-                role: "school_admin", accountType: "school_management", createdAt: Date.now()
-              });
-              return manualNum;
+              if (mNumVal > lastNum) tx.set(counterRef, { lastNum: mNumVal, updatedAt: Date.now() }, { merge: true });
+              tx.set(schoolRef, { schoolNum: manualNum, schoolName, "إدارة المدرسة": adminLabel, adminEmail: email, adminUid: cred.user.uid, isDeleted: false, role: "school_admin", accountType: "school_management", createdAt: Date.now(), updatedAt: Date.now() });
             }
+            const adminLabel = formatSchoolAdminLabel(schoolName, email);
+            tx.set(doc(db, "school_directors", cred.user.uid), { uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
+            tx.set(doc(db, "users", cred.user.uid), { uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
+            return manualNum;
           } else {
             const nextNum = lastNum + 1;
             const nextNumStr = String(nextNum);
             const adminLabel = formatSchoolAdminLabel(schoolName, email);
             tx.set(counterRef, { lastNum: nextNum, updatedAt: Date.now() }, { merge: true });
-            tx.set(doc(db, "schools", nextNumStr), {
-              schoolNum: nextNumStr, schoolName, "إدارة المدرسة": adminLabel,
-              adminEmail: email, adminUid: cred.user.uid, isDeleted: false,
-              role: "school_admin", accountType: "school_management", createdAt: Date.now(), updatedAt: Date.now()
-            });
-            tx.set(doc(db, "school_directors", cred.user.uid), {
-              uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: nextNumStr, email,
-              role: "school_admin", accountType: "school_management", createdAt: Date.now()
-            });
-            tx.set(doc(db, "users", cred.user.uid), {
-              uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: nextNumStr, email,
-              role: "school_admin", accountType: "school_management", createdAt: Date.now()
-            });
+            tx.set(doc(db, "schools", nextNumStr), { schoolNum: nextNumStr, schoolName, "إدارة المدرسة": adminLabel, adminEmail: email, adminUid: cred.user.uid, isDeleted: false, role: "school_admin", accountType: "school_management", createdAt: Date.now(), updatedAt: Date.now() });
+            tx.set(doc(db, "school_directors", cred.user.uid), { uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: nextNumStr, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
+            tx.set(doc(db, "users", cred.user.uid), { uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: nextNumStr, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
             return nextNumStr;
           }
         });
-
         await sendVerificationEmail(cred.user, "auth");
         showAuthMsg(`تم إنشاء الحساب بنجاح. رقم مدرستك هو: ${assignedSchoolNum}\nتم إرسال رابط التفعيل إلى Gmail.`, false);
       } catch (err) {
@@ -2010,15 +2004,11 @@
         const adminLabel = formatSchoolAdminLabel(newName, director.email);
         await updateDoc(doc(db, "school_directors", currentUser.uid), { schoolName: newName, "إدارة المدرسة": adminLabel }).catch(() => {});
         await updateDoc(doc(db, "users", currentUser.uid), { schoolName: newName, "إدارة المدرسة": adminLabel }).catch(() => {});
-        if (director.schoolNum) {
-          await updateDoc(doc(db, "schools", director.schoolNum), { schoolName: newName, "إدارة المدرسة": adminLabel, updatedAt: Date.now() }).catch(() => {});
-        }
+        if (director.schoolNum) await updateDoc(doc(db, "schools", director.schoolNum), { schoolName: newName, "إدارة المدرسة": adminLabel, updatedAt: Date.now() }).catch(() => {});
         director.schoolName = newName;
         document.getElementById("gear-school-name").textContent = newName;
         setGearMsg("تم تحديث اسم المدرسة بنجاح.", false);
-      } catch (err) {
-        setGearMsg(`تعذر تغيير اسم المدرسة: ${err?.code || err?.message || "خطأ"}`, true);
-      }
+      } catch (err) { setGearMsg(`تعذر تغيير اسم المدرسة: ${err?.code || err?.message || "خطأ"}`, true); }
     });
 
     document.getElementById("btn-change-email").addEventListener("click", async () => {
@@ -2033,17 +2023,13 @@
         const adminLabel = formatSchoolAdminLabel(director.schoolName, newEmail);
         await updateDoc(doc(db, "school_directors", currentUser.uid), { email: newEmail, "إدارة المدرسة": adminLabel }).catch(() => {});
         await updateDoc(doc(db, "users", currentUser.uid), { email: newEmail, "إدارة المدرسة": adminLabel }).catch(() => {});
-        if (director.schoolNum) {
-          await updateDoc(doc(db, "schools", director.schoolNum), { adminEmail: newEmail, "إدارة المدرسة": adminLabel, updatedAt: Date.now() }).catch(() => {});
-        }
+        if (director.schoolNum) await updateDoc(doc(db, "schools", director.schoolNum), { adminEmail: newEmail, "إدارة المدرسة": adminLabel, updatedAt: Date.now() }).catch(() => {});
         director.email = newEmail;
         document.getElementById("gear-email").textContent = newEmail;
         document.getElementById("gear-new-email").value = "";
         document.getElementById("gear-email-pass").value = "";
         setGearMsg("تم تحديث الإيميل وإرسال رابط التفعيل للإيميل الجديد.", false);
-      } catch (err) {
-        setGearMsg(`تعذر تغيير الإيميل: ${err?.code || err?.message || "خطأ"}`, true);
-      }
+      } catch (err) { setGearMsg(`تعذر تغيير الإيميل: ${err?.code || err?.message || "خطأ"}`, true); }
     });
 
     document.getElementById("btn-change-pass").addEventListener("click", async () => {
@@ -2057,9 +2043,7 @@
         document.getElementById("gear-current-pass").value = "";
         document.getElementById("gear-new-pass").value = "";
         setGearMsg("تم تغيير كلمة السر بنجاح.", false);
-      } catch (err) {
-        setGearMsg(`تعذر تغيير كلمة السر: ${err?.code || err?.message || "خطأ"}`, true);
-      }
+      } catch (err) { setGearMsg(`تعذر تغيير كلمة السر: ${err?.code || err?.message || "خطأ"}`, true); }
     });
 
     ["f-level", "f-section", "f-name"].forEach((id) => {
@@ -2089,35 +2073,20 @@
 
     document.getElementById("btn-delete-director").addEventListener("click", async () => {
       if (!currentUser || !confirm("سيتم حذف حساب الإدارة، ويبقى رقم المدرسة محجوزاً بكامل بياناته لإمكانية استرجاعه لاحقاً. متابعة؟")) return;
-      stopAllListeners();
-      gearUnlocked = false;
-      gearMenu.classList.add("hidden");
+      stopAllListeners(); gearUnlocked = false; gearMenu.classList.add("hidden");
       const uid = currentUser.uid, sNum = director.schoolNum;
-      if (sNum) {
-        await updateDoc(doc(db, "schools", sNum), {
-          adminUid: "",
-          adminEmail: "",
-          isDeleted: true,
-          deletedAt: Date.now(),
-          updatedAt: Date.now()
-        }).catch(() => {});
-      }
+      if (sNum) await updateDoc(doc(db, "schools", sNum), { adminUid: "", adminEmail: "", isDeleted: true, deletedAt: Date.now(), updatedAt: Date.now() }).catch(() => {});
       await deleteDoc(doc(db, "school_directors", uid)).catch(() => {});
       await deleteDoc(doc(db, "users", uid)).catch(() => {});
       await deleteUser(currentUser).catch(() => signOut(auth));
     });
 
     document.getElementById("btn-logout").addEventListener("click", async () => {
-      gearMenu.classList.add("hidden");
-      gearUnlocked = false;
-      stopAllListeners();
-      await signOut(auth);
+      gearMenu.classList.add("hidden"); gearUnlocked = false; stopAllListeners(); await signOut(auth);
     });
 
     onAuthStateChanged(auth, (user) => {
-      stopAllListeners();
-      gearUnlocked = false;
-      currentUser = user || null;
+      stopAllListeners(); gearUnlocked = false; currentUser = user || null;
       const isLoggedIn = Boolean(user);
       document.getElementById("auth-section").classList.toggle("hidden", isLoggedIn);
       document.getElementById("session-controls").classList.toggle("hidden", !isLoggedIn);
