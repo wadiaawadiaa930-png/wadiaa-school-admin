@@ -227,7 +227,6 @@
       background: #fff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
       text-decoration: none; cursor: pointer;
     }
-    .social-icon-btn.extra-contact-btn { border-style: dashed; background: #fcfefe; }
     .social-icon-btn.disabled { opacity: 0.42; pointer-events: none; background: #f8fafc; }
     .social-icon-btn svg { width: 24px; height: 24px; }
     .owner-tag { padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; flex-shrink: 0; }
@@ -1285,13 +1284,13 @@
       maps: `<svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`
     };
 
-    function createContactTileHtml({ type, label, value, owner, href, isExtra = false, isDisabled = false, extraAttr = "" }) {
+    function createContactTileHtml({ type, label, value, owner, href, isDisabled = false, extraAttr = "" }) {
       const isMother = normalizeOwner(owner, "father") === "mother";
       const ownerText = owner === "home" ? "المنزل" : (isMother ? "أم" : "أب");
       const targetAttr = (type === "whatsapp" || type === "maps") ? `target="_blank" rel="noopener noreferrer"` : "";
       const titleAttr = value ? `title="${String(value).replace(/"/g, "&quot;")}"` : "";
       return `
-        <a class="social-icon-btn ${isExtra ? "extra-contact-btn" : ""} ${isDisabled ? "disabled" : ""}"
+        <a class="social-icon-btn ${isDisabled ? "disabled" : ""}"
            href="${isDisabled ? "#" : href}" ${targetAttr} ${titleAttr} ${extraAttr}>
           ${CONTACT_SVGS[type]}
           <span>${label}</span>
@@ -1309,45 +1308,45 @@
 
       const tiles = [];
 
-      // 1) الهاتف + إضافاته
+      // 1) تليفون + إضافاته بنفس الشكل والتسمية
       tiles.push(createContactTileHtml({
-        type: "phone", label: "الهاتف", value: student.phone, owner: student.phoneOwner,
+        type: "phone", label: "تليفون", value: student.phone, owner: student.phoneOwner,
         href: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "",
         isDisabled: !student.phone
       }));
-      extraPhones.forEach((c, i) => {
+      extraPhones.forEach((c) => {
         tiles.push(createContactTileHtml({
-          type: "phone", label: `هاتف ${i + 2}`, value: c.value, owner: c.owner,
-          href: `tel:${c.value.replace(/[^+\d]/g, "")}`, isExtra: true,
+          type: "phone", label: "تليفون", value: c.value, owner: c.owner,
+          href: `tel:${c.value.replace(/[^+\d]/g, "")}`,
           extraAttr: `data-contact-kind="phone" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
 
-      // 2) الواتساب + إضافاته
+      // 2) واتساب + إضافاته بنفس الشكل والتسمية
       tiles.push(createContactTileHtml({
         type: "whatsapp", label: "واتساب", value: student.whatsapp, owner: student.whatsappOwner,
         href: student.whatsapp ? `https://wa.me/${cleanDigits(student.whatsapp)}?text=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}` : "",
         isDisabled: !student.whatsapp, extraAttr: `data-contact-kind="whatsapp"`
       }));
-      extraWhatsapps.forEach((c, i) => {
+      extraWhatsapps.forEach((c) => {
         tiles.push(createContactTileHtml({
-          type: "whatsapp", label: `واتساب ${i + 2}`, value: c.value, owner: c.owner,
+          type: "whatsapp", label: "واتساب", value: c.value, owner: c.owner,
           href: `https://wa.me/${cleanDigits(c.value)}?text=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}`,
-          isExtra: true, extraAttr: `data-contact-kind="whatsapp" data-contact-val="${encodeURIComponent(c.value)}"`
+          extraAttr: `data-contact-kind="whatsapp" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
 
-      // 3) البريد + إضافاته
+      // 3) جيميل + إضافاته بنفس الشكل والتسمية
       tiles.push(createContactTileHtml({
-        type: "email", label: "البريد", value: student.email, owner: student.emailOwner,
+        type: "email", label: "جيميل", value: student.email, owner: student.emailOwner,
         href: student.email ? `mailto:${student.email}?subject=${encodeURIComponent(formatSchoolPrefix(director.schoolName))}&body=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}` : "",
         isDisabled: !student.email, extraAttr: `data-contact-kind="email"`
       }));
-      extraEmails.forEach((c, i) => {
+      extraEmails.forEach((c) => {
         tiles.push(createContactTileHtml({
-          type: "email", label: `بريد ${i + 2}`, value: c.value, owner: c.owner,
+          type: "email", label: "جيميل", value: c.value, owner: c.owner,
           href: `mailto:${c.value}?subject=${encodeURIComponent(formatSchoolPrefix(director.schoolName))}&body=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}`,
-          isExtra: true, extraAttr: `data-contact-kind="email" data-contact-val="${encodeURIComponent(c.value)}"`
+          extraAttr: `data-contact-kind="email" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
 
@@ -1453,7 +1452,10 @@
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
       const wrapEl = document.getElementById("students-table-wrap");
-      if (!nameFilter && (!levelFilter || levelFilter === "—") && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
+      const hasLevel = Boolean(levelFilter && levelFilter !== "—");
+      // إذا تم اختيار المستوى الدراسي، لا تظهر اللائحة حتى يتم إدخال رقم القسم
+      if (hasLevel && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
+      if (!nameFilter && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
       wrapEl.classList.remove("hidden");
 
       const rowsToRender = [];
@@ -1479,7 +1481,7 @@
                 }]);
 
         for (const entry of expandedEntries) {
-          if (levelFilter && levelFilter !== "—" && normalizeLevelLabel(entry.level) !== levelFilter) continue;
+          if (hasLevel && normalizeLevelLabel(entry.level) !== levelFilter) continue;
           if (sectionFilter && !matchesSectionQuery(entry.section, sectionFilter)) continue;
           rowsToRender.push(entry);
         }
