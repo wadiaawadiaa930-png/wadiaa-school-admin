@@ -574,56 +574,51 @@
     const safeFileName = (v, fallback = "ملف") =>
       String(v || fallback).replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").trim() || fallback;
 
+    const LEVEL_MAP = {
+      "0": "تحضيري",
+      "تحضيري": "تحضيري",
+      "التحضيري": "تحضيري",
+      "1": "السنة الأولى",
+      "سنة أولى": "السنة الأولى",
+      "سنة اولى": "السنة الأولى",
+      "السنة الأولى": "السنة الأولى",
+      "سنة 1": "السنة الأولى",
+      "2": "السنة الثانية",
+      "سنة ثانية": "السنة الثانية",
+      "سنة 2": "السنة الثانية",
+      "السنة الثانية": "السنة الثانية",
+      "3": "السنة الثالثة",
+      "سنة ثالثة": "السنة الثالثة",
+      "سنة 3": "السنة الثالثة",
+      "السنة الثالثة": "السنة الثالثة",
+      "4": "السنة الرابعة",
+      "سنة رابعة": "السنة الرابعة",
+      "سنة 4": "السنة الرابعة",
+      "السنة الرابعة": "السنة الرابعة",
+      "5": "السنة الخامسة",
+      "سنة خامسة": "السنة الخامسة",
+      "سنة 5": "السنة الخامسة",
+      "السنة الخامسة": "السنة الخامسة"
+    };
+
     function normalizeLevelLabel(rawLevel) {
       const txt = String(rawLevel || "").trim();
       if (!txt || txt === "—") return "—";
-      const map = {
-        "تحضيري": "تحضيري",
-        "التحضيري": "تحضيري",
-        "سنة أولى": "السنة الأولى",
-        "سنة اولى": "السنة الأولى",
-        "السنة الأولى": "السنة الأولى",
-        "سنة 1": "السنة الأولى",
-        "سنة ثانية": "السنة الثانية",
-        "سنة 2": "السنة الثانية",
-        "السنة الثانية": "السنة الثانية",
-        "سنة ثالثة": "السنة الثالثة",
-        "سنة 3": "السنة الثالثة",
-        "السنة الثالثة": "السنة الثالثة",
-        "سنة رابعة": "السنة الرابعة",
-        "سنة 4": "السنة الرابعة",
-        "السنة الرابعة": "السنة الرابعة",
-        "سنة خامسة": "السنة الخامسة",
-        "سنة 5": "السنة الخامسة",
-        "السنة الخامسة": "السنة الخامسة"
-      };
-      return map[txt] || txt;
+      return LEVEL_MAP[txt] || txt;
     }
 
     function normalizeLevelWithDefinite(rawLevel) {
       const txt = String(rawLevel || "").trim();
       if (!txt || txt === "—") return "—";
-      const map = {
-        "تحضيري": "التحضيري",
-        "سنة أولى": "السنة الأولى",
-        "سنة اولى": "السنة الأولى",
-        "سنة 1": "السنة الأولى",
-        "سنة ثانية": "السنة الثانية",
-        "سنة 2": "السنة الثانية",
-        "سنة ثالثة": "السنة الثالثة",
-        "سنة 3": "السنة الثالثة",
-        "سنة رابعة": "السنة الرابعة",
-        "سنة 4": "السنة الرابعة",
-        "سنة خامسة": "السنة الخامسة",
-        "سنة 5": "السنة الخامسة"
-      };
-      if (map[txt]) return map[txt];
+      if (txt === "تحضيري" || txt === "0") return "التحضيري";
+      if (LEVEL_MAP[txt]) return LEVEL_MAP[txt];
       return txt
         .split(/\s*،\s*|\s*,\s*/)
         .map((part) => {
           const p = part.trim();
           if (!p) return "";
-          if (map[p]) return map[p];
+          if (p === "تحضيري" || p === "0") return "التحضيري";
+          if (LEVEL_MAP[p]) return LEVEL_MAP[p];
           if (/^(تحضيري|سنة\s)/.test(p)) return `ال${p}`;
           return p;
         })
@@ -789,7 +784,7 @@
       const lastName = s.lastName || nested.lastName || "";
       const fullName = `${firstName} ${lastName}`.trim() || s.fullName || nested.fullName || "—";
       const studentNum = s.studentNumberFormatted || s.studentNumber || s.studentNum || s.code || "—";
-      const level = s.classNum || s.level || s.grade || "—";
+      const level = normalizeLevelLabel(s.classNum || s.level || s.grade || "—");
       const rawSectionVal = s.classSections || s.sections || s.classSection || s.section || s.groupNum || "";
       const section = Array.isArray(rawSectionVal) ? rawSectionVal.map((x) => String(x).trim()).filter(Boolean).join("، ") : String(rawSectionVal).trim();
       const dob = s.dob || s.birthDate || "—";
@@ -848,7 +843,7 @@
       const explicitLevel = String(
         src.classNum || src.level || src.grade || src.studyLevel || src.schoolLevel || ""
       ).trim();
-      if (explicitLevel) return explicitLevel;
+      if (explicitLevel) return normalizeLevelLabel(explicitLevel);
       const derivedLevels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
       return derivedLevels.length ? derivedLevels.join("، ") : "—";
     }
@@ -860,18 +855,18 @@
       return String(val).trim() || "—";
     }
     function findTeacherForStudent(student, preferredSection = "") {
-      const sLevel = String(student.level || "").trim();
+      const sLevel = normalizeLevelLabel(student.level || "");
       const targetSection = String(preferredSection || student.section || "").trim();
-      if (sLevel && targetSection) {
+      if (sLevel && sLevel !== "—" && targetSection) {
         const exact = teachersList.find((t) => {
-          const tLevel = String(t.classNum || t.level || t.grade || "").trim();
+          const tLevel = normalizeLevelLabel(t.classNum || t.level || t.grade || "");
           const tSection = String(t.classSection || t.section || t.groupNum || "").trim();
           return tLevel === sLevel && matchesSectionQuery(tSection, targetSection);
         });
         if (exact) return exact;
       }
-      if (sLevel) {
-        return teachersList.find((t) => String(t.classNum || t.level || t.grade || "").trim() === sLevel) || null;
+      if (sLevel && sLevel !== "—") {
+        return teachersList.find((t) => normalizeLevelLabel(t.classNum || t.level || t.grade || "") === sLevel) || null;
       }
       return null;
     }
@@ -1227,7 +1222,7 @@
 
     function renderStudents() {
       const schoolFilter = director.schoolNum;
-      const levelFilter = document.getElementById("f-level").value.trim();
+      const levelFilter = normalizeLevelLabel(document.getElementById("f-level").value.trim());
       const studentNoFilter = cleanDigits(document.getElementById("f-student-no").value);
       const sectionInput = document.getElementById("f-section").value.trim();
       const sectionFilter = sectionInput.toLowerCase();
@@ -1236,12 +1231,12 @@
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
       const wrapEl = document.getElementById("students-table-wrap");
-      if (!nameFilter && !levelFilter && !studentNoFilter && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
+      if (!nameFilter && (!levelFilter || levelFilter === "—") && !studentNoFilter && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
       wrapEl.classList.remove("hidden");
 
       const filtered = inSchool.filter((raw) => {
         const s = extractStudentData(raw);
-        if (levelFilter && String(s.level || "").trim() !== levelFilter) return false;
+        if (levelFilter && levelFilter !== "—" && normalizeLevelLabel(s.level) !== levelFilter) return false;
         if (studentNoFilter && cleanDigits(s.studentNum) !== studentNoFilter) return false;
         if (sectionFilter && !matchesSectionQuery(s.rawSectionVal || s.section, sectionFilter)) return false;
         if (nameFilter && !`${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase().includes(nameFilter)) return false;
@@ -1261,8 +1256,8 @@
       const tbody = document.getElementById("students-tbody");
       tbody.innerHTML = filtered.map((raw) => {
         const s = extractStudentData(raw);
-        const displayedSection = sectionInput || s.section || "—";
-        const teacherRec = findTeacherForStudent(s, sectionInput || s.section);
+        const displayedSection = sectionFilter ? sectionInput : (s.section || "—");
+        const teacherRec = findTeacherForStudent(s, sectionFilter ? sectionInput : s.section);
         const teacherName = teacherRec ? getTeacherFullName(teacherRec, s.teacherName || "—") : (s.teacherName || "—");
         return `
           <tr>
@@ -1291,14 +1286,16 @@
     }
 
     function getStudentsForTeacher(teacherRecord) {
-      const tLevel = String(teacherRecord?.classNum || teacherRecord?.level || teacherRecord?.grade || "").trim();
+      const tLevel = normalizeLevelLabel(teacherRecord?.classNum || teacherRecord?.level || teacherRecord?.grade || "");
       const tSection = String(teacherRecord?.classSection || teacherRecord?.section || teacherRecord?.groupNum || "").trim();
       return studentsList
         .filter((raw) => {
           if (raw.deletedByDirector) return false;
           const s = extractStudentData(raw);
-          if (tLevel && tSection) return s.level === tLevel && matchesSectionQuery(s.rawSectionVal || s.section, tSection);
-          if (tLevel) return s.level === tLevel;
+          if (tLevel && tLevel !== "—" && tSection) {
+            return normalizeLevelLabel(s.level) === tLevel && matchesSectionQuery(s.rawSectionVal || s.section, tSection);
+          }
+          if (tLevel && tLevel !== "—") return normalizeLevelLabel(s.level) === tLevel;
           return false;
         })
         .sort((a, b) => compareStudentNumber(extractStudentData(a), extractStudentData(b)));
