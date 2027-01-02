@@ -753,6 +753,15 @@
     function formatSchoolPrefix(schoolName) {
       return `إدارة المدرسة: ${String(schoolName || "").trim() || "—"}`;
     }
+    function isFemaleStudent(student) {
+      const g = String(student?.gender || "").trim().toLowerCase();
+      return g === "female" || g === "أنثى" || g === "تلميذة" || g === "f";
+    }
+    function buildGuardianContactMessage(student, schoolName) {
+      const prefix = formatSchoolPrefix(schoolName);
+      const label = isFemaleStudent(student) ? "إلى ولي أمر التلميذة" : "إلى ولي أمر التلميذ";
+      return `${prefix}\n${label}: ${student.fullName}\n \n  `;
+    }
     function localTodayISO() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -1281,9 +1290,39 @@
       });
     }
 
+    function applyStudentContactLinks(student) {
+      const schoolPrefix = formatSchoolPrefix(director.schoolName);
+      const buildLinks = () => {
+        const msg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
+        const subj = encodeURIComponent(schoolPrefix);
+        return {
+          phoneHref: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "",
+          waHref: student.whatsapp ? `https://wa.me/${student.whatsapp.replace(/\D/g, "")}?text=${msg}` : "",
+          mailHref: student.email ? `mailto:${student.email}?subject=${subj}&body=${msg}` : ""
+        };
+      };
+
+      const initial = buildLinks();
+      setContactLink("ro-link-phone", initial.phoneHref, Boolean(student.phone));
+      setContactLink("ro-link-wa", initial.waHref, Boolean(student.whatsapp));
+      setContactLink("ro-link-mail", initial.mailHref, Boolean(student.email));
+
+      const waBtn = document.getElementById("ro-link-wa");
+      const mailBtn = document.getElementById("ro-link-mail");
+
+      waBtn.onclick = (e) => {
+        if (!student.whatsapp) return e.preventDefault();
+        waBtn.href = buildLinks().waHref;
+      };
+      mailBtn.onclick = (e) => {
+        if (!student.email) return e.preventDefault();
+        mailBtn.href = buildLinks().mailHref;
+      };
+    }
+
     async function openReadOnlyStudent(rawStudent) {
-      const s = extractStudentData(rawStudent);
-      const isFemale = s.gender === "female" || s.gender === "أنثى" || s.gender === "تلميذة";
+      let s = extractStudentData(rawStudent);
+      const isFemale = isFemaleStudent(s);
       const roleHeaderEl = document.getElementById("ro-role-header");
       roleHeaderEl.textContent = isFemale ? "بطاقة تلميذة" : "بطاقة تلميذ";
       roleHeaderEl.classList.toggle("female", isFemale);
@@ -1320,13 +1359,7 @@
         return `<a class="${p.phone ? "auth-person-tile" : "auth-person-tile disabled"}" href="${href}"><span class="auth-person-rel">${p.relation}</span><span class="auth-person-name">${p.name}</span><span class="auth-person-nid">ID: ${p.nationalId}</span></a>`;
       }).join("");
 
-      const schoolPrefix = formatSchoolPrefix(director.schoolName);
-      const waText = encodeURIComponent(`${schoolPrefix}\nإلى ولي أمر التلميذ: ${s.fullName}\n\n`);
-      const mailSubject = encodeURIComponent(schoolPrefix);
-
-      setContactLink("ro-link-phone", s.phone ? `tel:${s.phone.replace(/[^+\d]/g, "")}` : "", Boolean(s.phone));
-      setContactLink("ro-link-wa", s.whatsapp ? `https://wa.me/${s.whatsapp.replace(/\D/g, "")}?text=${waText}` : "", Boolean(s.whatsapp));
-      setContactLink("ro-link-mail", s.email ? `mailto:${encodeURIComponent(s.email)}?subject=${mailSubject}` : "", Boolean(s.email));
+      applyStudentContactLinks(s);
       const mapsUrl = buildMapsUrl(s.homeMaps, s.manualAddress);
       setContactLink("ro-link-maps", mapsUrl, Boolean(mapsUrl));
       applyBadge("ro-phone-badge", s.phoneOwner); applyBadge("ro-wa-badge", s.whatsappOwner); applyBadge("ro-mail-badge", s.emailOwner);
@@ -1340,6 +1373,8 @@
           const pSnap = await getDoc(doc(db, "parent_of_student", rawStudent.id));
           if (pSnap.exists()) {
             const enriched = extractStudentData(rawStudent, pSnap.data() || {});
+            s = enriched;
+            applyStudentContactLinks(s);
             renderSignaturesIntoGrid(enriched.signatures);
           }
         } catch (_) {}
