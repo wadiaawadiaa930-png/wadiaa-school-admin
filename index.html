@@ -141,39 +141,26 @@
       background: #edf7f1; color: #64748b; border-color: #cbd5e1;
       box-shadow: none; opacity: 0.52;
     }
-    .btn.green.is-off::before {
-      background: #94a3b8; box-shadow: none;
-    }
+    .btn.green.is-off::before { background: #94a3b8; box-shadow: none; }
     .btn.stop-red.is-off {
       background: #fef2f2; color: #64748b; border-color: #cbd5e1;
       box-shadow: none; opacity: 0.52;
     }
-    .btn.stop-red.is-off::before {
-      background: #94a3b8; box-shadow: none;
-    }
+    .btn.stop-red.is-off::before { background: #94a3b8; box-shadow: none; }
     .btn.amber { background: var(--amber); color: #fff; border-color: var(--amber); }
     .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-full { width: 100%; }
+    .forgot-wrap { margin-top: 8px; text-align: center; }
+    .link-btn {
+      background: transparent; border: 0; color: var(--navy-2); font-family: inherit;
+      font-size: 13px; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 4px 6px;
+    }
 
-    /* تنسيق خانة الإجراءات لتساوي الأزرار الثلاثة */
-    td.actions-cell {
-      width: 310px;
-      min-width: 280px;
-    }
-    .actions-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      align-items: stretch;
-    }
+    td.actions-cell { width: 310px; min-width: 280px; }
+    .actions-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-items: stretch; }
     .actions-group .btn {
-      width: 100%;
-      min-height: 34px;
-      padding: 6px 4px;
-      font-size: 11.5px;
-      white-space: nowrap;
-      justify-content: center;
-      box-sizing: border-box;
+      width: 100%; min-height: 34px; padding: 6px 4px; font-size: 11.5px;
+      white-space: nowrap; justify-content: center; box-sizing: border-box;
     }
 
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -194,28 +181,11 @@
       font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em;
     }
 
-    .attendance-table {
-      border-collapse: collapse;
-      table-layout: fixed;
-      width: 100%;
-      min-width: 660px;
-    }
-    .attendance-table th, .attendance-table td {
-      border: 1px solid #cbd5e1;
-      text-align: center;
-      padding: 9px 8px;
-      font-size: 12.5px;
-    }
+    .attendance-table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 660px; }
+    .attendance-table th, .attendance-table td { border: 1px solid #cbd5e1; text-align: center; padding: 9px 8px; font-size: 12.5px; }
     .attendance-table th { white-space: nowrap; }
-    .attendance-table th:first-child, .attendance-table td:first-child {
-      text-align: right;
-      width: 180px;
-      min-width: 160px;
-    }
-    .attendance-table th:not(:first-child), .attendance-table td:not(:first-child) {
-      width: 96px;
-      white-space: nowrap;
-    }
+    .attendance-table th:first-child, .attendance-table td:first-child { text-align: right; width: 180px; min-width: 160px; }
+    .attendance-table th:not(:first-child), .attendance-table td:not(:first-child) { width: 96px; white-space: nowrap; }
 
     .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; white-space: pre-line; }
     .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
@@ -316,9 +286,7 @@
       .identity-grid-2, .parents-grid-3, .parents-grid-2, .medical-grid-top, .medical-grid-bottom { grid-template-columns: 1fr; }
       .social-icon-btn { flex: 1 1 calc(50% - 8px); }
       td.student-name-cell, th.student-name-col,
-      .attendance-table th:first-child, .attendance-table td:first-child {
-        width: 145px; min-width: 145px; max-width: 145px;
-      }
+      .attendance-table th:first-child, .attendance-table td:first-child { width: 145px; min-width: 145px; max-width: 145px; }
     }
 
     .hidden { display: none !important; }
@@ -355,7 +323,7 @@
           <div class="gear-info">
             <div><strong>اسم المدرسة:</strong> <span id="gear-school-name">—</span></div>
             <div><strong>رقم المدرسة:</strong> <span id="gear-school-num" dir="ltr">—</span></div>
-            <div><strong>الإيميل المسجل:</strong> <span id="gear-email" dir="ltr">—</span></div>
+            <div><strong>الإيميل المعتمد:</strong> <span id="gear-email" dir="ltr">—</span></div>
           </div>
 
           <div class="gear-section">
@@ -365,7 +333,7 @@
           </div>
 
           <div class="gear-section">
-            <div class="gear-section-title">تغيير الإيميل</div>
+            <div class="gear-section-title">تغيير الإيميل المعتمد</div>
             <div class="f"><input id="gear-new-email" type="email" dir="ltr" placeholder="الإيميل الجديد" /></div>
             <div class="f"><input id="gear-email-pass" type="password" placeholder="كلمة السر الحالية للتأكيد" /></div>
             <button id="btn-change-email" class="btn teal" type="button">حفظ الإيميل الجديد</button>
@@ -399,6 +367,9 @@
         <div class="f"><label>البريد الإلكتروني (Gmail)</label><input id="l-email" type="email" dir="ltr" required /></div>
         <div class="f"><label>كلمة المرور</label><input id="l-pass" type="password" required /></div>
         <button class="btn primary btn-full" type="submit">دخول إلى إدارة المدرسة</button>
+        <div class="forgot-wrap">
+          <button id="btn-forgot-password" class="link-btn" type="button">نسيت كلمة السر</button>
+        </div>
       </form>
 
       <form id="form-signup" class="hidden">
@@ -634,12 +605,13 @@
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
-      sendEmailVerification, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence,
-      deleteUser, updateEmail, updatePassword, EmailAuthProvider, reauthenticateWithCredential
+      sendEmailVerification, sendPasswordResetEmail, signOut, onAuthStateChanged,
+      setPersistence, browserLocalPersistence, deleteUser, updateEmail, updatePassword,
+      EmailAuthProvider, reauthenticateWithCredential
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, updateDoc, deleteDoc, onSnapshot,
-      collection, query, where, getDocs, runTransaction
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField,
+      onSnapshot, collection, query, where, getDocs, runTransaction
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -660,6 +632,7 @@
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
     const cleanDigits = (v) => String(v || "").replace(/[^0-9]/g, "");
+    const normalizeEmail = (v) => String(v || "").trim().toLowerCase();
     const safeFileName = (v, fallback = "ملف") =>
       String(v || fallback).replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").trim() || fallback;
 
@@ -778,7 +751,7 @@
 
     function formatSchoolAdminLabel(schoolName, email) {
       const sName = String(schoolName || "").trim() || "—";
-      const adminMail = String(email || "").trim().toLowerCase();
+      const adminMail = normalizeEmail(email);
       return adminMail ? `إدارة المدرسة: ${adminMail}: ${sName}` : `إدارة المدرسة: ${sName}`;
     }
     function formatSchoolPrefix(schoolName) {
@@ -814,11 +787,12 @@
 
     let currentUser = null;
     let unsubDirector = null;
+    let unsubSchoolDoc = null;
     let unsubAttendanceLogs = null;
     let unsubSchoolReports = null;
     let unsubTeacherReports = null;
     let unsubSummaries = null;
-    let director = { schoolNum: "", schoolName: "", email: "" };
+    let director = { schoolNum: "", schoolName: "", email: "", approvedEmail: "", schoolIsDeleted: false };
     let studentsList = [];
     let teachersList = [];
     let guardsList = [];
@@ -833,6 +807,32 @@
     let manualLookupState = "idle";
     const openTeacherAccordions = new Set();
 
+    function hasApprovedDirectorAuthority() {
+      if (!currentUser || !currentUser.emailVerified || !director.schoolNum) return false;
+      const userMail = normalizeEmail(currentUser.email);
+      const approvedMail = normalizeEmail(director.approvedEmail || director.email);
+      return Boolean(userMail && approvedMail && userMail === approvedMail && !director.schoolIsDeleted);
+    }
+
+    async function queueAuthDeletionRequest(role, targetRecord) {
+      if (!targetRecord) return;
+      const targetUid = String(targetRecord.uid || targetRecord.authUid || targetRecord.id || "").trim();
+      const targetEmail = normalizeEmail(targetRecord.email);
+      try {
+        await setDoc(doc(db, "auth_deletion_requests", `${role}_${targetRecord.id}`), {
+          role,
+          docId: targetRecord.id,
+          uid: targetUid,
+          email: targetEmail,
+          schoolNum: director.schoolNum,
+          approvedAdminEmail: normalizeEmail(currentUser?.email),
+          requestedByUid: currentUser?.uid || "",
+          status: "pending",
+          requestedAt: Date.now()
+        }, { merge: true });
+      } catch (_) {}
+    }
+
     function stopRealtimeListeners() {
       [unsubAttendanceLogs, unsubSchoolReports, unsubTeacherReports, unsubSummaries].forEach((fn) => fn && fn());
       unsubAttendanceLogs = unsubSchoolReports = unsubTeacherReports = unsubSummaries = null;
@@ -841,6 +841,7 @@
     function stopAllListeners() {
       stopRealtimeListeners();
       if (unsubDirector) { unsubDirector(); unsubDirector = null; }
+      if (unsubSchoolDoc) { unsubSchoolDoc(); unsubSchoolDoc = null; }
     }
 
     function normalizeSignatureSrc(val) {
@@ -1372,7 +1373,7 @@
       phone: `<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>`,
       whatsapp: `<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>`,
       email: `<svg viewBox="0 0 24 24" fill="#ea4335"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>`,
-      maps: `<svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`
+      maps: `<svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 25 0 0 1 0 5z"/></svg>`
     };
 
     function createContactTileHtml({ type, label, value, owner, href, isDisabled = false, extraAttr = "" }) {
@@ -1400,20 +1401,16 @@
       const emailBody = buildEmailBody(student);
 
       const tiles = [];
-
       tiles.push(createContactTileHtml({
         type: "phone", label: "Téléphone", value: student.phone, owner: student.phoneOwner,
-        href: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "",
-        isDisabled: !student.phone
+        href: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "", isDisabled: !student.phone
       }));
       extraPhones.forEach((c) => {
         tiles.push(createContactTileHtml({
           type: "phone", label: "Téléphone", value: c.value, owner: c.owner,
-          href: `tel:${c.value.replace(/[^+\d]/g, "")}`,
-          extraAttr: `data-contact-kind="phone" data-contact-val="${encodeURIComponent(c.value)}"`
+          href: `tel:${c.value.replace(/[^+\d]/g, "")}`, extraAttr: `data-contact-kind="phone" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
-
       tiles.push(createContactTileHtml({
         type: "whatsapp", label: "WhatsApp", value: student.whatsapp, owner: student.whatsappOwner,
         href: student.whatsapp ? `https://wa.me/${cleanDigits(student.whatsapp)}?text=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}` : "",
@@ -1426,7 +1423,6 @@
           extraAttr: `data-contact-kind="whatsapp" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
-
       tiles.push(createContactTileHtml({
         type: "email", label: "Gmail", value: student.email, owner: student.emailOwner,
         href: student.email ? `mailto:${student.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}` : "",
@@ -1439,23 +1435,18 @@
           extraAttr: `data-contact-kind="email" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
-
       tiles.push(createContactTileHtml({
-        type: "maps", label: "Google Maps", value: mapsUrl, owner: "home",
-        href: mapsUrl, isDisabled: !mapsUrl
+        type: "maps", label: "Google Maps", value: mapsUrl, owner: "home", href: mapsUrl, isDisabled: !mapsUrl
       }));
-
       grid.innerHTML = tiles.join("");
 
       grid.querySelectorAll('a[data-contact-kind="whatsapp"]').forEach((a) => {
         a.onclick = (e) => {
           const targetVal = a.dataset.contactVal ? decodeURIComponent(a.dataset.contactVal) : student.whatsapp;
           if (!targetVal) return e.preventDefault();
-          const msg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
-          a.href = `https://wa.me/${cleanDigits(targetVal)}?text=${msg}`;
+          a.href = `https://wa.me/${cleanDigits(targetVal)}?text=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}`;
         };
       });
-
       grid.querySelectorAll('a[data-contact-kind="email"]').forEach((a) => {
         a.onclick = (e) => {
           const targetVal = a.dataset.contactVal ? decodeURIComponent(a.dataset.contactVal) : student.email;
@@ -1565,11 +1556,8 @@
           if (hasLevel && studentLevelText !== levelFilter) continue;
 
           rowsToRender.push({
-            studentRaw: raw,
-            student: s,
-            teacherName: teacherNamesText || "—",
-            level: studentLevelText,
-            section: studentSectionsText
+            studentRaw: raw, student: s, teacherName: teacherNamesText || "—",
+            level: studentLevelText, section: studentSectionsText
           });
         }
       } else {
@@ -1597,11 +1585,7 @@
             if (!sLevelOk || !sSectionOk) continue;
 
             rowsToRender.push({
-              studentRaw: raw,
-              student: s,
-              teacherName: tName,
-              level: teacherLevel,
-              section: teacherOwnSection
+              studentRaw: raw, student: s, teacherName: tName, level: teacherLevel, section: teacherOwnSection
             });
           }
         }
@@ -1635,7 +1619,10 @@
         if (st) openReadOnlyStudent(st);
       }));
       tbody.querySelectorAll("button[data-del-student]").forEach((btn) => btn.addEventListener("click", async () => {
+        if (!hasApprovedDirectorAuthority()) return setStudentsDataMsg("غير مصرح: صلاحية الحذف مقتصرة على البريد المعتمد للمدرسة.", true);
         if (!confirm("تأكيد الحذف النهائي لحساب التلميذ بجميع معلوماته وبريده الإلكتروني؟")) return;
+        const target = studentsList.find((x) => x.id === btn.dataset.delStudent);
+        await queueAuthDeletionRequest("student", target || { id: btn.dataset.delStudent });
         await deleteDoc(doc(db, "students", btn.dataset.delStudent));
         await loadSchoolData(director.schoolNum);
       }));
@@ -1827,6 +1814,11 @@
       `;
     }
 
+    function canManageStaffRecord(record) {
+      if (!hasApprovedDirectorAuthority() || !record) return false;
+      return cleanDigits(record.schoolNum) === director.schoolNum;
+    }
+
     function renderGuards() {
       document.getElementById("guards-limit-badge").textContent = String(guardsList.length);
       const gBody = document.getElementById("guards-tbody");
@@ -1848,15 +1840,22 @@
       }).join("") || `<tr><td colspan="3" style="text-align:center;">لا يوجد حراس مسجلون لهذه المدرسة.</td></tr>`;
 
       gBody.querySelectorAll("button[data-g-enable]").forEach((btn) => btn.addEventListener("click", async () => {
+        const target = guardsList.find((x) => (x.id || x.uid) === btn.dataset.gEnable);
+        if (!canManageStaffRecord(target)) return setStudentsDataMsg("غير مصرح: البريد المعتمد فقط هو المخول بتفعيل حسابات مدرسته.", true);
         await updateDoc(doc(db, "school_guards", btn.dataset.gEnable), { enabled: true, subscriptionSuspended: false, accountStatus: "active", updatedAt: Date.now() }).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
       gBody.querySelectorAll("button[data-g-disable]").forEach((btn) => btn.addEventListener("click", async () => {
+        const target = guardsList.find((x) => (x.id || x.uid) === btn.dataset.gDisable);
+        if (!canManageStaffRecord(target)) return setStudentsDataMsg("غير مصرح: البريد المعتمد فقط هو المخول بإيقاف حسابات مدرسته.", true);
         await updateDoc(doc(db, "school_guards", btn.dataset.gDisable), { enabled: false, subscriptionSuspended: true, accountStatus: "suspended", updatedAt: Date.now() }).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
       gBody.querySelectorAll("button[data-gid]").forEach((btn) => btn.addEventListener("click", async () => {
-        if (!confirm("تأكيد الحذف النهائي لحساب هذا الحارس بجميع معلوماته وبريده الإلكتروني؟")) return;
+        const target = guardsList.find((x) => (x.id || x.uid) === btn.dataset.gid);
+        if (!canManageStaffRecord(target)) return setStudentsDataMsg("غير مصرح: البريد المعتمد فقط هو المخول بحذف حسابات مدرسته.", true);
+        if (!confirm("تأكيد الحذف النهائي لحساب هذا الحارس بجميع معلوماته من قاعدة البيانات وطلب إزالة بريده من Authentication؟")) return;
+        await queueAuthDeletionRequest("guard", target);
         await deleteDoc(doc(db, "school_guards", btn.dataset.gid)).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
@@ -1884,15 +1883,22 @@
       }).join("") || `<tr><td colspan="5" style="text-align:center;">لا يوجد معلمون مسجلون لهذه المدرسة.</td></tr>`;
 
       tBody.querySelectorAll("button[data-t-enable]").forEach((btn) => btn.addEventListener("click", async () => {
+        const target = teachersList.find((x) => (x.id || x.uid) === btn.dataset.tEnable);
+        if (!canManageStaffRecord(target)) return setStudentsDataMsg("غير مصرح: البريد المعتمد فقط هو المخول بتفعيل حسابات مدرسته.", true);
         await updateDoc(doc(db, "school_teachers", btn.dataset.tEnable), { enabled: true, subscriptionSuspended: false, accountStatus: "active", updatedAt: Date.now() }).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
       tBody.querySelectorAll("button[data-t-disable]").forEach((btn) => btn.addEventListener("click", async () => {
+        const target = teachersList.find((x) => (x.id || x.uid) === btn.dataset.tDisable);
+        if (!canManageStaffRecord(target)) return setStudentsDataMsg("غير مصرح: البريد المعتمد فقط هو المخول بإيقاف حسابات مدرسته.", true);
         await updateDoc(doc(db, "school_teachers", btn.dataset.tDisable), { enabled: false, subscriptionSuspended: true, accountStatus: "suspended", updatedAt: Date.now() }).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
       tBody.querySelectorAll("button[data-tid]").forEach((btn) => btn.addEventListener("click", async () => {
-        if (!confirm("تأكيد الحذف النهائي لحساب هذا المعلم بجميع معلوماته وبريده الإلكتروني؟")) return;
+        const target = teachersList.find((x) => (x.id || x.uid) === btn.dataset.tid);
+        if (!canManageStaffRecord(target)) return setStudentsDataMsg("غير مصرح: البريد المعتمد فقط هو المخول بحذف حسابات مدرسته.", true);
+        if (!confirm("تأكيد الحذف النهائي لحساب هذا المعلم بجميع معلوماته من قاعدة البيانات وطلب إزالة بريده من Authentication؟")) return;
+        await queueAuthDeletionRequest("teacher", target);
         await deleteDoc(doc(db, "school_teachers", btn.dataset.tid)).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
@@ -1948,6 +1954,14 @@
 
     async function loadSchoolData(schoolNum) {
       if (!schoolNum || !currentUser?.emailVerified) return;
+      if (!hasApprovedDirectorAuthority()) {
+        stopRealtimeListeners();
+        studentsList = []; teachersList = []; guardsList = [];
+        setStudentsDataMsg("هذا البريد غير معتمد لإدارة هذه المدرسة. يجب تسجيل الدخول بالبريد المعتمد للمدرسة.", true);
+        renderStudents(); renderTeachersAccordion(); renderGuards();
+        return;
+      }
+
       setStudentsDataMsg(""); setExportStatus("");
       const errors = [];
       const mergeDocs = (...snaps) => {
@@ -1999,10 +2013,23 @@
     document.getElementById("tab-login").addEventListener("click", () => {
       document.getElementById("tab-login").classList.add("active"); document.getElementById("tab-signup").classList.remove("active");
       document.getElementById("form-login").classList.remove("hidden"); document.getElementById("form-signup").classList.add("hidden");
+      showAuthMsg("");
     });
     document.getElementById("tab-signup").addEventListener("click", () => {
       document.getElementById("tab-signup").classList.add("active"); document.getElementById("tab-login").classList.remove("active");
       document.getElementById("form-signup").classList.remove("hidden"); document.getElementById("form-login").classList.add("hidden");
+      showAuthMsg("");
+    });
+
+    document.getElementById("btn-forgot-password").addEventListener("click", async () => {
+      const email = normalizeEmail(document.getElementById("l-email").value);
+      if (!email) return showAuthMsg("أدخل البريد الإلكتروني أولاً لإرسال رابط استعادة كلمة السر.", true);
+      try {
+        await sendPasswordResetEmail(auth, email);
+        showAuthMsg("تم إرسال رابط استعادة كلمة السر إلى بريدك الإلكتروني.", false);
+      } catch (err) {
+        showAuthMsg(`تعذر إرسال رابط الاستعادة: ${err?.code || err?.message || "خطأ"}`, true);
+      }
     });
 
     const manualModeCheckbox = document.getElementById("r-manual-mode");
@@ -2037,34 +2064,35 @@
       clearTimeout(manualLookupTimer);
       resetLookupUI();
       if (!num) return;
-      lookupHintEl.textContent = "جاري التحقق من رقم المدرسة...";
+      lookupHintEl.textContent = "جاري التحقق من أن الحساب القديم محذوف...";
       lookupHintEl.className = "lookup-hint info";
       manualLookupTimer = setTimeout(async () => {
         try {
           const snap = await getDoc(doc(db, "schools", num));
           if (!snap.exists()) {
             manualLookupState = "not_found";
-            lookupHintEl.textContent = "هذا الرقم غير محجوز مسبقاً — يمكنك إنشاء المدرسة بهذا الرقم أو إلغاء الخيار اليدوي للتوليد التلقائي.";
-            lookupHintEl.className = "lookup-hint info";
+            lookupHintEl.textContent = "هذا الرقم غير مسجل مسبقاً — لا يمكن اعتماده كرقم محجوز لحساب محذوف.";
+            lookupHintEl.className = "lookup-hint err";
             return;
           }
           const data = snap.data() || {};
-          const isFree = !data.adminUid || data.isDeleted === true;
-          if (isFree) {
-            manualLookupState = "reserved_free";
-            lookupHintEl.textContent = `تم العثور على المدرسة المحجوزة: "${data.schoolName || "—"}" وسيتم ربطها تلقائياً.`;
+          const isDeleted = data.isDeleted === true || !data.adminUid;
+          if (isDeleted) {
+            manualLookupState = "reserved_deleted_ok";
+            schoolNameInput.value = data.schoolName || `مدرسة رقم ${num}`;
+            lookupHintEl.textContent = `الحساب القديم محذوف. سيتم ربط الرقم المحجوز (${num}) بالمدرسة "${schoolNameInput.value}" تلقائياً.`;
             lookupHintEl.className = "lookup-hint ok";
           } else {
-            manualLookupState = "reserved_taken";
-            lookupHintEl.textContent = "هذا الرقم محجوز ونشط حالياً لحساب مدير آخر.";
+            manualLookupState = "reserved_active";
+            lookupHintEl.textContent = "لا يمكن استخدام هذا الرقم لأن الحساب القديم المرتبط به ما يزال نشطاً.";
             lookupHintEl.className = "lookup-hint err";
           }
         } catch (err) {
           if (err?.code === "permission-denied") {
-            lookupHintEl.textContent = "سيتم التحقق تلقائياً من رقم المدرسة فور إرسال طلب إنشاء الحساب.";
+            lookupHintEl.textContent = "سيتم التحقق تلقائياً من حالة الحساب القديم عند إرسال الطلب.";
             lookupHintEl.className = "lookup-hint info";
           } else {
-            lookupHintEl.textContent = `تعذر التحقق من الرقم: ${err?.code || "تأكد من صلاحيات قراءة schools"}`;
+            lookupHintEl.textContent = `تعذر التحقق من الرقم: ${err?.code || "خطأ"}`;
             lookupHintEl.className = "lookup-hint err";
           }
         }
@@ -2073,8 +2101,28 @@
 
     document.getElementById("form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
-      try { await signInWithEmailAndPassword(auth, document.getElementById("l-email").value.trim().toLowerCase(), document.getElementById("l-pass").value); }
-      catch (err) { showAuthMsg(`خطأ في تسجيل الدخول: ${err?.code || "تحقق من البريد وكلمة المرور"}`, true); }
+      const email = normalizeEmail(document.getElementById("l-email").value);
+      const pass = document.getElementById("l-pass").value;
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        const dirSnap = await getDoc(doc(db, "school_directors", cred.user.uid));
+        if (dirSnap.exists()) {
+          const sNum = cleanDigits(dirSnap.data().schoolNum);
+          if (sNum) {
+            const schSnap = await getDoc(doc(db, "schools", sNum));
+            if (schSnap.exists()) {
+              const sData = schSnap.data() || {};
+              const approvedMail = normalizeEmail(sData.adminEmail || sData.email);
+              if (sData.isDeleted === true || (approvedMail && approvedMail !== email)) {
+                await signOut(auth);
+                return showAuthMsg("الدخول مرفوض: هذا البريد ليس البريد المعتمد للمدرسة أو تم حذف الحساب.", true);
+              }
+            }
+          }
+        }
+      } catch (err) {
+        showAuthMsg(`خطأ في تسجيل الدخول: ${err?.code || "تحقق من البريد وكلمة المرور"}`, true);
+      }
     });
 
     document.getElementById("form-signup").addEventListener("submit", async (e) => {
@@ -2082,11 +2130,11 @@
       const isManual = manualModeCheckbox.checked;
       const manualNum = cleanDigits(manualNumInput.value);
       let schoolName = schoolNameInput.value.trim();
-      const email = document.getElementById("r-email").value.trim().toLowerCase();
+      const email = normalizeEmail(document.getElementById("r-email").value);
       const pass = document.getElementById("r-pass").value;
 
-      if (isManual && !manualNum) return showAuthMsg("أدخل رقم المدرسة أو ألغِ خيار الإدخال اليدوي.", true);
-      if (isManual && manualLookupState === "reserved_taken") return showAuthMsg("رقم المدرسة هذا مستخدم حالياً لحساب نشط.", true);
+      if (isManual && !manualNum) return showAuthMsg("أدخل رقم المدرسة المحجوز أو ألغِ خيار الإدخال اليدوي.", true);
+      if (isManual && manualLookupState === "reserved_active") return showAuthMsg("رقم المدرسة هذا مرتبط بحساب نشط ويجب أن يكون الحساب القديم محذوفاً.", true);
       if (!isManual && !schoolName) return showAuthMsg("أدخل اسم المدرسة.", true);
       if (!email.endsWith("@gmail.com")) return showAuthMsg("يرجى إدخال بريد Gmail صحيح.", true);
       if (pass !== document.getElementById("r-pass-confirm").value) return showAuthMsg("كلمتا المرور غير متطابقتين.", true);
@@ -2103,31 +2151,45 @@
           if (isManual) {
             const schoolRef = doc(db, "schools", manualNum);
             const schoolSnap = await tx.get(schoolRef);
-            if (schoolSnap.exists()) {
-              const sData = schoolSnap.data() || {};
-              if (sData.adminUid && sData.isDeleted !== true) throw new Error("SCHOOL_NUM_TAKEN");
-              schoolName = sData.schoolName || `مدرسة رقم ${manualNum}`;
-              const adminLabel = formatSchoolAdminLabel(schoolName, email);
-              tx.set(schoolRef, { ...sData, schoolNum: manualNum, schoolName, "إدارة المدرسة": adminLabel, adminEmail: email, adminUid: cred.user.uid, isDeleted: false, role: "school_admin", accountType: "school_management", updatedAt: Date.now() }, { merge: true });
-            } else {
-              schoolName = schoolName || `مدرسة رقم ${manualNum}`;
-              const adminLabel = formatSchoolAdminLabel(schoolName, email);
-              const mNumVal = Number(manualNum);
-              if (mNumVal > lastNum) tx.set(counterRef, { lastNum: mNumVal, updatedAt: Date.now() }, { merge: true });
-              tx.set(schoolRef, { schoolNum: manualNum, schoolName, "إدارة المدرسة": adminLabel, adminEmail: email, adminUid: cred.user.uid, isDeleted: false, role: "school_admin", accountType: "school_management", createdAt: Date.now(), updatedAt: Date.now() });
-            }
+            if (!schoolSnap.exists()) throw new Error("SCHOOL_NUM_NOT_FOUND");
+            const sData = schoolSnap.data() || {};
+            const isDeleted = sData.isDeleted === true || !sData.adminUid;
+            if (!isDeleted) throw new Error("SCHOOL_NUM_TAKEN");
+
+            schoolName = sData.schoolName || schoolName || `مدرسة رقم ${manualNum}`;
             const adminLabel = formatSchoolAdminLabel(schoolName, email);
-            tx.set(doc(db, "school_directors", cred.user.uid), { uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
-            tx.set(doc(db, "users", cred.user.uid), { uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
+            tx.set(schoolRef, {
+              ...sData, schoolNum: manualNum, schoolName, "إدارة المدرسة": adminLabel,
+              adminEmail: email, email, adminUid: cred.user.uid, isDeleted: false,
+              role: "school_admin", accountType: "school_management", updatedAt: Date.now()
+            }, { merge: true });
+            tx.set(doc(db, "school_directors", cred.user.uid), {
+              uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum,
+              email, adminEmail: email, role: "school_admin", accountType: "school_management", createdAt: Date.now()
+            });
+            tx.set(doc(db, "users", cred.user.uid), {
+              uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: manualNum,
+              email, adminEmail: email, role: "school_admin", accountType: "school_management", createdAt: Date.now()
+            });
             return manualNum;
           } else {
             const nextNum = lastNum + 1;
             const nextNumStr = String(nextNum);
             const adminLabel = formatSchoolAdminLabel(schoolName, email);
             tx.set(counterRef, { lastNum: nextNum, updatedAt: Date.now() }, { merge: true });
-            tx.set(doc(db, "schools", nextNumStr), { schoolNum: nextNumStr, schoolName, "إدارة المدرسة": adminLabel, adminEmail: email, adminUid: cred.user.uid, isDeleted: false, role: "school_admin", accountType: "school_management", createdAt: Date.now(), updatedAt: Date.now() });
-            tx.set(doc(db, "school_directors", cred.user.uid), { uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: nextNumStr, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
-            tx.set(doc(db, "users", cred.user.uid), { uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: nextNumStr, email, role: "school_admin", accountType: "school_management", createdAt: Date.now() });
+            tx.set(doc(db, "schools", nextNumStr), {
+              schoolNum: nextNumStr, schoolName, "إدارة المدرسة": adminLabel,
+              adminEmail: email, email, adminUid: cred.user.uid, isDeleted: false,
+              role: "school_admin", accountType: "school_management", createdAt: Date.now(), updatedAt: Date.now()
+            });
+            tx.set(doc(db, "school_directors", cred.user.uid), {
+              uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: nextNumStr,
+              email, adminEmail: email, role: "school_admin", accountType: "school_management", createdAt: Date.now()
+            });
+            tx.set(doc(db, "users", cred.user.uid), {
+              uid: cred.user.uid, schoolName, "إدارة المدرسة": adminLabel, schoolNum: nextNumStr,
+              email, adminEmail: email, role: "school_admin", accountType: "school_management", createdAt: Date.now()
+            });
             return nextNumStr;
           }
         });
@@ -2135,7 +2197,13 @@
         showAuthMsg(`تم إنشاء الحساب بنجاح. رقم مدرستك هو: ${assignedSchoolNum}\nتم إرسال رابط التفعيل إلى Gmail.`, false);
       } catch (err) {
         if (createdUser) await deleteUser(createdUser).catch(() => {});
-        showAuthMsg(err?.message === "SCHOOL_NUM_TAKEN" ? "رقم المدرسة مسجل ونشط حالياً لمدير آخر." : `تعذر إنشاء الحساب: ${err?.code || err?.message || "خطأ"}`, true);
+        if (err?.message === "SCHOOL_NUM_TAKEN") {
+          showAuthMsg("رقم المدرسة هذا مرتبط بحساب نشط ويجب أن يكون الحساب القديم محذوفاً.", true);
+        } else if (err?.message === "SCHOOL_NUM_NOT_FOUND") {
+          showAuthMsg("رقم المدرسة المحجوز غير موجود في قاعدة البيانات.", true);
+        } else {
+          showAuthMsg(`تعذر إنشاء الحساب: ${err?.code || err?.message || "خطأ"}`, true);
+        }
       }
     });
 
@@ -2149,10 +2217,11 @@
       const newName = document.getElementById("gear-new-school-name").value.trim();
       if (!newName) return setGearMsg("أدخل اسم المدرسة الجديد.", true);
       try {
-        const adminLabel = formatSchoolAdminLabel(newName, director.email);
-        await updateDoc(doc(db, "school_directors", currentUser.uid), { schoolName: newName, "إدارة المدرسة": adminLabel }).catch(() => {});
-        await updateDoc(doc(db, "users", currentUser.uid), { schoolName: newName, "إدارة المدرسة": adminLabel }).catch(() => {});
-        if (director.schoolNum) await updateDoc(doc(db, "schools", director.schoolNum), { schoolName: newName, "إدارة المدرسة": adminLabel, updatedAt: Date.now() }).catch(() => {});
+        const activeMail = normalizeEmail(currentUser.email);
+        const adminLabel = formatSchoolAdminLabel(newName, activeMail);
+        await updateDoc(doc(db, "school_directors", currentUser.uid), { schoolName: newName, "إدارة المدرسة": adminLabel, adminEmail: activeMail }).catch(() => {});
+        await updateDoc(doc(db, "users", currentUser.uid), { schoolName: newName, "إدارة المدرسة": adminLabel, adminEmail: activeMail }).catch(() => {});
+        if (director.schoolNum) await updateDoc(doc(db, "schools", director.schoolNum), { schoolName: newName, "إدارة المدرسة": adminLabel, adminEmail: activeMail, updatedAt: Date.now() }).catch(() => {});
         director.schoolName = newName;
         document.getElementById("gear-school-name").textContent = newName;
         setGearMsg("تم تحديث اسم المدرسة بنجاح.", false);
@@ -2160,23 +2229,36 @@
     });
 
     document.getElementById("btn-change-email").addEventListener("click", async () => {
-      const newEmail = document.getElementById("gear-new-email").value.trim().toLowerCase();
+      const newEmail = normalizeEmail(document.getElementById("gear-new-email").value);
       const pass = document.getElementById("gear-email-pass").value;
       if (!newEmail || !newEmail.endsWith("@gmail.com")) return setGearMsg("أدخل بريد Gmail صحيحاً.", true);
       if (!pass) return setGearMsg("أدخل كلمة السر الحالية للتأكيد.", true);
       try {
         await reauthCurrentUser(pass);
+        const oldEmail = normalizeEmail(currentUser.email);
         await updateEmail(currentUser, newEmail);
         await sendVerificationEmail(currentUser, "verify");
         const adminLabel = formatSchoolAdminLabel(director.schoolName, newEmail);
-        await updateDoc(doc(db, "school_directors", currentUser.uid), { email: newEmail, "إدارة المدرسة": adminLabel }).catch(() => {});
-        await updateDoc(doc(db, "users", currentUser.uid), { email: newEmail, "إدارة المدرسة": adminLabel }).catch(() => {});
-        if (director.schoolNum) await updateDoc(doc(db, "schools", director.schoolNum), { adminEmail: newEmail, "إدارة المدرسة": adminLabel, updatedAt: Date.now() }).catch(() => {});
+        const patch = {
+          email: newEmail,
+          adminEmail: newEmail,
+          previousEmail: deleteField(),
+          oldEmail: deleteField(),
+          "إدارة المدرسة": adminLabel,
+          updatedAt: Date.now()
+        };
+        await updateDoc(doc(db, "school_directors", currentUser.uid), patch).catch(() => {});
+        await updateDoc(doc(db, "users", currentUser.uid), patch).catch(() => {});
+        if (director.schoolNum) await updateDoc(doc(db, "schools", director.schoolNum), patch).catch(() => {});
+        if (oldEmail && oldEmail !== newEmail) {
+          await queueAuthDeletionRequest("director_old_email", { id: currentUser.uid, uid: currentUser.uid, email: oldEmail });
+        }
         director.email = newEmail;
+        director.approvedEmail = newEmail;
         document.getElementById("gear-email").textContent = newEmail;
         document.getElementById("gear-new-email").value = "";
         document.getElementById("gear-email-pass").value = "";
-        setGearMsg("تم تحديث الإيميل وإرسال رابط التفعيل للإيميل الجديد.", false);
+        setGearMsg("تم اعتماد الإيميل الجديد وحذف القديم من البيانات، وأُرسل رابط التفعيل.", false);
       } catch (err) { setGearMsg(`تعذر تغيير الإيميل: ${err?.code || err?.message || "خطأ"}`, true); }
     });
 
@@ -2197,9 +2279,7 @@
     document.getElementById("f-name").addEventListener("input", () => {
       const nameVal = document.getElementById("f-name").value.trim();
       const sectionEl = document.getElementById("f-section");
-      if (nameVal && sectionEl.value) {
-        sectionEl.value = "";
-      }
+      if (nameVal && sectionEl.value) sectionEl.value = "";
       renderStudents();
     });
     document.getElementById("f-level").addEventListener("change", renderStudents);
@@ -2229,8 +2309,14 @@
     document.getElementById("btn-delete-director").addEventListener("click", async () => {
       if (!currentUser || !confirm("سيتم حذف حساب الإدارة، ويبقى رقم المدرسة محجوزاً بكامل بياناته لإمكانية استرجاعه لاحقاً. متابعة؟")) return;
       stopAllListeners(); gearUnlocked = false; gearMenu.classList.add("hidden");
-      const uid = currentUser.uid, sNum = director.schoolNum;
-      if (sNum) await updateDoc(doc(db, "schools", sNum), { adminUid: "", adminEmail: "", isDeleted: true, deletedAt: Date.now(), updatedAt: Date.now() }).catch(() => {});
+      const uid = currentUser.uid, sNum = director.schoolNum, mail = normalizeEmail(currentUser.email);
+      await queueAuthDeletionRequest("director", { id: uid, uid, email: mail });
+      if (sNum) {
+        await updateDoc(doc(db, "schools", sNum), {
+          adminUid: "", adminEmail: deleteField(), email: deleteField(),
+          isDeleted: true, deletedAt: Date.now(), updatedAt: Date.now()
+        }).catch(() => {});
+      }
       await deleteDoc(doc(db, "school_directors", uid)).catch(() => {});
       await deleteDoc(doc(db, "users", uid)).catch(() => {});
       await deleteUser(currentUser).catch(() => signOut(auth));
@@ -2246,6 +2332,8 @@
       document.getElementById("auth-section").classList.toggle("hidden", isLoggedIn);
       document.getElementById("session-controls").classList.toggle("hidden", !isLoggedIn);
       if (!user) {
+        director = { schoolNum: "", schoolName: "", email: "", approvedEmail: "", schoolIsDeleted: false };
+        studentsList = []; teachersList = []; guardsList = [];
         ["verify-gate", "dashboard-section", "top-students-count-badge", "gear-menu", "gear-auth-modal"].forEach((id) => document.getElementById(id).classList.add("hidden"));
         return;
       }
@@ -2254,13 +2342,31 @@
       ["dashboard-section", "top-students-count-badge"].forEach((id) => document.getElementById(id).classList.toggle("hidden", !verified));
       document.getElementById("gear-email").textContent = user.email || "—";
 
-      unsubDirector = onSnapshot(doc(db, "school_directors", user.uid), async (snap) => {
+      unsubDirector = onSnapshot(doc(db, "school_directors", user.uid), (snap) => {
         const d = snap.exists() ? snap.data() : {};
-        director = { schoolNum: cleanDigits(d.schoolNum), schoolName: d.schoolName || "", email: user.email || d.email || "" };
+        const sNum = cleanDigits(d.schoolNum);
+        director.schoolNum = sNum;
+        director.schoolName = d.schoolName || "";
+        director.email = normalizeEmail(user.email || d.email || "");
+        if (!director.approvedEmail) director.approvedEmail = normalizeEmail(d.adminEmail || d.email || user.email || "");
+
         document.getElementById("gear-school-name").textContent = director.schoolName || "—";
         document.getElementById("gear-school-num").textContent = director.schoolNum || "—";
         document.getElementById("gear-email").textContent = director.email || "—";
-        if (user.emailVerified && director.schoolNum) await loadSchoolData(director.schoolNum);
+
+        if (unsubSchoolDoc) { unsubSchoolDoc(); unsubSchoolDoc = null; }
+        if (sNum) {
+          unsubSchoolDoc = onSnapshot(doc(db, "schools", sNum), async (schSnap) => {
+            const sData = schSnap.exists() ? schSnap.data() : {};
+            director.schoolName = sData.schoolName || director.schoolName;
+            director.approvedEmail = normalizeEmail(sData.adminEmail || sData.email || "");
+            director.schoolIsDeleted = Boolean(sData.isDeleted === true);
+            document.getElementById("gear-school-name").textContent = director.schoolName || "—";
+            if (user.emailVerified) await loadSchoolData(sNum);
+          });
+        } else if (user.emailVerified) {
+          loadSchoolData("");
+        }
       }, (err) => {
         if (err?.code !== "permission-denied") console.error(err);
       });
