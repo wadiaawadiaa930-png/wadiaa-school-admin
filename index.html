@@ -1501,7 +1501,7 @@
       if (nameFilter) {
         hintEl.textContent = "وضع البحث بالاسم: تم تحديد كل الأقسام تلقائياً.";
       } else if (hasLevel && sectionFilter) {
-        hintEl.textContent = `عرض تلاميذ المستوى (${levelFilter}) للقسم (${formatSectionUniform(sectionFilter)}) مع بيانات المعلم الخاصة به.`;
+        hintEl.textContent = `عرض تلاميذ المستوى (${levelFilter}) للقسم (${formatSectionUniform(sectionFilter)}) مع بيانات المعلم المخصص له.`;
       } else {
         hintEl.textContent = "اختر المستوى الدراسي واكتب رقم القسم لعرض التلاميذ ومعلم ذلك القسم، أو اكتب اسم/لقب التلميذ للبحث تلقائياً في كل الأقسام.";
       }
@@ -1514,38 +1514,63 @@
       wrapEl.classList.remove("hidden");
 
       const rowsToRender = [];
-      for (const raw of inSchool) {
-        const s = extractStudentData(raw);
-        if (nameFilter && !`${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase().includes(nameFilter)) continue;
 
-        const teacherMatches = getMatchingTeachersForStudent(s);
-        const expandedEntries = teacherMatches.length
-          ? teacherMatches.map((m) => ({
+      if (nameFilter) {
+        // البحث باسم أو لقب التلميذ: يشمل كل الأقسام ويعرض الأقسام المخصصة لهذا التلميذ
+        for (const raw of inSchool) {
+          const s = extractStudentData(raw);
+          if (!`${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase().includes(nameFilter)) continue;
+
+          const teacherMatches = getMatchingTeachersForStudent(s);
+          const teacherNamesText = teacherMatches.length
+            ? [...new Set(teacherMatches.map((m) => getTeacherFullName(m.teacher, "")).filter(Boolean))].join(" / ")
+            : (s.teacherName || "—");
+          const studentSectionsText = s.sectionsList?.length ? s.sectionsList.join("، ") : (s.section || "—");
+          const studentLevelText = normalizeLevelLabel(s.levelsList?.[0] || s.level || "—");
+
+          if (hasLevel && studentLevelText !== levelFilter) continue;
+
+          rowsToRender.push({
+            studentRaw: raw,
+            student: s,
+            teacherName: teacherNamesText || "—",
+            level: studentLevelText,
+            section: studentSectionsText
+          });
+        }
+      } else {
+        // البحث بالمستوى الدراسي + رقم القسم: يجلب المعلم المسؤول عن رقم القسم المدخل تحديداً
+        const matchedTeachers = teachersList.filter((t) => {
+          const tLevels = getTeacherLevelsList(t);
+          const tSections = getTeacherSectionsList(t);
+          const levelOk = !tLevels.length || tLevels.includes(levelFilter);
+          if (!levelOk) return false;
+          return tSections.some((ts) => matchesSectionQuery(ts, sectionFilter));
+        });
+
+        for (const t of matchedTeachers) {
+          const tName = getTeacherFullName(t, "—");
+          const tSections = getTeacherSectionsList(t);
+          const teacherOwnSection = tSections.find((ts) => matchesSectionQuery(ts, sectionFilter)) || sectionFilter;
+          const teacherLevel = getTeacherLevelsList(t).find((tl) => tl === levelFilter) || levelFilter;
+
+          for (const raw of inSchool) {
+            const s = extractStudentData(raw);
+            const sLevels = s.levelsList?.length ? s.levelsList : [normalizeLevelLabel(s.level || "")].filter((x) => x && x !== "—");
+            const sSections = s.sectionsList?.length ? s.sectionsList : getSectionsList(s.section || "");
+
+            const sLevelOk = !sLevels.length || sLevels.includes(teacherLevel);
+            const sSectionOk = sSections.some((ss) => matchesSectionQuery(ss, teacherOwnSection) || matchesSectionQuery(ss, sectionFilter));
+            if (!sLevelOk || !sSectionOk) continue;
+
+            rowsToRender.push({
               studentRaw: raw,
               student: s,
-              teacherName: getTeacherFullName(m.teacher, s.teacherName || "—"),
-              level: normalizeLevelLabel(m.level),
-              section: m.section || "—",
-              rawSections: m.rawSections || []
-            }))
-          : [{
-              studentRaw: raw,
-              student: s,
-              teacherName: s.teacherName || "—",
-              level: normalizeLevelLabel(s.levelsList[0] || s.level),
-              section: s.section || "—",
-              rawSections: s.sectionsList || []
-            }];
-
-        for (const entry of expandedEntries) {
-          if (hasLevel && normalizeLevelLabel(entry.level) !== levelFilter) continue;
-          if (sectionFilter) {
-            const matchesTeacherSec = matchesSectionQuery(entry.section, sectionFilter)
-              || (entry.rawSections || []).some((rs) => matchesSectionQuery(rs, sectionFilter));
-            const matchesStudentSec = (s.sectionsList || []).some((ss) => matchesSectionQuery(ss, sectionFilter));
-            if (!matchesTeacherSec && !matchesStudentSec) continue;
+              teacherName: tName,
+              level: teacherLevel,
+              section: teacherOwnSection
+            });
           }
-          rowsToRender.push(entry);
         }
       }
 
