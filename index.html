@@ -598,6 +598,10 @@
       "السنة الخامسة": "سنة خامسة"
     };
 
+    const KNOWN_LEVEL_VALUES = new Set([
+      "تحضيري", "سنة أولى", "سنة ثانية", "سنة ثالثة", "سنة رابعة", "سنة خامسة"
+    ]);
+
     function normalizeLevelLabel(rawLevel) {
       const txt = String(rawLevel || "").trim();
       if (!txt || txt === "—") return "—";
@@ -848,17 +852,36 @@
       const { firstName, lastName } = getTeacherNameParts(teacherRecord);
       return (firstName || lastName) ? `الاسم: ${firstName || "—"} | اللقب: ${lastName || "—"}` : `الاسم واللقب: ${String(fallbackFullName || "—").trim() || "—"}`;
     }
-    function getTeacherLevelsList(teacherRecord) {
+    function extractTeacherRawLevelAndSection(teacherRecord) {
       const nested = teacherRecord?.teacher && typeof teacherRecord.teacher === "object" ? teacherRecord.teacher : {};
       const src = { ...nested, ...(teacherRecord || {}) };
-      const raw = src.classNum || src.level || src.grade || src.studyLevel || src.schoolLevel || src.levels || "";
-      return getLevelsList(raw);
+      const rawLevel = src.classNum ?? src.level ?? src.grade ?? src.studyLevel ?? src.schoolLevel ?? src.levels ?? "";
+      const rawSection = src.classSection ?? src.section ?? src.groupNum ?? src.sectionNum ?? src.classSections ?? src.sections ?? src.group ?? src.division ?? "";
+
+      let levels = getLevelsList(rawLevel);
+      let sections = getSectionsList(rawSection);
+
+      if (!levels.length && sections.length) {
+        const looksLikeLevel = sections.filter((v) => KNOWN_LEVEL_VALUES.has(normalizeLevelLabel(v)));
+        if (looksLikeLevel.length) {
+          levels = looksLikeLevel.map((v) => normalizeLevelLabel(v));
+          sections = sections.filter((v) => !KNOWN_LEVEL_VALUES.has(normalizeLevelLabel(v)));
+        }
+      }
+
+      if (!sections.length && levels.length) {
+        const rawSecTokens = splitValues(rawSection);
+        const nonLevelTokens = rawSecTokens.filter((v) => !KNOWN_LEVEL_VALUES.has(normalizeLevelLabel(v)));
+        if (nonLevelTokens.length) sections = getSectionsList(nonLevelTokens);
+      }
+
+      return { levels, sections };
+    }
+    function getTeacherLevelsList(teacherRecord) {
+      return extractTeacherRawLevelAndSection(teacherRecord).levels;
     }
     function getTeacherSectionsList(teacherRecord) {
-      const nested = teacherRecord?.teacher && typeof teacherRecord.teacher === "object" ? teacherRecord.teacher : {};
-      const src = { ...nested, ...(teacherRecord || {}) };
-      const raw = src.classSection || src.section || src.groupNum || src.sectionNum || src.classSections || src.sections || "";
-      return getSectionsList(raw);
+      return extractTeacherRawLevelAndSection(teacherRecord).sections;
     }
     function getTeacherLevelText(teacherRecord, rows = []) {
       const levels = getTeacherLevelsList(teacherRecord);
