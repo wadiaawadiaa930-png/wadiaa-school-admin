@@ -154,6 +154,28 @@
     .btn.amber { background: var(--amber); color: #fff; border-color: var(--amber); }
     .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-full { width: 100%; }
+
+    /* تنسيق خانة الإجراءات لتساوي الأزرار الثلاثة */
+    td.actions-cell {
+      width: 310px;
+      min-width: 280px;
+    }
+    .actions-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      align-items: stretch;
+    }
+    .actions-group .btn {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      white-space: nowrap;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -1815,9 +1837,11 @@
           <tr>
             <td>${`${g.firstName || ""} ${g.lastName || ""}`.trim() || "حارس"}</td>
             <td dir="ltr">${g.email || "—"}</td>
-            <td>
-              ${renderStatusActionButtons(docId, active, "g")}
-              <button class="btn danger" type="button" data-gid="${docId}">حذف الحساب</button>
+            <td class="actions-cell">
+              <div class="actions-group">
+                ${renderStatusActionButtons(docId, active, "g")}
+                <button class="btn danger" type="button" data-gid="${docId}">حذف الحساب</button>
+              </div>
             </td>
           </tr>
         `;
@@ -1849,9 +1873,11 @@
             <td class="center">${getTeacherLevelText(t)}</td>
             <td class="center"><span class="section-badge-num" dir="ltr">${getTeacherSectionNum(t)}</span></td>
             <td dir="ltr">${t.email || "—"}</td>
-            <td>
-              ${renderStatusActionButtons(docId, active, "t")}
-              <button class="btn danger" type="button" data-tid="${docId}">حذف الحساب</button>
+            <td class="actions-cell">
+              <div class="actions-group">
+                ${renderStatusActionButtons(docId, active, "t")}
+                <button class="btn danger" type="button" data-tid="${docId}">حذف الحساب</button>
+              </div>
             </td>
           </tr>
         `;
