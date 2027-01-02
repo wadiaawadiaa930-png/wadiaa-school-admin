@@ -219,21 +219,17 @@
     .auth-person-name { font-size: 12.5px; font-weight: 800; color: var(--navy); }
     .auth-person-nid { font-family: monospace; font-size: 11px; font-weight: 800; color: #475569; }
     .social-contact-strip { padding: 10px 12px; border-radius: var(--radius-md); background: #f8fbfe; border: 1px solid var(--border); }
-    .social-icons-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-    .social-icon-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 12px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: #fff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800; text-decoration: none; cursor: pointer; }
+    .social-icons-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .social-icon-btn {
+      flex: 1 1 120px; min-width: 110px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      padding: 12px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: #fff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
+      text-decoration: none; cursor: pointer;
+    }
+    .social-icon-btn.extra-contact-btn { border-style: dashed; background: #fcfefe; }
     .social-icon-btn.disabled { opacity: 0.42; pointer-events: none; background: #f8fafc; }
     .social-icon-btn svg { width: 24px; height: 24px; }
-    .extra-contacts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
-    .extra-contacts-grid:empty { display: none; }
-    .extra-contact-tile {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-      background: #fff; color: var(--navy); text-decoration: none;
-    }
-    .extra-contact-tile:hover { border-color: var(--navy-2); background: #f4f8fc; }
-    .extra-contact-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    .extra-contact-type { font-size: 11px; font-weight: 800; color: var(--muted); }
-    .extra-contact-val { font-size: 12.5px; font-weight: 800; color: var(--navy); overflow-wrap: anywhere; }
     .owner-tag { padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; flex-shrink: 0; }
     .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
     .manual-address-note { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: #fff; border: 1px dashed #cbd5e1; font-size: 12px; font-weight: 700; color: var(--navy); }
@@ -254,7 +250,7 @@
       .identity-photo-row { flex-direction: column; }
       .wadiaa-photo-box { width: 100%; }
       .identity-grid-2, .parents-grid-3, .parents-grid-2, .medical-grid-top, .medical-grid-bottom { grid-template-columns: 1fr; }
-      .social-icons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .social-icon-btn { flex: 1 1 calc(50% - 8px); }
       td.student-name-cell, th.student-name-col,
       .attendance-table th:first-child, .attendance-table td:first-child {
         width: 145px; min-width: 145px; max-width: 145px;
@@ -547,13 +543,7 @@
       <hr class="section-divider" />
       <section class="social-contact-strip">
         <span class="card-section-title">صفحة التواصل</span>
-        <div class="social-icons-grid">
-          <a id="ro-link-phone" class="social-icon-btn disabled" href="#"><svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg><span>الهاتف</span><span id="ro-phone-badge" class="owner-tag">أب</span></a>
-          <a id="ro-link-wa" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg><span>واتساب</span><span id="ro-wa-badge" class="owner-tag">أب</span></a>
-          <a id="ro-link-mail" class="social-icon-btn disabled" href="#"><svg viewBox="0 0 24 24" fill="#ea4335"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg><span>البريد</span><span id="ro-mail-badge" class="owner-tag">أب</span></a>
-          <a id="ro-link-maps" class="social-icon-btn disabled" href="#" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>الخريطة</span><span class="owner-tag">المنزل</span></a>
-        </div>
-        <div id="ro-extra-contacts" class="extra-contacts-grid"></div>
+        <div id="ro-social-grid" class="social-icons-grid"></div>
         <div id="ro-address" class="manual-address-note"></div>
         <div id="ro-sig-grid" class="signatures-display-grid"></div>
       </section>
@@ -858,50 +848,33 @@
         contacts.push({ type, value: val, owner });
       };
 
-      const sources = [s, parentDoc];
-      for (const src of sources) {
+      for (const src of [s, parentDoc]) {
         if (!src || typeof src !== "object") continue;
 
-        // أرقام إضافية
-        const phoneKeys = [
-          ["secondaryPhone", "secondaryPhoneOwner"],
-          ["phone2", "phone2Owner"],
-          ["extraPhone", "extraPhoneOwner"],
-          ["otherPhone", "otherPhoneOwner"],
-          ["altPhone", "altPhoneOwner"],
-          ["secondPhone", "secondPhoneOwner"]
-        ];
-        for (const [k, ok] of phoneKeys) pushContact("phone", src[k], src[ok], primary.phoneOwner);
+        for (const [k, ok] of [
+          ["secondaryPhone", "secondaryPhoneOwner"], ["phone2", "phone2Owner"],
+          ["extraPhone", "extraPhoneOwner"], ["otherPhone", "otherPhoneOwner"],
+          ["altPhone", "altPhoneOwner"], ["secondPhone", "secondPhoneOwner"]
+        ]) pushContact("phone", src[k], src[ok], primary.phoneOwner);
         pushContact("phone", src.fatherPhone, "father", "father");
         pushContact("phone", src.motherPhone, "mother", "mother");
 
-        // واتساب إضافي
-        const waKeys = [
-          ["secondaryWhatsapp", "secondaryWhatsappOwner"],
-          ["whatsapp2", "whatsapp2Owner"],
-          ["extraWhatsapp", "extraWhatsappOwner"],
-          ["otherWhatsapp", "otherWhatsappOwner"],
-          ["altWhatsapp", "altWhatsappOwner"],
-          ["secondWhatsapp", "secondWhatsappOwner"]
-        ];
-        for (const [k, ok] of waKeys) pushContact("whatsapp", src[k], src[ok], primary.whatsappOwner);
+        for (const [k, ok] of [
+          ["secondaryWhatsapp", "secondaryWhatsappOwner"], ["whatsapp2", "whatsapp2Owner"],
+          ["extraWhatsapp", "extraWhatsappOwner"], ["otherWhatsapp", "otherWhatsappOwner"],
+          ["altWhatsapp", "altWhatsappOwner"], ["secondWhatsapp", "secondWhatsappOwner"]
+        ]) pushContact("whatsapp", src[k], src[ok], primary.whatsappOwner);
         pushContact("whatsapp", src.fatherWhatsapp, "father", "father");
         pushContact("whatsapp", src.motherWhatsapp, "mother", "mother");
 
-        // إيميلات إضافية
-        const mailKeys = [
-          ["secondaryEmail", "secondaryEmailOwner"],
-          ["email2", "email2Owner"],
-          ["extraEmail", "extraEmailOwner"],
-          ["otherEmail", "otherEmailOwner"],
-          ["altEmail", "altEmailOwner"],
-          ["secondEmail", "secondEmailOwner"]
-        ];
-        for (const [k, ok] of mailKeys) pushContact("email", src[k], src[ok], primary.emailOwner);
+        for (const [k, ok] of [
+          ["secondaryEmail", "secondaryEmailOwner"], ["email2", "email2Owner"],
+          ["extraEmail", "extraEmailOwner"], ["otherEmail", "otherEmailOwner"],
+          ["altEmail", "altEmailOwner"], ["secondEmail", "secondEmailOwner"]
+        ]) pushContact("email", src[k], src[ok], primary.emailOwner);
         pushContact("email", src.fatherEmail, "father", "father");
         pushContact("email", src.motherEmail, "mother", "mother");
 
-        // مصفوفات أو كائنات جهات اتصال إضافية إن وُجدت
         for (const arrKey of ["extraContacts", "additionalContacts", "otherContacts", "phones", "whatsapps", "emails"]) {
           const arr = src[arrKey];
           if (Array.isArray(arr)) {
@@ -1286,20 +1259,6 @@
       return formatStudentShortName(a).localeCompare(formatStudentShortName(b), "ar");
     }
 
-    function setContactLink(id, href, enabled) {
-      const a = document.getElementById(id);
-      if (!a) return;
-      if (enabled && href) { a.href = href; a.classList.remove("disabled"); }
-      else { a.href = "#"; a.classList.add("disabled"); }
-    }
-    function applyBadge(id, owner) {
-      const badge = document.getElementById(id);
-      if (!badge) return;
-      const isMother = normalizeOwner(owner, "father") === "mother";
-      badge.textContent = isMother ? "أم" : "أب";
-      badge.classList.toggle("mother", isMother);
-    }
-
     function renderSignaturesIntoGrid(sigs) {
       const sigGrid = document.getElementById("ro-sig-grid");
       sigGrid.innerHTML = sigs.map((sig) => `
@@ -1319,82 +1278,105 @@
       });
     }
 
-    function renderExtraContacts(student) {
-      const box = document.getElementById("ro-extra-contacts");
-      const list = Array.isArray(student.extraContacts) ? student.extraContacts : [];
-      if (!list.length) { box.innerHTML = ""; return; }
+    const CONTACT_SVGS = {
+      phone: `<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.9.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.7.6 3.9.1.4 0 .8-.3 1.1l-2.2 1.8z"/></svg>`,
+      whatsapp: `<svg viewBox="0 0 24 24" fill="#16a34a"><path d="M12 2a10 10 0 0 0-8.66 15L2 22l5.16-1.35A10 10 0 1 0 12 2zm5.5 14.2c-.23.65-1.35 1.24-1.86 1.32-.48.07-1.1.1-1.78-.11-.41-.13-.94-.31-1.62-.6-2.85-1.23-4.71-4.1-4.85-4.29-.14-.19-1.16-1.54-1.16-2.94 0-1.4.73-2.09.99-2.38.26-.29.57-.36.76-.36h.55c.18 0 .42-.07.66.5.24.57.82 2 .89 2.15.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.38-.45.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.66.78 1.95.92.29.14.48.22.55.34.07.12.07.7-.16 1.35z"/></svg>`,
+      email: `<svg viewBox="0 0 24 24" fill="#ea4335"><path d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V8H4z"/></svg>`,
+      maps: `<svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>`
+    };
 
-      const schoolPrefix = formatSchoolPrefix(director.schoolName);
-      box.innerHTML = list.map((item, idx) => {
-        const isMother = normalizeOwner(item.owner, "father") === "mother";
-        const ownerLabel = isMother ? "أم" : "أب";
-        const typeLabel = item.type === "email" ? "بريد إضافي" : (item.type === "whatsapp" ? "واتساب إضافي" : "هاتف إضافي");
-        const targetAttr = item.type === "whatsapp" ? `target="_blank" rel="noopener noreferrer"` : "";
-        return `
-          <a class="extra-contact-tile" href="#" ${targetAttr} data-extra-idx="${idx}">
-            <div class="extra-contact-meta">
-              <span class="extra-contact-type">${typeLabel}</span>
-              <span class="extra-contact-val" dir="ltr">${item.value}</span>
-            </div>
-            <span class="owner-tag ${isMother ? "mother" : ""}">${ownerLabel}</span>
-          </a>
-        `;
-      }).join("");
-
-      box.querySelectorAll("a[data-extra-idx]").forEach((a) => {
-        const item = list[Number(a.dataset.extraIdx)];
-        if (!item) return;
-        const msg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
-        const subj = encodeURIComponent(schoolPrefix);
-        if (item.type === "email") {
-          a.href = `mailto:${item.value}?subject=${subj}&body=${msg}`;
-        } else if (item.type === "whatsapp") {
-          a.href = `https://wa.me/${cleanDigits(item.value)}?text=${msg}`;
-        } else {
-          a.href = `tel:${item.value.replace(/[^+\d]/g, "")}`;
-        }
-        a.onclick = () => {
-          const freshMsg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
-          const freshSubj = encodeURIComponent(formatSchoolPrefix(director.schoolName));
-          if (item.type === "email") a.href = `mailto:${item.value}?subject=${freshSubj}&body=${freshMsg}`;
-          else if (item.type === "whatsapp") a.href = `https://wa.me/${cleanDigits(item.value)}?text=${freshMsg}`;
-        };
-      });
+    function createContactTileHtml({ type, label, value, owner, href, isExtra = false, isDisabled = false, extraAttr = "" }) {
+      const isMother = normalizeOwner(owner, "father") === "mother";
+      const ownerText = owner === "home" ? "المنزل" : (isMother ? "أم" : "أب");
+      const targetAttr = (type === "whatsapp" || type === "maps") ? `target="_blank" rel="noopener noreferrer"` : "";
+      const titleAttr = value ? `title="${String(value).replace(/"/g, "&quot;")}"` : "";
+      return `
+        <a class="social-icon-btn ${isExtra ? "extra-contact-btn" : ""} ${isDisabled ? "disabled" : ""}"
+           href="${isDisabled ? "#" : href}" ${targetAttr} ${titleAttr} ${extraAttr}>
+          ${CONTACT_SVGS[type]}
+          <span>${label}</span>
+          <span class="owner-tag ${isMother ? "mother" : ""}">${ownerText}</span>
+        </a>
+      `;
     }
 
     function applyStudentContactLinks(student) {
-      const schoolPrefix = formatSchoolPrefix(director.schoolName);
-      const buildLinks = () => {
-        const msg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
-        const subj = encodeURIComponent(schoolPrefix);
-        return {
-          phoneHref: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "",
-          waHref: student.whatsapp ? `https://wa.me/${cleanDigits(student.whatsapp)}?text=${msg}` : "",
-          mailHref: student.email ? `mailto:${student.email}?subject=${subj}&body=${msg}` : ""
+      const grid = document.getElementById("ro-social-grid");
+      const extraPhones = (student.extraContacts || []).filter((c) => c.type === "phone");
+      const extraWhatsapps = (student.extraContacts || []).filter((c) => c.type === "whatsapp");
+      const extraEmails = (student.extraContacts || []).filter((c) => c.type === "email");
+      const mapsUrl = buildMapsUrl(student.homeMaps, student.manualAddress);
+
+      const tiles = [];
+
+      // 1) الهاتف + إضافاته
+      tiles.push(createContactTileHtml({
+        type: "phone", label: "الهاتف", value: student.phone, owner: student.phoneOwner,
+        href: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "",
+        isDisabled: !student.phone
+      }));
+      extraPhones.forEach((c, i) => {
+        tiles.push(createContactTileHtml({
+          type: "phone", label: `هاتف ${i + 2}`, value: c.value, owner: c.owner,
+          href: `tel:${c.value.replace(/[^+\d]/g, "")}`, isExtra: true,
+          extraAttr: `data-contact-kind="phone" data-contact-val="${encodeURIComponent(c.value)}"`
+        }));
+      });
+
+      // 2) الواتساب + إضافاته
+      tiles.push(createContactTileHtml({
+        type: "whatsapp", label: "واتساب", value: student.whatsapp, owner: student.whatsappOwner,
+        href: student.whatsapp ? `https://wa.me/${cleanDigits(student.whatsapp)}?text=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}` : "",
+        isDisabled: !student.whatsapp, extraAttr: `data-contact-kind="whatsapp"`
+      }));
+      extraWhatsapps.forEach((c, i) => {
+        tiles.push(createContactTileHtml({
+          type: "whatsapp", label: `واتساب ${i + 2}`, value: c.value, owner: c.owner,
+          href: `https://wa.me/${cleanDigits(c.value)}?text=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}`,
+          isExtra: true, extraAttr: `data-contact-kind="whatsapp" data-contact-val="${encodeURIComponent(c.value)}"`
+        }));
+      });
+
+      // 3) البريد + إضافاته
+      tiles.push(createContactTileHtml({
+        type: "email", label: "البريد", value: student.email, owner: student.emailOwner,
+        href: student.email ? `mailto:${student.email}?subject=${encodeURIComponent(formatSchoolPrefix(director.schoolName))}&body=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}` : "",
+        isDisabled: !student.email, extraAttr: `data-contact-kind="email"`
+      }));
+      extraEmails.forEach((c, i) => {
+        tiles.push(createContactTileHtml({
+          type: "email", label: `بريد ${i + 2}`, value: c.value, owner: c.owner,
+          href: `mailto:${c.value}?subject=${encodeURIComponent(formatSchoolPrefix(director.schoolName))}&body=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}`,
+          isExtra: true, extraAttr: `data-contact-kind="email" data-contact-val="${encodeURIComponent(c.value)}"`
+        }));
+      });
+
+      // 4) الخريطة دائماً الأخيرة
+      tiles.push(createContactTileHtml({
+        type: "maps", label: "الخريطة", value: mapsUrl, owner: "home",
+        href: mapsUrl, isDisabled: !mapsUrl
+      }));
+
+      grid.innerHTML = tiles.join("");
+
+      grid.querySelectorAll('a[data-contact-kind="whatsapp"]').forEach((a) => {
+        a.onclick = (e) => {
+          const targetVal = a.dataset.contactVal ? decodeURIComponent(a.dataset.contactVal) : student.whatsapp;
+          if (!targetVal) return e.preventDefault();
+          const msg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
+          a.href = `https://wa.me/${cleanDigits(targetVal)}?text=${msg}`;
         };
-      };
+      });
 
-      const initial = buildLinks();
-      setContactLink("ro-link-phone", initial.phoneHref, Boolean(student.phone));
-      setContactLink("ro-link-wa", initial.waHref, Boolean(student.whatsapp));
-      setContactLink("ro-link-mail", initial.mailHref, Boolean(student.email));
-
-      const waBtn = document.getElementById("ro-link-wa");
-      const mailBtn = document.getElementById("ro-link-mail");
-
-      waBtn.onclick = (e) => {
-        if (!student.whatsapp) return e.preventDefault();
-        waBtn.href = buildLinks().waHref;
-      };
-      mailBtn.onclick = (e) => {
-        if (!student.email) return e.preventDefault();
-        mailBtn.href = buildLinks().mailHref;
-      };
-
-      applyBadge("ro-phone-badge", student.phoneOwner);
-      applyBadge("ro-wa-badge", student.whatsappOwner);
-      applyBadge("ro-mail-badge", student.emailOwner);
-      renderExtraContacts(student);
+      grid.querySelectorAll('a[data-contact-kind="email"]').forEach((a) => {
+        a.onclick = (e) => {
+          const targetVal = a.dataset.contactVal ? decodeURIComponent(a.dataset.contactVal) : student.email;
+          if (!targetVal) return e.preventDefault();
+          const prefix = formatSchoolPrefix(director.schoolName);
+          const msg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
+          a.href = `mailto:${targetVal}?subject=${encodeURIComponent(prefix)}&body=${msg}`;
+        };
+      });
     }
 
     async function openReadOnlyStudent(rawStudent) {
@@ -1437,8 +1419,6 @@
       }).join("");
 
       applyStudentContactLinks(s);
-      const mapsUrl = buildMapsUrl(s.homeMaps, s.manualAddress);
-      setContactLink("ro-link-maps", mapsUrl, Boolean(mapsUrl));
       document.getElementById("ro-address").textContent = s.manualAddress ? `عنوان المنزل: ${s.manualAddress}` : "";
 
       renderSignaturesIntoGrid(s.signatures);
