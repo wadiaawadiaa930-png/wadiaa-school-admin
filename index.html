@@ -612,6 +612,27 @@
         .join("، ") || "—";
     }
 
+    function splitValues(rawVal) {
+      if (!rawVal) return [];
+      if (Array.isArray(rawVal)) {
+        return rawVal.flatMap(splitValues);
+      }
+      return String(rawVal)
+        .split(/[,،/|\n]+|\s+و\s+/i)
+        .map((v) => v.trim())
+        .filter(Boolean);
+    }
+
+    function getLevelsList(rawVal) {
+      const list = splitValues(rawVal).map((v) => normalizeLevelLabel(v)).filter((v) => v && v !== "—");
+      return Array.from(new Set(list));
+    }
+
+    function getSectionsList(rawVal) {
+      const list = splitValues(rawVal).filter((v) => v && v !== "—");
+      return Array.from(new Set(list));
+    }
+
     function parseSectionTokens(rawSection) {
       if (Array.isArray(rawSection)) {
         return rawSection.flatMap(parseSectionTokens);
@@ -770,9 +791,12 @@
       const lastName = s.lastName || nested.lastName || "";
       const fullName = `${firstName} ${lastName}`.trim() || s.fullName || nested.fullName || "—";
       const studentNum = s.studentNumberFormatted || s.studentNumber || s.studentNum || s.code || "—";
-      const level = normalizeLevelLabel(s.classNum || s.level || s.grade || "—");
+      const rawLevelVal = s.classNum || s.level || s.grade || s.studyLevel || s.gradeLevel || "";
+      const levelsList = getLevelsList(rawLevelVal);
+      const level = levelsList.length ? levelsList.join("، ") : normalizeLevelLabel(rawLevelVal || "—");
       const rawSectionVal = s.classSections || s.sections || s.classSection || s.section || s.groupNum || "";
-      const section = Array.isArray(rawSectionVal) ? rawSectionVal.map((x) => String(x).trim()).filter(Boolean).join("، ") : String(rawSectionVal).trim();
+      const sectionsList = getSectionsList(rawSectionVal);
+      const section = sectionsList.length ? sectionsList.join("، ") : String(rawSectionVal || "").trim();
       const dob = s.dob || s.birthDate || "—";
       const birthPlace = s.birthPlace || "—";
       const gender = s.gender || "male";
@@ -790,7 +814,8 @@
       }));
       const sigs = extractSignatures(s, parentDoc);
       return {
-        ...s, firstName: firstName || fullName, lastName, fullName, studentNum, level, section, rawSectionVal, dob, birthPlace,
+        ...s, firstName: firstName || fullName, lastName, fullName, studentNum,
+        level, levelsList, section, sectionsList, rawSectionVal, dob, birthPlace,
         gender, phone, whatsapp, email, homeMaps, manualAddress, studentPhoto,
         fatherName: s.fatherName || "—", motherFirstName: s.motherFirstName || "—", motherLastName: s.motherLastName || "—",
         fatherJob: s.fatherJob || "—", motherJob: s.motherJob || "—", bloodType: s.bloodType || "—",
@@ -823,38 +848,53 @@
       const { firstName, lastName } = getTeacherNameParts(teacherRecord);
       return (firstName || lastName) ? `الاسم: ${firstName || "—"} | اللقب: ${lastName || "—"}` : `الاسم واللقب: ${String(fallbackFullName || "—").trim() || "—"}`;
     }
-    function getTeacherLevelText(teacherRecord, rows = []) {
+    function getTeacherLevelsList(teacherRecord) {
       const nested = teacherRecord?.teacher && typeof teacherRecord.teacher === "object" ? teacherRecord.teacher : {};
       const src = { ...nested, ...(teacherRecord || {}) };
-      const explicitLevel = String(
-        src.classNum || src.level || src.grade || src.studyLevel || src.schoolLevel || ""
-      ).trim();
-      if (explicitLevel) return normalizeLevelLabel(explicitLevel);
-      const derivedLevels = [...new Set(rows.map((r) => extractStudentData(r).level).filter((l) => l && l !== "—"))];
+      const raw = src.classNum || src.level || src.grade || src.studyLevel || src.schoolLevel || src.levels || "";
+      return getLevelsList(raw);
+    }
+    function getTeacherSectionsList(teacherRecord) {
+      const nested = teacherRecord?.teacher && typeof teacherRecord.teacher === "object" ? teacherRecord.teacher : {};
+      const src = { ...nested, ...(teacherRecord || {}) };
+      const raw = src.classSection || src.section || src.groupNum || src.sectionNum || src.classSections || src.sections || "";
+      return getSectionsList(raw);
+    }
+    function getTeacherLevelText(teacherRecord, rows = []) {
+      const levels = getTeacherLevelsList(teacherRecord);
+      if (levels.length) return levels.join("، ");
+      const derivedLevels = [...new Set(rows.flatMap((r) => extractStudentData(r).levelsList).filter((l) => l && l !== "—"))];
       return derivedLevels.length ? derivedLevels.join("، ") : "—";
     }
     function getTeacherSectionNum(teacherRecord) {
-      const nested = teacherRecord?.teacher && typeof teacherRecord.teacher === "object" ? teacherRecord.teacher : {};
-      const src = { ...nested, ...(teacherRecord || {}) };
-      const val = src.classSection || src.section || src.groupNum || src.sectionNum || "";
-      if (Array.isArray(val)) return val.map((x) => String(x).trim()).filter(Boolean).join("، ") || "—";
-      return String(val).trim() || "—";
+      const sections = getTeacherSectionsList(teacherRecord);
+      return sections.length ? sections.join("، ") : "—";
     }
-    function findTeacherForStudent(student, preferredSection = "") {
-      const sLevel = normalizeLevelLabel(student.level || "");
-      const targetSection = String(preferredSection || student.section || "").trim();
-      if (sLevel && sLevel !== "—" && targetSection) {
-        const exact = teachersList.find((t) => {
-          const tLevel = normalizeLevelLabel(t.classNum || t.level || t.grade || "");
-          const tSection = String(t.classSection || t.section || t.groupNum || "").trim();
-          return tLevel === sLevel && matchesSectionQuery(tSection, targetSection);
-        });
-        if (exact) return exact;
+
+    function getMatchingTeachersForStudent(student) {
+      const sLevels = student.levelsList?.length ? student.levelsList : [normalizeLevelLabel(student.level || "")].filter((x) => x && x !== "—");
+      const sSections = student.sectionsList?.length ? student.sectionsList : getSectionsList(student.section || "");
+
+      const matches = [];
+      for (const t of teachersList) {
+        const tLevels = getTeacherLevelsList(t);
+        const tSections = getTeacherSectionsList(t);
+        const levelOk = !sLevels.length || !tLevels.length || tLevels.some((tl) => sLevels.includes(tl));
+        if (!levelOk) continue;
+
+        if (sSections.length && tSections.length) {
+          for (const ts of tSections) {
+            if (sSections.some((ss) => matchesSectionQuery(ss, ts) || matchesSectionQuery(ts, ss))) {
+              const matchedLevel = tLevels.find((tl) => sLevels.includes(tl)) || tLevels[0] || sLevels[0] || "—";
+              matches.push({ teacher: t, level: matchedLevel, section: ts });
+            }
+          }
+        } else if (!tSections.length && levelOk) {
+          const matchedLevel = tLevels[0] || sLevels[0] || "—";
+          matches.push({ teacher: t, level: matchedLevel, section: student.section || "—" });
+        }
       }
-      if (sLevel && sLevel !== "—") {
-        return teachersList.find((t) => normalizeLevelLabel(t.classNum || t.level || t.grade || "") === sLevel) || null;
-      }
-      return null;
+      return matches;
     }
 
     const gearBtn = document.getElementById("btn-gear");
@@ -1213,13 +1253,42 @@
       if (!nameFilter && (!levelFilter || levelFilter === "—") && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
       wrapEl.classList.remove("hidden");
 
-      const filtered = inSchool.filter((raw) => {
+      const rowsToRender = [];
+      for (const raw of inSchool) {
         const s = extractStudentData(raw);
-        if (levelFilter && levelFilter !== "—" && normalizeLevelLabel(s.level) !== levelFilter) return false;
-        if (sectionFilter && !matchesSectionQuery(s.rawSectionVal || s.section, sectionFilter)) return false;
-        if (nameFilter && !`${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase().includes(nameFilter)) return false;
-        return true;
-      });
+        if (nameFilter && !`${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase().includes(nameFilter)) continue;
+
+        const teacherMatches = getMatchingTeachersForStudent(s);
+        const expandedEntries = teacherMatches.length
+          ? teacherMatches.map((m) => ({
+              studentRaw: raw,
+              student: s,
+              teacherName: getTeacherFullName(m.teacher, s.teacherName || "—"),
+              level: normalizeLevelLabel(m.level),
+              section: m.section || "—"
+            }))
+          : (s.sectionsList.length
+              ? s.sectionsList.map((sec) => ({
+                  studentRaw: raw,
+                  student: s,
+                  teacherName: s.teacherName || "—",
+                  level: normalizeLevelLabel(s.levelsList[0] || s.level),
+                  section: sec
+                }))
+              : [{
+                  studentRaw: raw,
+                  student: s,
+                  teacherName: s.teacherName || "—",
+                  level: normalizeLevelLabel(s.level),
+                  section: s.section || "—"
+                }]);
+
+        for (const entry of expandedEntries) {
+          if (levelFilter && levelFilter !== "—" && normalizeLevelLabel(entry.level) !== levelFilter) continue;
+          if (sectionFilter && !matchesSectionQuery(entry.section, sectionFilter)) continue;
+          rowsToRender.push(entry);
+        }
+      }
 
       document.getElementById("students-thead").innerHTML = `
         <tr>
@@ -1231,24 +1300,18 @@
         </tr>
       `;
       const tbody = document.getElementById("students-tbody");
-      tbody.innerHTML = filtered.map((raw) => {
-        const s = extractStudentData(raw);
-        const displayedSection = s.section || "—";
-        const teacherRec = findTeacherForStudent(s, s.section);
-        const teacherName = teacherRec ? getTeacherFullName(teacherRec, s.teacherName || "—") : (s.teacherName || "—");
-        return `
-          <tr>
-            <td>${s.fullName}</td>
-            <td>${teacherName}</td>
-            <td class="center">${normalizeLevelLabel(s.level)}</td>
-            <td class="center" dir="ltr">${displayedSection}</td>
-            <td>
-              <button class="btn teal" type="button" data-readonly="${raw.id}">عرض البيانات</button>
-              <button class="btn danger" type="button" data-del-student="${raw.id}">حذف الحساب</button>
-            </td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="5" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
+      tbody.innerHTML = rowsToRender.map((entry) => `
+        <tr>
+          <td>${entry.student.fullName}</td>
+          <td>${entry.teacherName}</td>
+          <td class="center">${entry.level}</td>
+          <td class="center" dir="ltr">${entry.section}</td>
+          <td>
+            <button class="btn teal" type="button" data-readonly="${entry.studentRaw.id}">عرض البيانات</button>
+            <button class="btn danger" type="button" data-del-student="${entry.studentRaw.id}">حذف الحساب</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="text-align:center;">لا توجد نتائج مطابقة.</td></tr>`;
 
       tbody.querySelectorAll("button[data-readonly]").forEach((btn) => btn.addEventListener("click", () => {
         const st = studentsList.find((x) => x.id === btn.dataset.readonly);
@@ -1262,17 +1325,22 @@
     }
 
     function getStudentsForTeacher(teacherRecord) {
-      const tLevel = normalizeLevelLabel(teacherRecord?.classNum || teacherRecord?.level || teacherRecord?.grade || "");
-      const tSection = String(teacherRecord?.classSection || teacherRecord?.section || teacherRecord?.groupNum || "").trim();
+      const tLevels = getTeacherLevelsList(teacherRecord);
+      const tSections = getTeacherSectionsList(teacherRecord);
       return studentsList
         .filter((raw) => {
           if (raw.deletedByDirector) return false;
           const s = extractStudentData(raw);
-          if (tLevel && tLevel !== "—" && tSection) {
-            return normalizeLevelLabel(s.level) === tLevel && matchesSectionQuery(s.rawSectionVal || s.section, tSection);
+          const sLevels = s.levelsList?.length ? s.levelsList : [normalizeLevelLabel(s.level || "")].filter((x) => x && x !== "—");
+          const sSections = s.sectionsList?.length ? s.sectionsList : getSectionsList(s.section || "");
+
+          const levelOk = !tLevels.length || tLevels.some((tl) => sLevels.includes(tl));
+          if (!levelOk) return false;
+
+          if (tSections.length) {
+            return sSections.some((ss) => tSections.some((ts) => matchesSectionQuery(ss, ts) || matchesSectionQuery(ts, ss)));
           }
-          if (tLevel && tLevel !== "—") return normalizeLevelLabel(s.level) === tLevel;
-          return false;
+          return true;
         })
         .sort((a, b) => compareStudentName(extractStudentData(a), extractStudentData(b)));
     }
@@ -1281,7 +1349,7 @@
       return teachersList.map((t) => {
         const fullName = getTeacherFullName(t, "—");
         const rows = getStudentsForTeacher(t);
-        const levelText = normalizeLevelLabel(getTeacherLevelText(t, rows));
+        const levelText = getTeacherLevelText(t, rows);
         const sectionNum = getTeacherSectionNum(t);
         return {
           key: `t_${t.id || t.uid || fullName}`,
@@ -1444,7 +1512,7 @@
         const active = isAccountActive(t);
         const docId = t.id || t.uid;
         const fullName = getTeacherFullName(t, "معلم");
-        const levelText = normalizeLevelLabel(getTeacherLevelText(t));
+        const levelText = getTeacherLevelText(t);
         const sectionNum = getTeacherSectionNum(t);
         return `
           <tr>
