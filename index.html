@@ -680,6 +680,29 @@
       });
     }
 
+    function formatStudentShortName(student) {
+      const lastName = String(student?.lastName || "").trim();
+      const firstName = String(student?.firstName || "").trim();
+      const fallback = String(student?.fullName || "—").trim() || "—";
+
+      const firstToken = firstName.split(/\s+/).filter(Boolean)[0] || "";
+      if (lastName || firstToken) {
+        return [lastName, firstToken].filter(Boolean).join(" ");
+      }
+      const fallbackParts = fallback.split(/\s+/).filter(Boolean);
+      return fallbackParts.slice(0, 2).join(" ") || fallback;
+    }
+
+    function formatStudentFullLastFirstName(student) {
+      const lastName = String(student?.lastName || "").trim();
+      const firstName = String(student?.firstName || "").trim();
+      const fallback = String(student?.fullName || "—").trim() || "—";
+      if (lastName || firstName) {
+        return [lastName, firstName].filter(Boolean).join(" ");
+      }
+      return fallback;
+    }
+
     function formatStudentListName(student) {
       const lastName = String(student?.lastName || "").trim();
       const firstName = String(student?.firstName || "").trim();
@@ -1192,7 +1215,7 @@
     }
 
     function compareStudentName(a, b) {
-      return formatStudentListName(a).localeCompare(formatStudentListName(b), "ar");
+      return formatStudentShortName(a).localeCompare(formatStudentShortName(b), "ar");
     }
 
     function setContactLink(id, href, enabled) {
@@ -1464,7 +1487,7 @@
                     ${sec.rows.map((raw) => {
                       const s = extractStudentData(raw);
                       const att = computeStudentAttendance(s, sec.dateVal, sec.logsForDate);
-                      return `<tr><td class="student-name-cell">${formatStudentListName(s)}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
+                      return `<tr><td class="student-name-cell">${formatStudentShortName(s)}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
                     }).join("") || `<tr><td colspan="6" style="text-align:center;">لا توجد بيانات حضور لهذا اليوم.</td></tr>`}
                   </tbody>
                 </table>
@@ -1493,7 +1516,7 @@
               ${sec.rows.map((raw) => {
                 const s = extractStudentData(raw);
                 const att = computeStudentAttendance(s, sec.dateVal, sec.logsForDate);
-                return `<tr><td>${formatStudentListName(s)}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
+                return `<tr><td>${formatStudentFullLastFirstName(s)}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
               }).join("") || `<tr><td colspan="6" style="text-align:center;">لا يوجد تلاميذ مسجلون لهذا المعلم.</td></tr>`}
             </tbody>
           </table>
