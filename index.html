@@ -419,7 +419,7 @@
         <div class="card">
           <div class="row-actions" style="justify-content:space-between;align-items:center;">
             <h2 style="margin:0;color:var(--navy);font-size:17px;">حراس المدرسة</h2>
-            <span id="guards-limit-badge" class="badge" style="color:var(--navy);background:#eef3f8;border-color:var(--border);">0 / 4</span>
+            <span id="guards-limit-badge" class="badge" style="color:var(--navy);background:#eef3f8;border-color:var(--border);">0</span>
           </div>
           <div class="table-wrap">
             <table>
@@ -593,7 +593,6 @@
     const db = getFirestore(app);
     setPersistence(auth, browserLocalPersistence).catch(() => {});
 
-    const MAX_GUARDS_PER_SCHOOL = 4;
     const cleanDigits = (v) => String(v || "").replace(/[^0-9]/g, "");
     const safeFileName = (v, fallback = "ملف") =>
       String(v || fallback).replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").trim() || fallback;
@@ -1592,7 +1591,7 @@
     }
 
     function renderGuards() {
-      document.getElementById("guards-limit-badge").textContent = `${guardsList.length} / ${MAX_GUARDS_PER_SCHOOL}`;
+      document.getElementById("guards-limit-badge").textContent = String(guardsList.length);
       const gBody = document.getElementById("guards-tbody");
       gBody.innerHTML = guardsList.map((g) => {
         const active = isAccountActive(g);
@@ -1619,7 +1618,7 @@
         await loadSchoolData(director.schoolNum);
       }));
       gBody.querySelectorAll("button[data-gid]").forEach((btn) => btn.addEventListener("click", async () => {
-        if (!confirm("هل تريد حذف حساب هذا الحارس من قائمة المدرسة وتحرير المقعد؟")) return;
+        if (!confirm("هل تريد حذف حساب هذا الحارس من قائمة المدرسة؟")) return;
         await deleteDoc(doc(db, "school_guards", btn.dataset.gid)).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
