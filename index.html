@@ -1312,7 +1312,7 @@
       if (embedded.morningIn || embedded.morningEntryTime) morningIn = embedded.morningIn || embedded.morningEntryTime;
       if (embedded.morningOut || embedded.morningExitTime) morningOut = embedded.morningOut || embedded.morningExitTime;
       if (embedded.eveningIn || embedded.eveningEntryTime) eveningIn = embedded.eveningIn || embedded.eveningEntryTime;
-      if (embedded.eveningOut || embedded.eveningExitTime) eveningOut = embedded.eveningOut || embedded.eveningExitTime;
+      if (embedded.eveningOut || embedded.eveningExitTime) eveningOut = embedded.eveningExitTime;
       if (embedded.status) explicitStatus = mapStatusArabic(embedded.status);
 
       for (const l of sLogs) {
@@ -1635,7 +1635,7 @@
         if (st) openReadOnlyStudent(st);
       }));
       tbody.querySelectorAll("button[data-del-student]").forEach((btn) => btn.addEventListener("click", async () => {
-        if (!confirm("تأكيد الحذف النهائي لحساب التلميذ من قاعدة البيانات؟")) return;
+        if (!confirm("تأكيد الحذف النهائي لحساب التلميذ بجميع معلوماته وبريده الإلكتروني؟")) return;
         await deleteDoc(doc(db, "students", btn.dataset.delStudent));
         await loadSchoolData(director.schoolNum);
       }));
@@ -1856,7 +1856,7 @@
         await loadSchoolData(director.schoolNum);
       }));
       gBody.querySelectorAll("button[data-gid]").forEach((btn) => btn.addEventListener("click", async () => {
-        if (!confirm("هل تريد حذف حساب هذا الحارس من قائمة المدرسة؟")) return;
+        if (!confirm("تأكيد الحذف النهائي لحساب هذا الحارس بجميع معلوماته وبريده الإلكتروني؟")) return;
         await deleteDoc(doc(db, "school_guards", btn.dataset.gid)).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
@@ -1892,7 +1892,7 @@
         await loadSchoolData(director.schoolNum);
       }));
       tBody.querySelectorAll("button[data-tid]").forEach((btn) => btn.addEventListener("click", async () => {
-        if (!confirm("هل تريد حذف حساب هذا المعلم من قائمة المدرسة؟")) return;
+        if (!confirm("تأكيد الحذف النهائي لحساب هذا المعلم بجميع معلوماته وبريده الإلكتروني؟")) return;
         await deleteDoc(doc(db, "school_teachers", btn.dataset.tid)).catch(() => {});
         await loadSchoolData(director.schoolNum);
       }));
