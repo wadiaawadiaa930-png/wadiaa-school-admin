@@ -18,7 +18,7 @@
     :root {
       --navy: #0b2d4d; --navy-2: #12416b; --teal: #0b8a74; --green: #16a34a;
       --amber: #e39e2b; --bg: #eef3f8; --card: #ffffff; --text: #0f2235;
-      --muted: #5a6d82; --border: #d5e0ea; --danger: #b91c1c;
+      --muted: #5a6d82; --border: #d5e0ea; --danger: #b91c1c; --stop-red: #dc2626;
       --radius-lg: 22px; --radius-md: 14px; --radius-sm: 10px;
       --field-h: 40px; --label-lead: 8px;
     }
@@ -93,12 +93,7 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
     }
     .tab-btn.active { background: var(--navy); color: #fff; }
-    .grid-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
-    .filter-hint {
-      font-size: 12px; font-weight: 700; color: var(--muted);
-      margin-bottom: 12px; padding: 6px 10px; border-radius: 10px;
-      background: #f4f8fc; border: 1px solid var(--border);
-    }
+    .grid-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
     .f { margin-bottom: 8px; }
     .f label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
     .f input, .f select, .f textarea {
@@ -121,10 +116,41 @@
       padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
       color: var(--navy); font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none;
+      transition: all 0.18s ease;
     }
-    .btn:disabled { opacity: 0.6; cursor: wait; }
+    .btn:disabled { cursor: default; }
     .btn.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
     .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.green {
+      background: var(--green); color: #fff; border-color: #15803d;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.22), 0 4px 12px rgba(22, 163, 74, 0.35);
+    }
+    .btn.green::before {
+      content: ""; width: 8px; height: 8px; border-radius: 999px;
+      background: #dcfce7; box-shadow: 0 0 8px #86efac;
+    }
+    .btn.stop-red {
+      background: var(--stop-red); color: #fff; border-color: #b91c1c;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.22), 0 4px 12px rgba(220, 38, 38, 0.35);
+    }
+    .btn.stop-red::before {
+      content: ""; width: 8px; height: 8px; border-radius: 999px;
+      background: #fee2e2; box-shadow: 0 0 8px #fca5a5;
+    }
+    .btn.green.is-off {
+      background: #edf7f1; color: #64748b; border-color: #cbd5e1;
+      box-shadow: none; opacity: 0.52;
+    }
+    .btn.green.is-off::before {
+      background: #94a3b8; box-shadow: none;
+    }
+    .btn.stop-red.is-off {
+      background: #fef2f2; color: #64748b; border-color: #cbd5e1;
+      box-shadow: none; opacity: 0.52;
+    }
+    .btn.stop-red.is-off::before {
+      background: #94a3b8; box-shadow: none;
+    }
     .btn.amber { background: var(--amber); color: #fff; border-color: var(--amber); }
     .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-full { width: 100%; }
@@ -414,9 +440,6 @@
             </select>
           </div>
           <div class="f"><label>القسم</label><input id="f-section" type="text" dir="ltr" placeholder="اكتب رقم القسم هنا" /></div>
-        </div>
-        <div id="search-mode-hint" class="filter-hint">
-          اختر المستوى الدراسي واكتب رقم القسم لعرض التلاميذ ومعلم ذلك القسم، أو اكتب اسم/لقب التلميذ للبحث تلقائياً في كل الأقسام.
         </div>
 
         <div id="students-data-msg" class="msg"></div>
@@ -1491,21 +1514,11 @@
       const nameInputEl = document.getElementById("f-name");
       const nameFilter = nameInputEl.value.trim().toLowerCase();
       const sectionFilter = nameFilter ? "" : sectionInputEl.value.trim().toLowerCase();
-      const hintEl = document.getElementById("search-mode-hint");
 
       const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum) === schoolFilter));
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
       const hasLevel = Boolean(levelFilter && levelFilter !== "—");
-
-      if (nameFilter) {
-        hintEl.textContent = "وضع البحث بالاسم: تم تحديد كل الأقسام تلقائياً.";
-      } else if (hasLevel && sectionFilter) {
-        hintEl.textContent = `عرض تلاميذ المستوى (${levelFilter}) للقسم (${formatSectionUniform(sectionFilter)}) مع بيانات المعلم المخصص له.`;
-      } else {
-        hintEl.textContent = "اختر المستوى الدراسي واكتب رقم القسم لعرض التلاميذ ومعلم ذلك القسم، أو اكتب اسم/لقب التلميذ للبحث تلقائياً في كل الأقسام.";
-      }
-
       const wrapEl = document.getElementById("students-table-wrap");
       if (!nameFilter && (!hasLevel || !sectionFilter)) {
         wrapEl.classList.add("hidden");
@@ -1516,7 +1529,6 @@
       const rowsToRender = [];
 
       if (nameFilter) {
-        // البحث باسم أو لقب التلميذ: يشمل كل الأقسام ويعرض الأقسام المخصصة لهذا التلميذ
         for (const raw of inSchool) {
           const s = extractStudentData(raw);
           if (!`${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase().includes(nameFilter)) continue;
@@ -1539,7 +1551,6 @@
           });
         }
       } else {
-        // البحث بالمستوى الدراسي + رقم القسم: يجلب المعلم المسؤول عن رقم القسم المدخل تحديداً
         const matchedTeachers = teachersList.filter((t) => {
           const tLevels = getTeacherLevelsList(t);
           const tSections = getTeacherSectionsList(t);
@@ -1787,6 +1798,13 @@
       } finally { staging.innerHTML = ""; btn.disabled = false; }
     }
 
+    function renderStatusActionButtons(docId, active, prefix) {
+      return `
+        <button class="btn green ${active ? "" : "is-off"}" type="button" data-${prefix}-enable="${docId}" ${active ? "disabled" : ""}>تفعيل الحساب</button>
+        <button class="btn stop-red ${!active ? "" : "is-off"}" type="button" data-${prefix}-disable="${docId}" ${!active ? "disabled" : ""}>إيقاف الحساب</button>
+      `;
+    }
+
     function renderGuards() {
       document.getElementById("guards-limit-badge").textContent = String(guardsList.length);
       const gBody = document.getElementById("guards-tbody");
@@ -1798,8 +1816,7 @@
             <td>${`${g.firstName || ""} ${g.lastName || ""}`.trim() || "حارس"}</td>
             <td dir="ltr">${g.email || "—"}</td>
             <td>
-              <button class="btn teal" type="button" data-g-enable="${docId}" ${active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>تفعيل الحساب</button>
-              <button class="btn amber" type="button" data-g-disable="${docId}" ${!active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>إيقاف الحساب</button>
+              ${renderStatusActionButtons(docId, active, "g")}
               <button class="btn danger" type="button" data-gid="${docId}">حذف الحساب</button>
             </td>
           </tr>
@@ -1833,8 +1850,7 @@
             <td class="center"><span class="section-badge-num" dir="ltr">${getTeacherSectionNum(t)}</span></td>
             <td dir="ltr">${t.email || "—"}</td>
             <td>
-              <button class="btn teal" type="button" data-t-enable="${docId}" ${active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>تفعيل الحساب</button>
-              <button class="btn amber" type="button" data-t-disable="${docId}" ${!active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>إيقاف الحساب</button>
+              ${renderStatusActionButtons(docId, active, "t")}
               <button class="btn danger" type="button" data-tid="${docId}">حذف الحساب</button>
             </td>
           </tr>
