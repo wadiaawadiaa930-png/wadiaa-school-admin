@@ -129,8 +129,12 @@
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
     th { background: #f4f7fa; color: var(--navy); font-weight: 800; }
     th.center, td.center { text-align: center !important; }
+    td.student-name-cell, th.student-name-col {
+      width: 220px; min-width: 220px; max-width: 220px;
+      white-space: normal; overflow-wrap: anywhere; line-height: 1.5;
+    }
 
-    .attendance-table { border-collapse: collapse; }
+    .attendance-table { border-collapse: collapse; table-layout: fixed; }
     .attendance-table th, .attendance-table td { border: 1px solid #cbd5e1; text-align: center; }
     .attendance-table th:first-child, .attendance-table td:first-child { text-align: right; }
 
@@ -229,9 +233,9 @@
     .pdf-sheet-header { border: 2px solid #0b2d4d; border-radius: 12px; padding: 14px 18px; margin-bottom: 16px; background: #f8fafc; }
     .pdf-sheet-title { margin: 0 0 8px; font-size: 18px; font-weight: 800; color: #0b2d4d; line-height: 1.6; }
     .pdf-sheet-meta { font-size: 13.5px; font-weight: 700; line-height: 1.8; color: #1e293b; }
-    .pdf-sheet table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .pdf-sheet th, .pdf-sheet td { border: 1px solid #64748b; padding: 7px 8px; text-align: center; white-space: normal; }
-    .pdf-sheet th:first-child, .pdf-sheet td:first-child { text-align: right; }
+    .pdf-sheet table { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: fixed; }
+    .pdf-sheet th, .pdf-sheet td { border: 1px solid #64748b; padding: 7px 8px; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+    .pdf-sheet th:first-child, .pdf-sheet td:first-child { text-align: right; width: 230px; }
     .pdf-sheet th { background: #0b2d4d; color: #fff; font-weight: 800; }
     .print-page { page-break-after: always; break-after: page; padding-bottom: 16px; }
     .print-page:last-child { page-break-after: auto; break-after: auto; }
@@ -598,9 +602,22 @@
       "السنة الخامسة": "سنة خامسة"
     };
 
-    const KNOWN_LEVEL_VALUES = new Set([
-      "تحضيري", "سنة أولى", "سنة ثانية", "سنة ثالثة", "سنة رابعة", "سنة خامسة"
-    ]);
+    const LEVEL_ORDER = [
+      "تحضيري",
+      "سنة أولى",
+      "سنة ثانية",
+      "سنة ثالثة",
+      "سنة رابعة",
+      "سنة خامسة"
+    ];
+
+    const KNOWN_LEVEL_VALUES = new Set(LEVEL_ORDER);
+
+    function getLevelOrderRank(levelText) {
+      const normalized = normalizeLevelLabel(levelText);
+      const idx = LEVEL_ORDER.indexOf(normalized);
+      return idx === -1 ? LEVEL_ORDER.length : idx;
+    }
 
     function normalizeLevelLabel(rawLevel) {
       const txt = String(rawLevel || "").trim();
@@ -629,7 +646,7 @@
 
     function getLevelsList(rawVal) {
       const list = splitValues(rawVal).map((v) => normalizeLevelLabel(v)).filter((v) => v && v !== "—");
-      return Array.from(new Set(list));
+      return Array.from(new Set(list)).sort((a, b) => getLevelOrderRank(a) - getLevelOrderRank(b));
     }
 
     function getSectionsList(rawVal) {
@@ -661,6 +678,26 @@
         if (qDigits && cleanDigits(tok) === qDigits) return true;
         return false;
       });
+    }
+
+    function formatStudentListName(student) {
+      const lastName = String(student?.lastName || "").trim();
+      const firstName = String(student?.firstName || "").trim();
+      const fallback = String(student?.fullName || "—").trim() || "—";
+
+      if (!lastName && !firstName) return fallback;
+
+      const firstParts = firstName.split(/\s+/).filter(Boolean);
+      const isLong = (firstName.length + lastName.length) > 20 || firstParts.length > 1;
+
+      if (!isLong) {
+        return [lastName, firstName].filter(Boolean).join(" ") || fallback;
+      }
+
+      const mainFirst = firstParts[0] || "";
+      const restFirst = firstParts.slice(1).join(" ");
+      const head = [lastName, mainFirst].filter(Boolean).join(" ");
+      return restFirst ? `${head} ${restFirst}` : head;
     }
 
     function formatSchoolAdminLabel(schoolName, email) {
@@ -1155,7 +1192,7 @@
     }
 
     function compareStudentName(a, b) {
-      return String(a.fullName || "").localeCompare(String(b.fullName || ""), "ar");
+      return formatStudentListName(a).localeCompare(formatStudentListName(b), "ar");
     }
 
     function setContactLink(id, href, enabled) {
@@ -1315,7 +1352,7 @@
 
       document.getElementById("students-thead").innerHTML = `
         <tr>
-          <th>الاسم واللقب</th>
+          <th class="student-name-col">الاسم واللقب</th>
           <th>اسم المعلم</th>
           <th class="center">المستوى الدراسي</th>
           <th class="center">القسم</th>
@@ -1325,7 +1362,7 @@
       const tbody = document.getElementById("students-tbody");
       tbody.innerHTML = rowsToRender.map((entry) => `
         <tr>
-          <td>${entry.student.fullName}</td>
+          <td class="student-name-cell">${formatStudentListName(entry.student)}</td>
           <td>${entry.teacherName}</td>
           <td class="center">${entry.level}</td>
           <td class="center" dir="ltr">${entry.section}</td>
@@ -1369,23 +1406,31 @@
     }
 
     function buildTeacherReportSections(dateVal, logsForDate) {
-      return teachersList.map((t) => {
-        const fullName = getTeacherFullName(t, "—");
-        const rows = getStudentsForTeacher(t);
-        const levelText = getTeacherLevelText(t, rows);
-        const sectionNum = getTeacherSectionNum(t);
-        return {
-          key: `t_${t.id || t.uid || fullName}`,
-          teacherRecord: t,
-          teacherName: fullName,
-          sectionNum,
-          teacherPartsLabel: formatTeacherNamePartsLabel(t, fullName),
-          levelText,
-          dateVal,
-          rows,
-          logsForDate
-        };
-      });
+      return teachersList
+        .map((t) => {
+          const fullName = getTeacherFullName(t, "—");
+          const rows = getStudentsForTeacher(t);
+          const levelText = getTeacherLevelText(t, rows);
+          const sectionNum = getTeacherSectionNum(t);
+          const primaryLevel = getTeacherLevelsList(t)[0] || extractStudentData(rows[0] || {}).levelsList?.[0] || levelText;
+          return {
+            key: `t_${t.id || t.uid || fullName}`,
+            teacherRecord: t,
+            teacherName: fullName,
+            sectionNum,
+            teacherPartsLabel: formatTeacherNamePartsLabel(t, fullName),
+            levelText,
+            levelRank: getLevelOrderRank(primaryLevel),
+            dateVal,
+            rows,
+            logsForDate
+          };
+        })
+        .sort((a, b) => {
+          if (a.levelRank !== b.levelRank) return a.levelRank - b.levelRank;
+          return String(a.sectionNum || "").localeCompare(String(b.sectionNum || ""), "ar")
+            || a.teacherName.localeCompare(b.teacherName, "ar");
+        });
     }
 
     function renderTeachersAccordion() {
@@ -1414,12 +1459,12 @@
             <div class="teacher-accordion-body ${isOpen ? "" : "hidden"}">
               <div class="table-wrap">
                 <table class="attendance-table">
-                  <thead><tr><th>التلميذ</th><th>دخول الصباح</th><th>خروج الصباح</th><th>دخول المساء</th><th>خروج المساء</th><th>الحالة</th></tr></thead>
+                  <thead><tr><th class="student-name-col">التلميذ</th><th>دخول الصباح</th><th>خروج الصباح</th><th>دخول المساء</th><th>خروج المساء</th><th>الحالة</th></tr></thead>
                   <tbody>
                     ${sec.rows.map((raw) => {
                       const s = extractStudentData(raw);
                       const att = computeStudentAttendance(s, sec.dateVal, sec.logsForDate);
-                      return `<tr><td>${s.fullName}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
+                      return `<tr><td class="student-name-cell">${formatStudentListName(s)}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
                     }).join("") || `<tr><td colspan="6" style="text-align:center;">لا توجد بيانات حضور لهذا اليوم.</td></tr>`}
                   </tbody>
                 </table>
@@ -1440,7 +1485,7 @@
         <div class="pdf-sheet">
           <div class="pdf-sheet-header">
             <h2 class="pdf-sheet-title">تقرير الحضور — ${sec.teacherPartsLabel}</h2>
-            <div class="pdf-sheet-meta">المدرسة: ${director.schoolName || "—"} | رقم المدرسة: ${director.schoolNum || "—"} | المستوى الدراسي: ${sec.levelText} | القسم: ${sec.sectionNum} | التاريخ: ${sec.dateVal}</div>
+            <div class="pdf-sheet-meta">المدرسة: ${director.schoolName || "—"} | المستوى الدراسي: ${sec.levelText} | القسم: ${sec.sectionNum} | التاريخ: ${sec.dateVal}</div>
           </div>
           <table>
             <thead><tr><th>التلميذ</th><th>دخول الصباح</th><th>خروج الصباح</th><th>دخول المساء</th><th>خروج المساء</th><th>الحالة</th></tr></thead>
@@ -1448,7 +1493,7 @@
               ${sec.rows.map((raw) => {
                 const s = extractStudentData(raw);
                 const att = computeStudentAttendance(s, sec.dateVal, sec.logsForDate);
-                return `<tr><td>${s.fullName}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
+                return `<tr><td>${formatStudentListName(s)}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
               }).join("") || `<tr><td colspan="6" style="text-align:center;">لا يوجد تلاميذ مسجلون لهذا المعلم.</td></tr>`}
             </tbody>
           </table>
