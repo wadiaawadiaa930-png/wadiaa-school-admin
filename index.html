@@ -731,6 +731,10 @@
     function formatSchoolPrefix(schoolName) {
       return `إدارة المدرسة: ${String(schoolName || "").trim() || "—"}`;
     }
+    // عنوان الإيميل فقط: المدرسة: {اسم المدرسة} (بدون رقم المدرسة)
+    function formatEmailSubject(schoolName) {
+      return `المدرسة: ${String(schoolName || "").trim() || "—"}`;
+    }
     function isFemaleStudent(student) {
       const g = String(student?.gender || "").trim().toLowerCase();
       return g === "female" || g === "أنثى" || g === "تلميذة" || g === "f";
@@ -739,6 +743,11 @@
       const prefix = formatSchoolPrefix(schoolName);
       const label = isFemaleStudent(student) ? "إلى ولي أمر التلميذة" : "إلى ولي أمر التلميذ";
       return `${prefix}\n${label}: ${student.fullName}\n \n  `;
+    }
+    // نص رسالة الإيميل بدون اسم المدرسة (تبقى المدرسة في العنوان فقط)
+    function buildEmailBody(student) {
+      const label = isFemaleStudent(student) ? "إلى ولي أمر التلميذة" : "إلى ولي أمر التلميذ";
+      return `${label}: ${student.fullName}\n \n  `;
     }
     function normalizeOwner(rawOwner, fallback = "father") {
       const v = String(rawOwner || "").trim().toLowerCase();
@@ -1336,6 +1345,8 @@
       const extraWhatsapps = (student.extraContacts || []).filter((c) => c.type === "whatsapp");
       const extraEmails = (student.extraContacts || []).filter((c) => c.type === "email");
       const mapsUrl = buildMapsUrl(student.homeMaps, student.manualAddress);
+      const emailSubject = formatEmailSubject(director.schoolName);
+      const emailBody = buildEmailBody(student);
 
       const tiles = [];
 
@@ -1367,16 +1378,16 @@
         }));
       });
 
-      // 3) Gmail + إضافاته بنفس الشكل والتسمية
+      // 3) Gmail + إضافاته بنفس الشكل والتسمية (المدرسة في العنوان فقط بدون رقم)
       tiles.push(createContactTileHtml({
         type: "email", label: "Gmail", value: student.email, owner: student.emailOwner,
-        href: student.email ? `mailto:${student.email}?subject=${encodeURIComponent(formatSchoolPrefix(director.schoolName))}&body=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}` : "",
+        href: student.email ? `mailto:${student.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}` : "",
         isDisabled: !student.email, extraAttr: `data-contact-kind="email"`
       }));
       extraEmails.forEach((c) => {
         tiles.push(createContactTileHtml({
           type: "email", label: "Gmail", value: c.value, owner: c.owner,
-          href: `mailto:${c.value}?subject=${encodeURIComponent(formatSchoolPrefix(director.schoolName))}&body=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}`,
+          href: `mailto:${c.value}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`,
           extraAttr: `data-contact-kind="email" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
@@ -1402,9 +1413,7 @@
         a.onclick = (e) => {
           const targetVal = a.dataset.contactVal ? decodeURIComponent(a.dataset.contactVal) : student.email;
           if (!targetVal) return e.preventDefault();
-          const prefix = formatSchoolPrefix(director.schoolName);
-          const msg = encodeURIComponent(buildGuardianContactMessage(student, director.schoolName));
-          a.href = `mailto:${targetVal}?subject=${encodeURIComponent(prefix)}&body=${msg}`;
+          a.href = `mailto:${targetVal}?subject=${encodeURIComponent(formatEmailSubject(director.schoolName))}&body=${encodeURIComponent(buildEmailBody(student))}`;
         };
       });
     }
@@ -1484,7 +1493,6 @@
 
       const wrapEl = document.getElementById("students-table-wrap");
       const hasLevel = Boolean(levelFilter && levelFilter !== "—");
-      // عند اختيار المستوى الدراسي لا تظهر اللائحة حتى يتم إدخال رقم القسم
       if (hasLevel && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
       if (!nameFilter && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
       wrapEl.classList.remove("hidden");
