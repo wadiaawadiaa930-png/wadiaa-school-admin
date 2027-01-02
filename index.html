@@ -133,6 +133,13 @@
       width: 190px; min-width: 160px; max-width: 220px;
       white-space: normal; overflow-wrap: anywhere; line-height: 1.5;
     }
+    .section-badge-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 52px; padding: 4px 12px; border-radius: 999px;
+      background: #eef4fa; border: 1px solid #bfd3e6; color: var(--navy);
+      font-family: 'Inter', 'Tajawal', sans-serif; font-variant-numeric: tabular-nums;
+      font-size: 12.5px; font-weight: 800; letter-spacing: 0.04em;
+    }
 
     .attendance-table {
       border-collapse: collapse;
@@ -171,14 +178,19 @@
 
     .teacher-accordion-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
     .teacher-accordion-item { border: 1px solid var(--border); border-radius: 14px; background: #f8fafc; overflow: hidden; }
+    .teacher-accordion-head {
+      display: flex; align-items: stretch; justify-content: space-between; gap: 8px;
+      background: #f4f8fc; padding: 8px 10px; flex-wrap: wrap;
+    }
     .teacher-accordion-trigger {
-      width: 100%; border: 0; background: #f4f8fc; color: var(--navy);
-      padding: 13px 16px; font-family: inherit; font-size: 14px; font-weight: 800;
+      flex: 1 1 320px; border: 0; background: transparent; color: var(--navy);
+      padding: 5px 8px; font-family: inherit; font-size: 14px; font-weight: 800;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: right;
     }
     .teacher-accordion-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .teacher-download-wrap { display: flex; align-items: center; gap: 6px; }
     .section-chip { background: #fff; border: 1px solid var(--border); color: var(--navy); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-align: center; }
-    .level-chip { background: #e8f5f2; border: 1px solid #6ee7b7; color: #065f46; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-align: center; }
+    .level-chip { background: #e8f5f2; border: 1px solid #6ee7b7; color: #065f46; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
     .teacher-accordion-body { padding: 14px; background: #fff; border-top: 1px solid var(--border); }
 
     .student-card-role-header { font-size: 17px; font-weight: 800; color: #0369a1; background: #eef3f8; border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; margin: 0 0 12px 0; }
@@ -224,12 +236,12 @@
       flex: 1 1 120px; min-width: 110px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
       padding: 12px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-      background: #fff; color: var(--navy); font-family: inherit; font-size: 11.5px; font-weight: 800;
+      background: #fff; color: var(--navy); font-family: 'Inter', 'Tajawal', sans-serif; font-size: 12px; font-weight: 800;
       text-decoration: none; cursor: pointer;
     }
     .social-icon-btn.disabled { opacity: 0.42; pointer-events: none; background: #f8fafc; }
     .social-icon-btn svg { width: 24px; height: 24px; }
-    .owner-tag { padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; flex-shrink: 0; }
+    .owner-tag { padding: 1px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; flex-shrink: 0; font-family: 'Tajawal', sans-serif; }
     .owner-tag.mother { background: #fce7f3; color: #be185d; border-color: #f9a8d4; }
     .manual-address-note { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: #fff; border: 1px dashed #cbd5e1; font-size: 12px; font-weight: 700; color: var(--navy); }
     .manual-address-note:empty { display: none; }
@@ -645,6 +657,20 @@
       return Array.from(new Set(splitValues(rawVal).filter((v) => v && v !== "—")));
     }
 
+    function formatSectionUniform(rawSection) {
+      const txt = String(rawSection || "").trim();
+      if (!txt || txt === "—") return "—";
+      const parts = splitValues(txt);
+      const formatted = (parts.length ? parts : [txt]).map((part) => {
+        const digits = cleanDigits(part);
+        if (digits && digits === part.replace(/\s+/g, "")) {
+          return digits.length === 1 ? `0${digits}` : digits;
+        }
+        return part;
+      });
+      return formatted.join(" / ");
+    }
+
     function parseSectionTokens(rawSection) {
       if (Array.isArray(rawSection)) return rawSection.flatMap(parseSectionTokens);
       const str = String(rawSection || "").trim().toLowerCase();
@@ -659,7 +685,12 @@
       const tokens = parseSectionTokens(rawSection);
       if (!tokens.length) return false;
       const qDigits = cleanDigits(q);
-      return tokens.some((tok) => tok === q || tok.includes(q) || (qDigits && cleanDigits(tok) === qDigits));
+      const qNum = qDigits ? String(Number(qDigits)) : "";
+      return tokens.some((tok) => {
+        const tDigits = cleanDigits(tok);
+        const tNum = tDigits ? String(Number(tDigits)) : "";
+        return tok === q || tok.includes(q) || (qDigits && (tDigits === qDigits || (qNum && tNum === qNum)));
+      });
     }
 
     function formatStudentShortName(student) {
@@ -996,7 +1027,7 @@
     }
     function getTeacherSectionNum(teacherRecord) {
       const sections = getTeacherSectionsList(teacherRecord);
-      return sections.length ? sections.join("، ") : "—";
+      return sections.length ? sections.map(formatSectionUniform).join("، ") : "—";
     }
 
     function compareTeachersByLevel(a, b) {
@@ -1293,7 +1324,7 @@
         <a class="social-icon-btn ${isDisabled ? "disabled" : ""}"
            href="${isDisabled ? "#" : href}" ${targetAttr} ${titleAttr} ${extraAttr}>
           ${CONTACT_SVGS[type]}
-          <span>${label}</span>
+          <span dir="auto">${label}</span>
           <span class="owner-tag ${isMother ? "mother" : ""}">${ownerText}</span>
         </a>
       `;
@@ -1308,51 +1339,51 @@
 
       const tiles = [];
 
-      // 1) تليفون + إضافاته بنفس الشكل والتسمية
+      // 1) Téléphone + إضافاته بنفس الشكل والتسمية
       tiles.push(createContactTileHtml({
-        type: "phone", label: "تليفون", value: student.phone, owner: student.phoneOwner,
+        type: "phone", label: "Téléphone", value: student.phone, owner: student.phoneOwner,
         href: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "",
         isDisabled: !student.phone
       }));
       extraPhones.forEach((c) => {
         tiles.push(createContactTileHtml({
-          type: "phone", label: "تليفون", value: c.value, owner: c.owner,
+          type: "phone", label: "Téléphone", value: c.value, owner: c.owner,
           href: `tel:${c.value.replace(/[^+\d]/g, "")}`,
           extraAttr: `data-contact-kind="phone" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
 
-      // 2) واتساب + إضافاته بنفس الشكل والتسمية
+      // 2) WhatsApp + إضافاته بنفس الشكل والتسمية
       tiles.push(createContactTileHtml({
-        type: "whatsapp", label: "واتساب", value: student.whatsapp, owner: student.whatsappOwner,
+        type: "whatsapp", label: "WhatsApp", value: student.whatsapp, owner: student.whatsappOwner,
         href: student.whatsapp ? `https://wa.me/${cleanDigits(student.whatsapp)}?text=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}` : "",
         isDisabled: !student.whatsapp, extraAttr: `data-contact-kind="whatsapp"`
       }));
       extraWhatsapps.forEach((c) => {
         tiles.push(createContactTileHtml({
-          type: "whatsapp", label: "واتساب", value: c.value, owner: c.owner,
+          type: "whatsapp", label: "WhatsApp", value: c.value, owner: c.owner,
           href: `https://wa.me/${cleanDigits(c.value)}?text=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}`,
           extraAttr: `data-contact-kind="whatsapp" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
 
-      // 3) جيميل + إضافاته بنفس الشكل والتسمية
+      // 3) Gmail + إضافاته بنفس الشكل والتسمية
       tiles.push(createContactTileHtml({
-        type: "email", label: "جيميل", value: student.email, owner: student.emailOwner,
+        type: "email", label: "Gmail", value: student.email, owner: student.emailOwner,
         href: student.email ? `mailto:${student.email}?subject=${encodeURIComponent(formatSchoolPrefix(director.schoolName))}&body=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}` : "",
         isDisabled: !student.email, extraAttr: `data-contact-kind="email"`
       }));
       extraEmails.forEach((c) => {
         tiles.push(createContactTileHtml({
-          type: "email", label: "جيميل", value: c.value, owner: c.owner,
+          type: "email", label: "Gmail", value: c.value, owner: c.owner,
           href: `mailto:${c.value}?subject=${encodeURIComponent(formatSchoolPrefix(director.schoolName))}&body=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}`,
           extraAttr: `data-contact-kind="email" data-contact-val="${encodeURIComponent(c.value)}"`
         }));
       });
 
-      // 4) الخريطة دائماً الأخيرة
+      // 4) Google Maps دائماً الأخيرة
       tiles.push(createContactTileHtml({
-        type: "maps", label: "الخريطة", value: mapsUrl, owner: "home",
+        type: "maps", label: "Google Maps", value: mapsUrl, owner: "home",
         href: mapsUrl, isDisabled: !mapsUrl
       }));
 
@@ -1453,7 +1484,7 @@
 
       const wrapEl = document.getElementById("students-table-wrap");
       const hasLevel = Boolean(levelFilter && levelFilter !== "—");
-      // إذا تم اختيار المستوى الدراسي، لا تظهر اللائحة حتى يتم إدخال رقم القسم
+      // عند اختيار المستوى الدراسي لا تظهر اللائحة حتى يتم إدخال رقم القسم
       if (hasLevel && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
       if (!nameFilter && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
       wrapEl.classList.remove("hidden");
@@ -1502,7 +1533,7 @@
           <td class="student-name-cell">${formatStudentListName(entry.student)}</td>
           <td>${entry.teacherName}</td>
           <td class="center">${entry.level}</td>
-          <td class="center" dir="ltr">${entry.section}</td>
+          <td class="center"><span class="section-badge-num" dir="ltr">${formatSectionUniform(entry.section)}</span></td>
           <td>
             <button class="btn teal" type="button" data-readonly="${entry.studentRaw.id}">عرض البيانات</button>
             <button class="btn danger" type="button" data-del-student="${entry.studentRaw.id}">حذف الحساب</button>
@@ -1557,51 +1588,6 @@
         });
     }
 
-    function renderTeachersAccordion() {
-      const listEl = document.getElementById("teachers-accordion-list");
-      const dateVal = document.getElementById("report-date").value || localTodayISO();
-      const logsForDate = getAllMergedLogs().filter((l) => getLogDateKey(l) === dateVal);
-      const sections = buildTeacherReportSections(dateVal, logsForDate);
-      if (!sections.length) {
-        listEl.innerHTML = `<div style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-weight:700;">لا يوجد معلمون مسجلون لهذه المدرسة.</div>`;
-        return;
-      }
-      listEl.innerHTML = sections.map((sec) => {
-        const isOpen = openTeacherAccordions.has(sec.key);
-        return `
-          <div class="teacher-accordion-item">
-            <button class="teacher-accordion-trigger" type="button" data-acc-key="${sec.key}" aria-expanded="${isOpen}">
-              <span>${sec.teacherName}</span>
-              <span class="teacher-accordion-meta">
-                <span class="section-chip">المستوى الدراسي: ${sec.levelText}</span>
-                <span class="level-chip" dir="ltr">القسم: ${sec.sectionNum}</span>
-                <span>${isOpen ? "▲" : "▼"}</span>
-              </span>
-            </button>
-            <div class="teacher-accordion-body ${isOpen ? "" : "hidden"}">
-              <div class="table-wrap">
-                <table class="attendance-table">
-                  <thead><tr><th class="student-name-col">التلميذ</th><th>دخول الصباح</th><th>خروج الصباح</th><th>دخول المساء</th><th>خروج المساء</th><th>الحالة</th></tr></thead>
-                  <tbody>
-                    ${sec.rows.map((raw) => {
-                      const s = extractStudentData(raw);
-                      const att = computeStudentAttendance(s, sec.dateVal, sec.logsForDate);
-                      return `<tr><td class="student-name-cell">${formatStudentShortName(s)}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
-                    }).join("") || `<tr><td colspan="6" style="text-align:center;">لا توجد بيانات حضور لهذا اليوم.</td></tr>`}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-      listEl.querySelectorAll("button[data-acc-key]").forEach((btn) => btn.addEventListener("click", () => {
-        const key = btn.dataset.accKey;
-        if (openTeacherAccordions.has(key)) openTeacherAccordions.delete(key); else openTeacherAccordions.add(key);
-        renderTeachersAccordion();
-      }));
-    }
-
     function renderSheetHtml(sec) {
       return `
         <div class="pdf-sheet">
@@ -1629,6 +1615,88 @@
       area.innerHTML = sections.map((sec) => `<div class="print-page">${renderSheetHtml(sec)}</div>`).join("");
       window.print();
       setTimeout(() => area.classList.add("hidden"), 400);
+    }
+
+    async function downloadSingleTeacherPdf(secKey, triggerBtn) {
+      const dateVal = document.getElementById("report-date").value || localTodayISO();
+      const logsForDate = getLogsForSelectedDate(dateVal);
+      const sec = buildTeacherReportSections(dateVal, logsForDate).find((item) => item.key === secKey);
+      if (!sec) return setExportStatus("تعذر العثور على تقرير هذا المعلم.", true);
+      if (!window.html2canvas || !window.jspdf?.jsPDF) { fallbackPrint([sec]); return; }
+      if (triggerBtn) triggerBtn.disabled = true;
+      const staging = document.getElementById("pdf-staging");
+      try {
+        staging.innerHTML = renderSheetHtml(sec);
+        const canvas = await window.html2canvas(staging.firstElementChild, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+        const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+        const pageW = pdf.internal.pageSize.getWidth(), pageH = pdf.internal.pageSize.getHeight();
+        const ratio = Math.min(pageW / canvas.width, (pageH - 8) / canvas.height);
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", (pageW - canvas.width * ratio) / 2, 4, canvas.width * ratio, canvas.height * ratio);
+        const fileName = `${safeFileName(sec.teacherName, "معلم")}_${dateVal}.pdf`;
+        pdf.save(fileName);
+        setExportStatus(`تم تحميل تقرير الحضور الفردي للمعلم (${sec.teacherName}) ليوم ${dateVal}.`);
+      } catch (err) {
+        console.error(err); fallbackPrint([sec]);
+      } finally {
+        staging.innerHTML = "";
+        if (triggerBtn) triggerBtn.disabled = false;
+      }
+    }
+
+    function renderTeachersAccordion() {
+      const listEl = document.getElementById("teachers-accordion-list");
+      const dateVal = document.getElementById("report-date").value || localTodayISO();
+      const logsForDate = getAllMergedLogs().filter((l) => getLogDateKey(l) === dateVal);
+      const sections = buildTeacherReportSections(dateVal, logsForDate);
+      if (!sections.length) {
+        listEl.innerHTML = `<div style="padding:14px;border:1px dashed var(--border);border-radius:12px;text-align:center;color:var(--muted);font-weight:700;">لا يوجد معلمون مسجلون لهذه المدرسة.</div>`;
+        return;
+      }
+      listEl.innerHTML = sections.map((sec) => {
+        const isOpen = openTeacherAccordions.has(sec.key);
+        return `
+          <div class="teacher-accordion-item">
+            <div class="teacher-accordion-head">
+              <button class="teacher-accordion-trigger" type="button" data-acc-key="${sec.key}" aria-expanded="${isOpen}">
+                <span>${sec.teacherName}</span>
+                <span class="teacher-accordion-meta">
+                  <span class="section-chip">المستوى الدراسي: ${sec.levelText}</span>
+                  <span class="level-chip" dir="ltr">القسم: ${sec.sectionNum}</span>
+                  <span>${isOpen ? "▲" : "▼"}</span>
+                </span>
+              </button>
+              <div class="teacher-download-wrap">
+                <button class="btn teal" type="button" data-dl-teacher="${sec.key}" title="تحميل تقرير الحضور الفردي ليوم ${sec.dateVal}">
+                  تحميل PDF (${sec.dateVal})
+                </button>
+              </div>
+            </div>
+            <div class="teacher-accordion-body ${isOpen ? "" : "hidden"}">
+              <div class="table-wrap">
+                <table class="attendance-table">
+                  <thead><tr><th class="student-name-col">التلميذ</th><th>دخول الصباح</th><th>خروج الصباح</th><th>دخول المساء</th><th>خروج المساء</th><th>الحالة</th></tr></thead>
+                  <tbody>
+                    ${sec.rows.map((raw) => {
+                      const s = extractStudentData(raw);
+                      const att = computeStudentAttendance(s, sec.dateVal, sec.logsForDate);
+                      return `<tr><td class="student-name-cell">${formatStudentShortName(s)}</td><td dir="ltr">${att.morningIn}</td><td dir="ltr">${att.morningOut}</td><td dir="ltr">${att.eveningIn}</td><td dir="ltr">${att.eveningOut}</td><td>${att.status}</td></tr>`;
+                    }).join("") || `<tr><td colspan="6" style="text-align:center;">لا توجد بيانات حضور لهذا اليوم.</td></tr>`}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      listEl.querySelectorAll("button[data-acc-key]").forEach((btn) => btn.addEventListener("click", () => {
+        const key = btn.dataset.accKey;
+        if (openTeacherAccordions.has(key)) openTeacherAccordions.delete(key); else openTeacherAccordions.add(key);
+        renderTeachersAccordion();
+      }));
+      listEl.querySelectorAll("button[data-dl-teacher]").forEach((btn) => btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        downloadSingleTeacherPdf(btn.dataset.dlTeacher, btn);
+      }));
     }
 
     async function downloadComprehensiveZip(dateVal, logsForDate) {
@@ -1706,7 +1774,7 @@
           <tr>
             <td>${getTeacherFullName(t, "معلم")}</td>
             <td class="center">${getTeacherLevelText(t)}</td>
-            <td class="center" dir="ltr">${getTeacherSectionNum(t)}</td>
+            <td class="center"><span class="section-badge-num" dir="ltr">${getTeacherSectionNum(t)}</span></td>
             <td dir="ltr">${t.email || "—"}</td>
             <td>
               <button class="btn teal" type="button" data-t-enable="${docId}" ${active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>تفعيل الحساب</button>
