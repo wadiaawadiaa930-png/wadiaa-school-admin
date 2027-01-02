@@ -129,6 +129,7 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
     th { background: #f4f7fa; color: var(--navy); font-weight: 800; }
+    th.center, td.center { text-align: center !important; }
 
     .attendance-table { border-collapse: collapse; }
     .attendance-table th, .attendance-table td { border: 1px solid #cbd5e1; text-align: center; }
@@ -155,8 +156,8 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; text-align: right;
     }
     .teacher-accordion-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .section-chip { background: #fff; border: 1px solid var(--border); color: var(--navy); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
-    .level-chip { background: #e8f5f2; border: 1px solid #6ee7b7; color: #065f46; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .section-chip { background: #fff; border: 1px solid var(--border); color: var(--navy); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-align: center; }
+    .level-chip { background: #e8f5f2; border: 1px solid #6ee7b7; color: #065f46; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-align: center; }
     .teacher-accordion-body { padding: 14px; background: #fff; border-top: 1px solid var(--border); }
 
     .student-card-role-header { font-size: 17px; font-weight: 800; color: #0369a1; background: #eef3f8; border: 1px solid var(--border); border-radius: 12px; padding: 9px 14px; margin: 0 0 12px 0; }
@@ -421,8 +422,8 @@
               <thead>
                 <tr>
                   <th>اسم ولقب المعلم</th>
-                  <th>المستوى الدراسي</th>
-                  <th>رقم القسم</th>
+                  <th class="center">المستوى الدراسي</th>
+                  <th class="center">رقم القسم</th>
                   <th>البريد الإلكتروني</th>
                   <th>إجراء</th>
                 </tr>
@@ -574,6 +575,63 @@
     const safeFileName = (v, fallback = "ملف") =>
       String(v || fallback).replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").trim() || fallback;
 
+    function normalizeLevelWithDefinite(rawLevel) {
+      const txt = String(rawLevel || "").trim();
+      if (!txt || txt === "—") return "—";
+      const map = {
+        "تحضيري": "التحضيري",
+        "سنة أولى": "السنة الأولى",
+        "سنة اولى": "السنة الأولى",
+        "سنة 1": "السنة الأولى",
+        "سنة ثانية": "السنة الثانية",
+        "سنة 2": "السنة الثانية",
+        "سنة ثالثة": "السنة الثالثة",
+        "سنة 3": "السنة الثالثة",
+        "سنة رابعة": "السنة الرابعة",
+        "سنة 4": "السنة الرابعة",
+        "سنة خامسة": "السنة الخامسة",
+        "سنة 5": "السنة الخامسة"
+      };
+      if (map[txt]) return map[txt];
+      return txt
+        .split(/\s*،\s*|\s*,\s*/)
+        .map((part) => {
+          const p = part.trim();
+          if (!p) return "";
+          if (map[p]) return map[p];
+          if (/^(تحضيري|سنة\s)/.test(p)) return `ال${p}`;
+          return p;
+        })
+        .filter(Boolean)
+        .join("، ") || "—";
+    }
+
+    function parseSectionTokens(rawSection) {
+      if (Array.isArray(rawSection)) {
+        return rawSection.flatMap(parseSectionTokens);
+      }
+      const str = String(rawSection || "").trim().toLowerCase();
+      if (!str) return [];
+      const parts = str
+        .split(/[,،/|\-\s]+|\s+و\s+|\s+and\s+/i)
+        .map((p) => p.trim())
+        .filter(Boolean);
+      return Array.from(new Set([str, ...parts]));
+    }
+
+    function matchesSectionQuery(rawSection, queryStr) {
+      const q = String(queryStr || "").trim().toLowerCase();
+      if (!q) return true;
+      const tokens = parseSectionTokens(rawSection);
+      if (!tokens.length) return false;
+      const qDigits = cleanDigits(q);
+      return tokens.some((tok) => {
+        if (tok === q || tok.includes(q)) return true;
+        if (qDigits && cleanDigits(tok) === qDigits) return true;
+        return false;
+      });
+    }
+
     function formatSchoolAdminLabel(schoolName, email) {
       const sName = String(schoolName || "").trim() || "—";
       const adminMail = String(email || "").trim().toLowerCase();
@@ -707,7 +765,8 @@
       const fullName = `${firstName} ${lastName}`.trim() || s.fullName || nested.fullName || "—";
       const studentNum = s.studentNumberFormatted || s.studentNumber || s.studentNum || s.code || "—";
       const level = s.classNum || s.level || s.grade || "—";
-      const section = String(s.classSection || s.section || s.groupNum || "").trim();
+      const rawSectionVal = s.classSections || s.sections || s.classSection || s.section || s.groupNum || "";
+      const section = Array.isArray(rawSectionVal) ? rawSectionVal.map((x) => String(x).trim()).filter(Boolean).join("، ") : String(rawSectionVal).trim();
       const dob = s.dob || s.birthDate || "—";
       const birthPlace = s.birthPlace || "—";
       const gender = s.gender || "male";
@@ -725,7 +784,7 @@
       }));
       const sigs = extractSignatures(s, parentDoc);
       return {
-        ...s, firstName: firstName || fullName, lastName, fullName, studentNum, level, section, dob, birthPlace,
+        ...s, firstName: firstName || fullName, lastName, fullName, studentNum, level, section, rawSectionVal, dob, birthPlace,
         gender, phone, whatsapp, email, homeMaps, manualAddress, studentPhoto,
         fatherName: s.fatherName || "—", motherFirstName: s.motherFirstName || "—", motherLastName: s.motherLastName || "—",
         fatherJob: s.fatherJob || "—", motherJob: s.motherJob || "—", bloodType: s.bloodType || "—",
@@ -770,7 +829,9 @@
     function getTeacherSectionNum(teacherRecord) {
       const nested = teacherRecord?.teacher && typeof teacherRecord.teacher === "object" ? teacherRecord.teacher : {};
       const src = { ...nested, ...(teacherRecord || {}) };
-      return String(src.classSection || src.section || src.groupNum || "").trim() || "—";
+      const val = src.classSection || src.section || src.groupNum || src.sectionNum || "";
+      if (Array.isArray(val)) return val.map((x) => String(x).trim()).filter(Boolean).join("، ") || "—";
+      return String(val).trim() || "—";
     }
     function findTeacherForStudent(student) {
       const sLevel = String(student.level || "").trim();
@@ -778,7 +839,7 @@
       const matches = teachersList.filter((t) => {
         const tLevel = String(t.classNum || t.level || t.grade || "").trim();
         const tSection = String(t.classSection || t.section || t.groupNum || "").trim();
-        if (sLevel && sSection && tLevel === sLevel && tSection === sSection) return true;
+        if (sLevel && sSection && tLevel === sLevel && matchesSectionQuery(student.rawSectionVal || sSection, tSection)) return true;
         return false;
       });
       if (matches[0]) return matches[0];
@@ -1152,13 +1213,20 @@
         const s = extractStudentData(raw);
         if (levelFilter && String(s.level || "").trim() !== levelFilter) return false;
         if (studentNoFilter && cleanDigits(s.studentNum) !== studentNoFilter) return false;
-        if (sectionFilter && !String(s.section || "").toLowerCase().includes(sectionFilter)) return false;
+        if (sectionFilter && !matchesSectionQuery(s.rawSectionVal || s.section, sectionFilter)) return false;
         if (nameFilter && !`${s.fullName} ${raw.firstName || ""} ${raw.lastName || ""}`.toLowerCase().includes(nameFilter)) return false;
         return true;
       });
 
       document.getElementById("students-thead").innerHTML = `
-        <tr><th>الاسم واللقب</th><th>المستوى الدراسي</th><th>رقم القسم</th><th>اسم المعلم</th><th>رقم التلميذ</th><th>إجراءات</th></tr>
+        <tr>
+          <th>الاسم واللقب</th>
+          <th class="center">المستوى الدراسي</th>
+          <th class="center">رقم القسم</th>
+          <th>اسم المعلم</th>
+          <th class="center">رقم التلميذ</th>
+          <th>إجراءات</th>
+        </tr>
       `;
       const tbody = document.getElementById("students-tbody");
       tbody.innerHTML = filtered.map((raw) => {
@@ -1168,10 +1236,10 @@
         return `
           <tr>
             <td>${s.fullName}</td>
-            <td>${s.level}</td>
-            <td dir="ltr">${s.section || "—"}</td>
+            <td class="center">${normalizeLevelWithDefinite(s.level)}</td>
+            <td class="center" dir="ltr">${s.section || "—"}</td>
             <td>${teacherName}</td>
-            <td dir="ltr">${s.studentNum}</td>
+            <td class="center" dir="ltr">${s.studentNum}</td>
             <td>
               <button class="btn teal" type="button" data-readonly="${raw.id}">عرض البيانات</button>
               <button class="btn danger" type="button" data-del-student="${raw.id}">حذف الحساب</button>
@@ -1198,7 +1266,7 @@
         .filter((raw) => {
           if (raw.deletedByDirector) return false;
           const s = extractStudentData(raw);
-          if (tLevel && tSection) return s.level === tLevel && s.section === tSection;
+          if (tLevel && tSection) return s.level === tLevel && matchesSectionQuery(s.rawSectionVal || s.section, tSection);
           if (tLevel) return s.level === tLevel;
           return false;
         })
@@ -1243,8 +1311,8 @@
             <button class="teacher-accordion-trigger" type="button" data-acc-key="${sec.key}" aria-expanded="${isOpen}">
               <span>${sec.teacherName}</span>
               <span class="teacher-accordion-meta">
-                <span class="level-chip" dir="ltr">${sec.sectionNum}</span>
                 <span class="section-chip">المستوى الدراسي: ${sec.levelText}</span>
+                <span class="level-chip" dir="ltr">رقم القسم: ${sec.sectionNum}</span>
                 <span>${isOpen ? "▲" : "▼"}</span>
               </span>
             </button>
@@ -1373,13 +1441,13 @@
         const docId = t.id || t.uid;
         const fullName = getTeacherFullName(t, "معلم");
         const rows = getStudentsForTeacher(t);
-        const levelText = getTeacherLevelText(t, rows);
+        const levelText = normalizeLevelWithDefinite(getTeacherLevelText(t, rows));
         const sectionNum = getTeacherSectionNum(t);
         return `
           <tr>
             <td>${fullName}</td>
-            <td>${levelText}</td>
-            <td dir="ltr">${sectionNum}</td>
+            <td class="center">${levelText}</td>
+            <td class="center" dir="ltr">${sectionNum}</td>
             <td dir="ltr">${t.email || "—"}</td>
             <td>
               <button class="btn teal" type="button" data-t-enable="${docId}" ${active ? "disabled style='opacity:0.5;cursor:default;'" : ""}>تفعيل الحساب</button>
