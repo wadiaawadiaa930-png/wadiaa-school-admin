@@ -422,7 +422,7 @@
                 <tr>
                   <th>اسم ولقب المعلم</th>
                   <th>المستوى الدراسي</th>
-                  <th>رقم القسم<div class="col-hint">يُكتب رقم القسم فقط</div></th>
+                  <th>رقم القسم</th>
                   <th>البريد الإلكتروني</th>
                   <th>إجراء</th>
                 </tr>
@@ -1243,8 +1243,8 @@
             <button class="teacher-accordion-trigger" type="button" data-acc-key="${sec.key}" aria-expanded="${isOpen}">
               <span>${sec.teacherName}</span>
               <span class="teacher-accordion-meta">
-                <span class="level-chip">${sec.levelText}</span>
-                <span class="section-chip" dir="ltr">القسم: ${sec.sectionNum}</span>
+                <span class="level-chip" dir="ltr">${sec.sectionNum}</span>
+                <span class="section-chip">المستوى الدراسي: ${sec.levelText}</span>
                 <span>${isOpen ? "▲" : "▼"}</span>
               </span>
             </button>
