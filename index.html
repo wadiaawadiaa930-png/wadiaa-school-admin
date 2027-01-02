@@ -93,7 +93,12 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
     }
     .tab-btn.active { background: var(--navy); color: #fff; }
-    .grid-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+    .filter-hint {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      margin-bottom: 12px; padding: 6px 10px; border-radius: 10px;
+      background: #f4f8fc; border: 1px solid var(--border);
+    }
     .f { margin-bottom: 8px; }
     .f label { display: block; font-size: 12.5px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
     .f input, .f select, .f textarea {
@@ -395,7 +400,7 @@
       <section id="view-students" class="card">
         <h2 style="margin:0 0 12px;color:var(--navy);font-size:17px;">البحث عن التلاميذ</h2>
         <div class="grid-filters">
-          <div class="f"><label>الاسم أو اللقب</label><input id="f-name" type="text" placeholder="اكتب اسم أو لقب التلميذ للبحث التلقائي" /></div>
+          <div class="f"><label>الاسم أو اللقب</label><input id="f-name" type="text" placeholder="اكتب اسم أو لقب التلميذ للبحث في كل الأقسام" /></div>
           <div class="f">
             <label>المستوى الدراسي</label>
             <select id="f-level">
@@ -408,7 +413,10 @@
               <option value="سنة خامسة">سنة خامسة</option>
             </select>
           </div>
-          <div class="f"><label>القسم</label><input id="f-section" type="text" dir="ltr" placeholder="اكتب القسم هنا" /></div>
+          <div class="f"><label>القسم</label><input id="f-section" type="text" dir="ltr" placeholder="اكتب رقم القسم هنا" /></div>
+        </div>
+        <div id="search-mode-hint" class="filter-hint">
+          اختر المستوى الدراسي واكتب رقم القسم لعرض التلاميذ ومعلم ذلك القسم، أو اكتب اسم/لقب التلميذ للبحث تلقائياً في كل الأقسام.
         </div>
 
         <div id="students-data-msg" class="msg"></div>
@@ -731,7 +739,6 @@
     function formatSchoolPrefix(schoolName) {
       return `إدارة المدرسة: ${String(schoolName || "").trim() || "—"}`;
     }
-    // عنوان الإيميل فقط: المدرسة: {اسم المدرسة} (بدون رقم المدرسة)
     function formatEmailSubject(schoolName) {
       return `المدرسة: ${String(schoolName || "").trim() || "—"}`;
     }
@@ -744,7 +751,6 @@
       const label = isFemaleStudent(student) ? "إلى ولي أمر التلميذة" : "إلى ولي أمر التلميذ";
       return `${prefix}\n${label}: ${student.fullName}\n \n  `;
     }
-    // نص رسالة الإيميل بدون اسم المدرسة (تبقى المدرسة في العنوان فقط)
     function buildEmailBody(student) {
       const label = isFemaleStudent(student) ? "إلى ولي أمر التلميذة" : "إلى ولي أمر التلميذ";
       return `${label}: ${student.fullName}\n \n  `;
@@ -1058,16 +1064,16 @@
         const levelOk = !sLevels.length || !tLevels.length || tLevels.some((tl) => sLevels.includes(tl));
         if (!levelOk) continue;
 
+        const matchedLevel = tLevels.find((tl) => sLevels.includes(tl)) || tLevels[0] || sLevels[0] || "—";
+        const teacherOwnSectionText = tSections.length ? tSections.join("، ") : (student.section || "—");
+
         if (sSections.length && tSections.length) {
-          for (const ts of tSections) {
-            if (sSections.some((ss) => matchesSectionQuery(ss, ts) || matchesSectionQuery(ts, ss))) {
-              const matchedLevel = tLevels.find((tl) => sLevels.includes(tl)) || tLevels[0] || sLevels[0] || "—";
-              matches.push({ teacher: t, level: matchedLevel, section: ts });
-            }
+          const hasSectionMatch = tSections.some((ts) => sSections.some((ss) => matchesSectionQuery(ss, ts) || matchesSectionQuery(ts, ss)));
+          if (hasSectionMatch) {
+            matches.push({ teacher: t, level: matchedLevel, section: teacherOwnSectionText, rawSections: tSections });
           }
         } else if (!tSections.length && levelOk) {
-          const matchedLevel = tLevels[0] || sLevels[0] || "—";
-          matches.push({ teacher: t, level: matchedLevel, section: student.section || "—" });
+          matches.push({ teacher: t, level: matchedLevel, section: teacherOwnSectionText, rawSections: tSections });
         }
       }
       return matches;
@@ -1350,7 +1356,6 @@
 
       const tiles = [];
 
-      // 1) Téléphone + إضافاته بنفس الشكل والتسمية
       tiles.push(createContactTileHtml({
         type: "phone", label: "Téléphone", value: student.phone, owner: student.phoneOwner,
         href: student.phone ? `tel:${student.phone.replace(/[^+\d]/g, "")}` : "",
@@ -1364,7 +1369,6 @@
         }));
       });
 
-      // 2) WhatsApp + إضافاته بنفس الشكل والتسمية
       tiles.push(createContactTileHtml({
         type: "whatsapp", label: "WhatsApp", value: student.whatsapp, owner: student.whatsappOwner,
         href: student.whatsapp ? `https://wa.me/${cleanDigits(student.whatsapp)}?text=${encodeURIComponent(buildGuardianContactMessage(student, director.schoolName))}` : "",
@@ -1378,7 +1382,6 @@
         }));
       });
 
-      // 3) Gmail + إضافاته بنفس الشكل والتسمية (المدرسة في العنوان فقط بدون رقم)
       tiles.push(createContactTileHtml({
         type: "email", label: "Gmail", value: student.email, owner: student.emailOwner,
         href: student.email ? `mailto:${student.email}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}` : "",
@@ -1392,7 +1395,6 @@
         }));
       });
 
-      // 4) Google Maps دائماً الأخيرة
       tiles.push(createContactTileHtml({
         type: "maps", label: "Google Maps", value: mapsUrl, owner: "home",
         href: mapsUrl, isDisabled: !mapsUrl
@@ -1485,16 +1487,30 @@
     function renderStudents() {
       const schoolFilter = director.schoolNum;
       const levelFilter = normalizeLevelLabel(document.getElementById("f-level").value.trim());
-      const sectionInput = document.getElementById("f-section").value.trim();
-      const sectionFilter = sectionInput.toLowerCase();
-      const nameFilter = document.getElementById("f-name").value.trim().toLowerCase();
+      const sectionInputEl = document.getElementById("f-section");
+      const nameInputEl = document.getElementById("f-name");
+      const nameFilter = nameInputEl.value.trim().toLowerCase();
+      const sectionFilter = nameFilter ? "" : sectionInputEl.value.trim().toLowerCase();
+      const hintEl = document.getElementById("search-mode-hint");
+
       const inSchool = studentsList.filter((s) => !s.deletedByDirector && (!schoolFilter || cleanDigits(s.schoolNum) === schoolFilter));
       document.getElementById("top-students-count").textContent = String(inSchool.length);
 
-      const wrapEl = document.getElementById("students-table-wrap");
       const hasLevel = Boolean(levelFilter && levelFilter !== "—");
-      if (hasLevel && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
-      if (!nameFilter && !sectionFilter) { wrapEl.classList.add("hidden"); return; }
+
+      if (nameFilter) {
+        hintEl.textContent = "وضع البحث بالاسم: تم تحديد كل الأقسام تلقائياً.";
+      } else if (hasLevel && sectionFilter) {
+        hintEl.textContent = `عرض تلاميذ المستوى (${levelFilter}) للقسم (${formatSectionUniform(sectionFilter)}) مع بيانات المعلم الخاصة به.`;
+      } else {
+        hintEl.textContent = "اختر المستوى الدراسي واكتب رقم القسم لعرض التلاميذ ومعلم ذلك القسم، أو اكتب اسم/لقب التلميذ للبحث تلقائياً في كل الأقسام.";
+      }
+
+      const wrapEl = document.getElementById("students-table-wrap");
+      if (!nameFilter && (!hasLevel || !sectionFilter)) {
+        wrapEl.classList.add("hidden");
+        return;
+      }
       wrapEl.classList.remove("hidden");
 
       const rowsToRender = [];
@@ -1505,23 +1521,30 @@
         const teacherMatches = getMatchingTeachersForStudent(s);
         const expandedEntries = teacherMatches.length
           ? teacherMatches.map((m) => ({
-              studentRaw: raw, student: s,
+              studentRaw: raw,
+              student: s,
               teacherName: getTeacherFullName(m.teacher, s.teacherName || "—"),
-              level: normalizeLevelLabel(m.level), section: m.section || "—"
+              level: normalizeLevelLabel(m.level),
+              section: m.section || "—",
+              rawSections: m.rawSections || []
             }))
-          : (s.sectionsList.length
-              ? s.sectionsList.map((sec) => ({
-                  studentRaw: raw, student: s, teacherName: s.teacherName || "—",
-                  level: normalizeLevelLabel(s.levelsList[0] || s.level), section: sec
-                }))
-              : [{
-                  studentRaw: raw, student: s, teacherName: s.teacherName || "—",
-                  level: normalizeLevelLabel(s.level), section: s.section || "—"
-                }]);
+          : [{
+              studentRaw: raw,
+              student: s,
+              teacherName: s.teacherName || "—",
+              level: normalizeLevelLabel(s.levelsList[0] || s.level),
+              section: s.section || "—",
+              rawSections: s.sectionsList || []
+            }];
 
         for (const entry of expandedEntries) {
           if (hasLevel && normalizeLevelLabel(entry.level) !== levelFilter) continue;
-          if (sectionFilter && !matchesSectionQuery(entry.section, sectionFilter)) continue;
+          if (sectionFilter) {
+            const matchesTeacherSec = matchesSectionQuery(entry.section, sectionFilter)
+              || (entry.rawSections || []).some((rs) => matchesSectionQuery(rs, sectionFilter));
+            const matchesStudentSec = (s.sectionsList || []).some((ss) => matchesSectionQuery(ss, sectionFilter));
+            if (!matchesTeacherSec && !matchesStudentSec) continue;
+          }
           rowsToRender.push(entry);
         }
       }
@@ -2104,10 +2127,17 @@
       } catch (err) { setGearMsg(`تعذر تغيير كلمة السر: ${err?.code || err?.message || "خطأ"}`, true); }
     });
 
-    ["f-level", "f-section", "f-name"].forEach((id) => {
-      const node = document.getElementById(id);
-      node.addEventListener(node.tagName === "SELECT" ? "change" : "input", renderStudents);
+    document.getElementById("f-name").addEventListener("input", () => {
+      const nameVal = document.getElementById("f-name").value.trim();
+      const sectionEl = document.getElementById("f-section");
+      if (nameVal && sectionEl.value) {
+        sectionEl.value = "";
+      }
+      renderStudents();
     });
+    document.getElementById("f-level").addEventListener("change", renderStudents);
+    document.getElementById("f-section").addEventListener("input", renderStudents);
+
     document.getElementById("report-date").addEventListener("change", renderTeachersAccordion);
     document.getElementById("btn-download-report").addEventListener("click", () => {
       const dateVal = document.getElementById("report-date").value || localTodayISO();
