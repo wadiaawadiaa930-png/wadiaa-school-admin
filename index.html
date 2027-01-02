@@ -356,11 +356,11 @@
             <select id="f-level">
               <option value="">الكل</option>
               <option value="تحضيري">تحضيري</option>
-              <option value="السنة الأولى">السنة الأولى</option>
-              <option value="السنة الثانية">السنة الثانية</option>
-              <option value="السنة الثالثة">السنة الثالثة</option>
-              <option value="السنة الرابعة">السنة الرابعة</option>
-              <option value="السنة الخامسة">السنة الخامسة</option>
+              <option value="سنة أولى">سنة أولى</option>
+              <option value="سنة ثانية">سنة ثانية</option>
+              <option value="سنة ثالثة">سنة ثالثة</option>
+              <option value="سنة رابعة">سنة رابعة</option>
+              <option value="سنة خامسة">سنة خامسة</option>
             </select>
           </div>
           <div class="f"><label>القسم</label><input id="f-section" type="text" dir="ltr" placeholder="اكتب القسم هنا" /></div>
@@ -575,49 +575,38 @@
       "0": "تحضيري",
       "تحضيري": "تحضيري",
       "التحضيري": "تحضيري",
-      "1": "السنة الأولى",
-      "سنة أولى": "السنة الأولى",
-      "سنة اولى": "السنة الأولى",
-      "السنة الأولى": "السنة الأولى",
-      "سنة 1": "السنة الأولى",
-      "2": "السنة الثانية",
-      "سنة ثانية": "السنة الثانية",
-      "سنة 2": "السنة الثانية",
-      "السنة الثانية": "السنة الثانية",
-      "3": "السنة الثالثة",
-      "سنة ثالثة": "السنة الثالثة",
-      "سنة 3": "السنة الثالثة",
-      "السنة الثالثة": "السنة الثالثة",
-      "4": "السنة الرابعة",
-      "سنة رابعة": "السنة الرابعة",
-      "سنة 4": "السنة الرابعة",
-      "السنة الرابعة": "السنة الرابعة",
-      "5": "السنة الخامسة",
-      "سنة خامسة": "السنة الخامسة",
-      "سنة 5": "السنة الخامسة",
-      "السنة الخامسة": "السنة الخامسة"
+      "1": "سنة أولى",
+      "سنة أولى": "سنة أولى",
+      "سنة اولى": "سنة أولى",
+      "السنة الأولى": "سنة أولى",
+      "سنة 1": "سنة أولى",
+      "2": "سنة ثانية",
+      "سنة ثانية": "سنة ثانية",
+      "سنة 2": "سنة ثانية",
+      "السنة الثانية": "سنة ثانية",
+      "3": "سنة ثالثة",
+      "سنة ثالثة": "سنة ثالثة",
+      "سنة 3": "سنة ثالثة",
+      "السنة الثالثة": "سنة ثالثة",
+      "4": "سنة رابعة",
+      "سنة رابعة": "سنة رابعة",
+      "سنة 4": "سنة رابعة",
+      "السنة الرابعة": "سنة رابعة",
+      "5": "سنة خامسة",
+      "سنة خامسة": "سنة خامسة",
+      "سنة 5": "سنة خامسة",
+      "السنة الخامسة": "سنة خامسة"
     };
 
     function normalizeLevelLabel(rawLevel) {
       const txt = String(rawLevel || "").trim();
       if (!txt || txt === "—") return "—";
-      return LEVEL_MAP[txt] || txt;
-    }
-
-    function normalizeLevelWithDefinite(rawLevel) {
-      const txt = String(rawLevel || "").trim();
-      if (!txt || txt === "—") return "—";
-      if (txt === "تحضيري" || txt === "0") return "التحضيري";
       if (LEVEL_MAP[txt]) return LEVEL_MAP[txt];
       return txt
         .split(/\s*،\s*|\s*,\s*/)
         .map((part) => {
           const p = part.trim();
-          if (!p) return "";
-          if (p === "تحضيري" || p === "0") return "التحضيري";
-          if (LEVEL_MAP[p]) return LEVEL_MAP[p];
-          if (/^(تحضيري|سنة\s)/.test(p)) return `ال${p}`;
-          return p;
+          return LEVEL_MAP[p] || p;
         })
         .filter(Boolean)
         .join("، ") || "—";
@@ -1244,8 +1233,8 @@
       const tbody = document.getElementById("students-tbody");
       tbody.innerHTML = filtered.map((raw) => {
         const s = extractStudentData(raw);
-        const displayedSection = sectionFilter ? sectionInput : (s.section || "—");
-        const teacherRec = findTeacherForStudent(s, sectionFilter ? sectionInput : s.section);
+        const displayedSection = s.section || "—";
+        const teacherRec = findTeacherForStudent(s, s.section);
         const teacherName = teacherRec ? getTeacherFullName(teacherRec, s.teacherName || "—") : (s.teacherName || "—");
         return `
           <tr>
@@ -1455,7 +1444,7 @@
         const active = isAccountActive(t);
         const docId = t.id || t.uid;
         const fullName = getTeacherFullName(t, "معلم");
-        const levelText = normalizeLevelWithDefinite(getTeacherLevelText(t));
+        const levelText = normalizeLevelLabel(getTeacherLevelText(t));
         const sectionNum = getTeacherSectionNum(t);
         return `
           <tr>
