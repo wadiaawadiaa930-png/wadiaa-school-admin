@@ -124,19 +124,38 @@
     .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-full { width: 100%; }
     .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border); border-radius: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
     th { background: #f4f7fa; color: var(--navy); font-weight: 800; }
     th.center, td.center { text-align: center !important; }
     td.student-name-cell, th.student-name-col {
-      width: 220px; min-width: 220px; max-width: 220px;
+      width: 190px; min-width: 160px; max-width: 220px;
       white-space: normal; overflow-wrap: anywhere; line-height: 1.5;
     }
 
-    .attendance-table { border-collapse: collapse; table-layout: fixed; }
-    .attendance-table th, .attendance-table td { border: 1px solid #cbd5e1; text-align: center; }
-    .attendance-table th:first-child, .attendance-table td:first-child { text-align: right; }
+    .attendance-table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      width: 100%;
+      min-width: 660px;
+    }
+    .attendance-table th, .attendance-table td {
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      padding: 9px 8px;
+      font-size: 12.5px;
+    }
+    .attendance-table th { white-space: nowrap; }
+    .attendance-table th:first-child, .attendance-table td:first-child {
+      text-align: right;
+      width: 180px;
+      min-width: 160px;
+    }
+    .attendance-table th:not(:first-child), .attendance-table td:not(:first-child) {
+      width: 96px;
+      white-space: nowrap;
+    }
 
     .msg { padding: 10px 12px; border-radius: 11px; font-size: 13px; font-weight: 800; margin-top: 10px; display: none; white-space: pre-line; }
     .msg.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
@@ -225,6 +244,10 @@
       .wadiaa-photo-box { width: 100%; }
       .identity-grid-2, .parents-grid-3, .parents-grid-2, .medical-grid-top, .medical-grid-bottom { grid-template-columns: 1fr; }
       .social-icons-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      td.student-name-cell, th.student-name-col,
+      .attendance-table th:first-child, .attendance-table td:first-child {
+        width: 145px; min-width: 145px; max-width: 145px;
+      }
     }
 
     .hidden { display: none !important; }
@@ -954,6 +977,14 @@
       return sections.length ? sections.join("، ") : "—";
     }
 
+    function compareTeachersByLevel(a, b) {
+      const rankA = getLevelOrderRank(getTeacherLevelsList(a)[0] || "—");
+      const rankB = getLevelOrderRank(getTeacherLevelsList(b)[0] || "—");
+      if (rankA !== rankB) return rankA - rankB;
+      return getTeacherSectionNum(a).localeCompare(getTeacherSectionNum(b), "ar")
+        || getTeacherFullName(a).localeCompare(getTeacherFullName(b), "ar");
+    }
+
     function getMatchingTeachersForStudent(student) {
       const sLevels = student.levelsList?.length ? student.levelsList : [normalizeLevelLabel(student.level || "")].filter((x) => x && x !== "—");
       const sSections = student.sectionsList?.length ? student.sectionsList : getSectionsList(student.section || "");
@@ -1429,7 +1460,8 @@
     }
 
     function buildTeacherReportSections(dateVal, logsForDate) {
-      return teachersList
+      return [...teachersList]
+        .sort(compareTeachersByLevel)
         .map((t) => {
           const fullName = getTeacherFullName(t, "—");
           const rows = getStudentsForTeacher(t);
@@ -1448,11 +1480,6 @@
             rows,
             logsForDate
           };
-        })
-        .sort((a, b) => {
-          if (a.levelRank !== b.levelRank) return a.levelRank - b.levelRank;
-          return String(a.sectionNum || "").localeCompare(String(b.sectionNum || ""), "ar")
-            || a.teacherName.localeCompare(b.teacherName, "ar");
         });
     }
 
@@ -1597,9 +1624,10 @@
         await loadSchoolData(director.schoolNum);
       }));
 
-      document.getElementById("staff-teachers-count-badge").textContent = String(teachersList.length);
+      const sortedTeachers = [...teachersList].sort(compareTeachersByLevel);
+      document.getElementById("staff-teachers-count-badge").textContent = String(sortedTeachers.length);
       const tBody = document.getElementById("staff-teachers-tbody");
-      tBody.innerHTML = teachersList.map((t) => {
+      tBody.innerHTML = sortedTeachers.map((t) => {
         const active = isAccountActive(t);
         const docId = t.id || t.uid;
         const fullName = getTeacherFullName(t, "معلم");
